@@ -37,6 +37,14 @@ Le partite restano salvate nel browser. Si possono esportare in un file e import
 
 È scritto in HTML, CSS e JavaScript, senza librerie esterne.
 
+## Aggiornamenti
+
+Il gioco è in crescita: di tanto in tanto arrivano nuovi capitoli del manuale, con i loro livelli.
+
+- **Se giochi dal link**, trovi da solo la versione nuova e i tuoi salvataggi restano.
+- **Se hai scaricato lo ZIP**, scaricalo di nuovo. Prima esporta la partita: potrai importarla nella versione nuova.
+- **Se hai un fork**, usa **Sync fork** nella sua pagina su GitHub.
+
 ## Da dove vengono i contenuti
 
 Il manuale rielabora, a scopo di studio, le lezioni di un corso di sviluppo web. Nelle pagine, i riquadri distinguono
