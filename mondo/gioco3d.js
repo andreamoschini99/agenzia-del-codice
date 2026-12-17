@@ -288,9 +288,14 @@
     else if (cappello && tipo === 'berretto') { te(P.palla, cappello, 0, 1.845, -.03, .25, .175, .25, 0, E); te(P.palla, cappello, 0, 1.86, .22, .17, .022, .17, .12, E); te(P.pallina, cappello, 0, 2.02, -.03, .022, .016, .022, 0, E); }
     else if (cappello) { te(P.feltro, cappello, 0, 1.83, -.01, .42, .4, .42, -.04, E); te(P.disco, nastro, 0, 1.855, -.01, .254, .055, .254, -.04, E); }
   }
-  const GENTE = [[-60, 7.1, 18, 7.1], [50, -7.2, -8, -7.2], [-20, -6.9, -62, -6.9], [-60, -71.2, 30, -71.2], [28, -60.8, -8, -60.8], [-8.6, -52, -8.6, -26], [26, 73.6, 58, 73.6], [-38, 60, -24, 73], [-58, 60, -38, 59], [80, -70, 99, -70], [38, 6.9, 56, 6.9]].map(([x0, z0, x1, z1], i) => ({
+  const GENTE = [[-60, 7.1, 18, 7.1], [50, -7.2, -8, -7.2], [-20, -6.9, -62, -6.9], [-60, -71.2, 30, -71.2], [28, -60.8, -8, -60.8], [-8.6, -52, -8.6, -26], [36, 73.6, 58, 73.6], [-38, 60, -24, 73], [-58, 60, -38, 59], [80, -70, 99, -70], [38, 6.9, 56, 6.9]].map(([x0, z0, x1, z1], i) => ({
     x0, z0, x1, z1, l: Math.hypot(x1 - x0, z1 - z0), v: 1.3 + (i % 4) * .22, t: i * 17.3,
-    abito: ['#4f7f95', '#b5615a', '#6f8f5f', '#8a6aa8', '#c98f4a', '#4a5f8f'][i % 6], ...ABITANTI[i], k: i * 17.3, salto: 0, testa: ['#3b2a22', '#6b4a35', '#1f1c22', '#a8693c'][i % 4], pelle: ['#d9a27c', '#8d5a3c', '#eec1a0', '#6f452f'][(i * 3) % 4] }));
+    abito: ['#4f7f95', '#b5615a', '#6f8f5f', '#8a6aa8', '#c98f4a', '#4a5f8f'][i % 6], ...ABITANTI[i], k: i * 17.3, salto: 0, testa: ['#3b2a22', '#6b4a35', '#1f1c22', '#a8693c'][i % 4], pelle: ['#d9a27c', '#8d5a3c', '#eec1a0', '#6f452f'][(i * 3) % 4], aspetto: { Corrado: { cappello: '#2f5d62' }, Tina: { cappello: '#c8402f' } }[ABITANTI[i].nome] }));
+  // Chi è rimasto: ha il suo posto scritto in persone.js. Sta in piedi (qui), in panchina (siede) o passeggia (via)
+  ABITANTI.forEach((q, i) => { const posto = q.qui || q.siede; if (!posto && !q.via) return; const [x0, z0, x1, z1] = q.via || [posto[0], posto[1], posto[0], posto[1]];
+    GENTE.push({ x0, z0, x1, z1, l: Math.hypot(x1 - x0, z1 - z0), v: q.passo || 1.25, k: i * 5.3, salto: 0, pelle: ['#d9a27c', '#eec1a0', '#8d5a3c', '#6f452f'][(i * 3) % 4], ...q, posto, gira: rad(posto?.[2] ?? 0) }); });
+  for (const g of GENTE) if (g.con) { const q = GENTE.find((y) => y.nome === g.con); g.gira = Math.atan2(q.x0 - g.x0, q.z0 - g.z0); } // chi chiacchiera si guarda in faccia
+  const COPPIE = Object.entries(SCAMBI).map(([nome, q]) => ({ a: GENTE.find((g) => g.nome === nome), b: GENTE.find((g) => g.nome === q.con), ...q, n: 0, poi: 0 }));
   // Chi torna in città: uno per ogni livello completato, e passeggia davanti al palazzo riparato
   for (const c of CASI) { const r = ritornoDi(c); if (!r) continue;
     const n = c.capitolo, ing = citta.ingressi.find((q) => q.n === n), gira = rad(PALAZZI[n][2]), d = [Math.sin(gira), Math.cos(gira)], l = [Math.cos(gira), -Math.sin(gira)], punto = (av, k) => [ing.x + d[0] * av + l[0] * k, ing.z + d[1] * av + l[1] * k];
@@ -307,13 +312,16 @@
   function chiCe(dt) { rientri -= dt; if (rientri > 0) return; rientri = .5; for (const g of GENTE) { g.qui = inCitta(g); g.mogio = triste(g); } }
   // dopo una rinascita, chi è lì intorno festeggia
   function esulta(c) { const [x, z] = PALAZZI[c.capitolo]; rientri = 0; chiCe(1); for (const g of presenti()) { const p = dove(g); if (Math.hypot(p.x - x, p.z - z) < 48) { g.salto = 2 + Math.random(); g.saluto = { t: acaso(EVVIVA), fino: tempo + 4 + Math.random() * 2 }; } } }
-  const dove = (g) => { const k = (g.k * g.v) % (g.l * 2), via = k < g.l, q = (via ? k : g.l * 2 - k) / g.l; return { x: g.x0 + (g.x1 - g.x0) * q, z: g.z0 + (g.z1 - g.z0) * q, dir: Math.atan2((g.x1 - g.x0) * (via ? 1 : -1), (g.z1 - g.z0) * (via ? 1 : -1)) }; };
+  const dove = (g) => { if (g.posto) return { x: g.x0, z: g.z0, dir: g.gira }; const k = (g.k * g.v) % (g.l * 2), via = k < g.l, q = (via ? k : g.l * 2 - k) / g.l; return { x: g.x0 + (g.x1 - g.x0) * q, z: g.z0 + (g.z1 - g.z0) * q, dir: Math.atan2((g.x1 - g.x0) * (via ? 1 : -1), (g.z1 - g.z0) * (via ? 1 : -1)) }; };
   function muoviAbitanti(dt) { // camminano, si fermano se ti avvicini, salutano
     chiCe(dt); if (scene.festeggia) for (const g of GENTE) if (g.salto < .2) g.salto = 1 + Math.random();
     for (const g of presenti()) {
-      const p = dove(g), d = Math.hypot(p.x - io.x, p.z - io.z); g.fermo = giocando && !partita && (d < (g.fermo ? 3.6 : 3) || discorso?.persona === g); if (!g.fermo) g.k += dt * (g.mogio ? .7 : 1); if (g.salto > 0) g.salto = Math.max(0, g.salto - dt);
-      if (giocando && d < 6 && !g.saluto && !partita) { g.saluto = { t: acaso((g.mogio ? SALUTI_PRIMA : SALUTI).map((x) => x.replace('detective', eroe().nome)).filter((x) => eroe().cappello !== 'nessuno' || !/cappello/.test(x))), fino: tempo + 2.2 }; } else if (d > 18) g.saluto = null;
+      const p = dove(g), d = Math.hypot(p.x - io.x, p.z - io.z); g.fermo = giocando && !partita && (d < (g.fermo ? 6 : 5) || discorso?.persona === g); if (!g.fermo) g.k += dt * (g.mogio ? .7 : 1); if (g.salto > 0) g.salto = Math.max(0, g.salto - dt);
+      if (giocando && d < 7 && !g.saluto && !partita) { g.saluto = { t: acaso((g.mogio ? SALUTI_PRIMA : SALUTI).map((x) => x.replace('detective', eroe().nome)).filter((x) => eroe().cappello !== 'nessuno' || !/cappello/.test(x))), fino: tempo + 2.2 }; } else if (d > 18) g.saluto = null;
     }
+    if (giocando && !partita && !discorso) for (const c of COPPIE) { // le chiacchiere delle coppie, da lontano quanto basta per sentirle
+      const d = Math.hypot(c.a.x0 - io.x, c.a.z0 - io.z); if (tempo < c.poi || d > 17 || d < 6.5) continue;
+      const l = c.a.mogio ? c.prima : c.dopo, q = l[(c.n >> 1) % l.length][c.n % 2], g = c.n % 2 ? c.b : c.a; g.battuta = { t: q, fino: tempo + 2.8 }; c.n++; c.poi = tempo + (c.n % 2 ? 2.9 : 6); }
   }
   function abitanti(lista) {
     const chiuso = completato(ADA), verso = (x, z) => Math.atan2(io.x - x, io.z - z), dondola = calmo ? 0 : Math.sin(tempo * 2) * .03;
@@ -329,9 +337,10 @@
     }
     if (chiuso) for (const [x, z, d, a, t] of [[23.15, 7.3, 90, '#8a6aa8', '#1f1c22'], [25.25, 7.3, 270, '#4f7f95', '#a8693c'], [34.05, 7.2, 270, '#b5615a', '#3b2a22']]) persona(lista, { x, y: 0, z, dir: rad(d), abito: a, testa: t, seduta: true });
     for (const g of presenti()) {
-      const p = dove(g), lontano = Math.hypot(p.x - occhioOra[0], p.z - occhioOra[2]); if (lontano > (scene.attiva ? 150 : g.cap ? 75 : 130) || (scene.attiva && lontano < 7)) continue;
-      const fermo = g.fermo, saluta = calmo ? 0 : g.salto > 0 ? 2 : fermo && !g.mogio && g.saluto && tempo < g.saluto.fino ? 1 : 0, sale = calmo ? 0 : Math.max(0, Math.sin(Math.min(g.salto, 1) * Math.PI * 2)) * .35;
-      persona(lista, { x: p.x, y: quota(p.x, p.z) + sale + (fermo ? dondola : 0), z: p.z, dir: fermo ? verso(p.x, p.z) : p.dir, passo: fermo ? 0 : g.k * g.v * 2.4, vel: fermo ? 0 : 3.5, abito: g.abito, testa: g.testa, pelle: g.pelle, capelli: g.capelli, calzoni: g.calzoni, occhiali: g.occhiali && lontano < 26, mogio: g.mogio, saluta, cappello: g.nome === 'Corrado' ? '#2f5d62' : g.nome === 'Tina' ? '#c8402f' : undefined, k: .97 });
+      const p = dove(g), lontano = Math.hypot(p.x - occhioOra[0], p.z - occhioOra[2]); if (lontano > (scene.attiva ? 150 : g.cap || g.aspetto?.abito ? 60 : 110) || (scene.attiva && lontano < 7)) continue;
+      if (giocando && !scene.attiva && lontano > 12 && (p.x - occhioOra[0]) * (io.x - occhioOra[0]) + (p.z - occhioOra[2]) * (io.z - occhioOra[2]) < 0) continue; // dietro la telecamera non si vede
+      const fermo = g.fermo || !!g.posto, vede = g.fermo && !g.siede, seduta = !!g.siede, saluta = calmo ? 0 : g.salto > 0 ? 2 : fermo && !g.mogio && g.saluto && tempo < g.saluto.fino ? 1 : 0, sale = calmo ? 0 : Math.max(0, Math.sin(Math.min(g.salto, 1) * Math.PI * 2)) * .35;
+      persona(lista, { x: p.x, y: quota(p.x, p.z) + sale + (fermo ? dondola : 0), z: p.z, dir: vede ? verso(p.x, p.z) : p.dir, passo: fermo ? 0 : g.k * g.v * 2.4, vel: fermo ? 0 : 3.5, abito: g.abito, testa: g.testa, pelle: g.pelle, capelli: g.capelli, calzoni: g.calzoni, occhiali: g.occhiali && lontano < 26, mogio: g.mogio && !seduta, saluta, seduta, k: .97, ...g.aspetto });
     }
   }
 
@@ -386,7 +395,10 @@
       for (const q of [-1, 1]) { const w = d + q * Math.PI / 2, l = Math.cos(ali) * .5; mobili.push({ maglia: P.pallina, tinta: colore('#dfe0e6'), m: M.oggetto(gx + Math.sin(w) * l, gy + Math.sin(ali) * .5 + .04, gz + Math.cos(w) * l, w, .14, .025, .55, -ali) }); }
     }
     abitanti(mobili); if (!partita && !bozza) segreti.disegna(mobili, etichette);
-    if (!partita) for (const g of presenti()) { const p = dove(g); if (g.saluto && tempo < g.saluto.fino && discorso?.persona !== g) etichette.push({ t: g.saluto.t, x: p.x, y: quota(p.x, p.z) + 2.4, z: p.z, h: .5, fondo: '#f2f5fa', ink: '#14233a' }); }
+    if (!partita && !recita) for (const g of presenti()) { // sopra la testa: il saluto o le chiacchiere, poi il nome di chi ti sta vicino
+      if (discorso) break; const p = dove(g), y = quota(p.x, p.z) + (g.aspetto?.k < .8 ? 1.85 : g.siede ? 2.1 : 2.4), detto = [g.saluto, g.battuta].find((q) => q && tempo < q.fino);
+      if (detto) etichette.push({ t: detto.t, x: p.x, y: y + (g.battuta === detto && COPPIE.some((c) => c.b === g) ? .6 : 0), z: p.z, h: .5, fondo: '#f2f5fa', ink: '#14233a' });
+      else if (g.fermo) etichette.push({ t: g.nome, x: p.x, y, z: p.z, h: .4, fondo: '#14233a', ink: '#f2f5fa' }); }
     if (!partita) for (const c of CASI) { // le stelle sopra chi hai già aiutato
       const p = postiDi.get(c).racconto, x = p.sx ?? 28, z = p.sz ?? 9.4; if (!completato(c) || Math.hypot(x - vista.occhio[0], z - vista.occhio[2]) > 60) continue;
       etichette.push({ t: '★'.repeat(stelleDi(c)), x, y: quota(x, z) + 2.35, z, h: .42, fondo: '#17222f', ink: '#ffd257' }); }
@@ -420,6 +432,7 @@
     for (const q of [...segnali(), ...(meta ? [{ forte: true, meta }] : [])]) { const p = q.meta || posti[q.id]; let dx = (p.x - io.x) * k, dz = (p.z - io.z) * k; const l = Math.hypot(dx, dz), f = l > 138 ? 138 / l : 1;
       mini.beginPath(); mini.arc(160 + dx * f, 160 + dz * f, q.forte ? 12 : 8.5, 0, 7); mini.fillStyle = q.id === 'accusa' ? '#ff8a5c' : '#ffd257'; mini.strokeStyle = '#14233a'; mini.lineWidth = 3.5; mini.stroke(); mini.fill(); }
     for (const g of mini3.giochi) { const dx = (g.posto.x - io.x) * k, dz = (g.posto.z - io.z) * k, l = Math.hypot(dx, dz), f = l > 138 ? 138 / l : 1; mini.fillStyle = MINI_COLORI.azzurro; mini.strokeStyle = '#14233a'; mini.lineWidth = 3.5; mini.beginPath(); mini.rect(152 + dx * f, 152 + dz * f, 16, 16); mini.stroke(); mini.fill(); }
+    mini.lineWidth = 3; mini.strokeStyle = '#14233a'; mini.fillStyle = '#f2f5fa'; for (const g of presenti()) { const p = dove(g), dx = (p.x - io.x) * k, dz = (p.z - io.z) * k; if (Math.hypot(dx, dz) > 146) continue; mini.beginPath(); mini.arc(160 + dx, 160 + dz, 6, 0, 7); mini.stroke(); mini.fill(); }
     freccia(mini, 160, 160, 15);
   }
 
@@ -438,6 +451,7 @@
     for (const q of ZONE) { const y = Z(q.z) + (q.z > 50 ? -62 : q.z < -50 ? 4 : q.x < -60 ? 62 : 4); c.strokeText(q.nome, X(q.x), y); c.fillText(q.nome, X(q.x), y); }
     for (const q of segnali()) { const p = posti[q.id]; c.beginPath(); c.arc(X(p.x), Z(p.z), 9, 0, 7); c.lineWidth = 3; c.fillStyle = q.id === 'accusa' ? '#ff8a5c' : '#ffd257'; c.stroke(); c.fill(); }
     for (const g of mini3.giochi) { c.fillStyle = MINI_COLORI.azzurro; c.lineWidth = 3; c.beginPath(); c.rect(X(g.posto.x) - 8, Z(g.posto.z) - 8, 16, 16); c.stroke(); c.fill(); }
+    c.fillStyle = '#f2f5fa'; c.lineWidth = 2.5; for (const g of presenti()) { const p = dove(g); c.beginPath(); c.arc(X(p.x), Z(p.z), 4.5, 0, 7); c.stroke(); c.fill(); }
     freccia(c, X(io.x), Z(io.z), 15);
     const da = new Set(segnali().map((q) => q.id));
     const pronto = iniziato(caso) && fase(caso) !== 'chiuso';
@@ -524,11 +538,21 @@
     menu(detto);
   }
 
+  // Ci si ferma a due passi dalla persona, dalla parte dove c'è posto
+  function raggiungiPersona(g) {
+    const p = dove(g), punto = (a, r) => [p.x + Math.sin(a) * r, p.z + Math.cos(a) * r], da = p.dir + (g.con ? rad(90) : 0); // chi è in coppia si prende di lato
+    for (const largo of [true, false]) for (const r of [2.4, 3.2, 1.8]) for (let i = 0; i < 12; i++) { // alle spalle serve spazio anche per la telecamera
+      const a = da + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * rad(30), q = punto(a, r); if (sgombro(...q) && (!largo || [2, 4, 6].every((s) => sgombro(...punto(a, r + s))))) return vaiA(...q, p.x, p.z); }
+    vaiA(p.x, p.z);
+  }
   // Gli abitanti: un indizio sul caso, una domanda di ripasso, quattro chiacchiere
   const giuste = () => (salvati._quiz ||= { giuste: [], sbagliate: [] });
   function parlaAbitante(g) {
     const p = dove(g); io.dir = Math.atan2(p.x - io.x, p.z - io.z); comincia(`${g.nome}, ${g.mestiere}`, g.tono, g); g.saluto = { fino: 0 }; g.frase ??= Math.floor(Math.random() * g.frasi.length); const battute = g.mogio ? g.prima : g.frasi;
-    const menu = (testo) => dice(testo, [['Hai sentito qualcosa in giro?', () => menu(voceDiCitta())], ['Mettimi alla prova', () => quiz()], ['Come va?', () => menu(battute[g.frase++ % battute.length])], ...(daAiutare() ? [['Chi ha bisogno di me?', chiamata]] : []), ciao]);
+    const menu = (testo) => dice(testo, [['Hai sentito qualcosa in giro?', () => menu(voceDiCitta())], ['Mettimi alla prova', () => quiz()], ['Come va?', () => menu(battute[g.frase++ % battute.length])], ...(daAiutare() ? [['Chi ha bisogno di me?', chiamata]] : []), ['Chi altro c\'è in giro?', altri], ciao]);
+    const altri = () => { // le tre persone più vicine, e ci si arriva con un tasto
+      const l = presenti().filter((q) => q !== g).map((q) => ({ q, ...dove(q) })).map((q) => ({ ...q, d: Math.hypot(q.x - p.x, q.z - p.z) })).filter((q) => q.d > 4).sort((a, b) => a.d - b.d).slice(0, 3);
+      dice(`Qui vicino trovi ${l.map(({ q }) => `<strong>${q.nome}</strong>, ${q.mestiere}`).join('; ')}. Da chi ti porto?`, [...l.map(({ q }) => [q.nome, () => { finisci(); raggiungiPersona(q); }]), ['Da nessuno, grazie', () => menu('Allora restiamo qui. Si sta bene.')]]); };
     const daAiutare = () => (casoAperto() ? null : frontiera());
     const chiamata = () => { const c = daAiutare(); dice(`${c.cliente.nome}, livello ${livelloDi(c)}. ${c.sommario} Ti faccio strada?`, [['Sì, andiamo', () => { finisci(); attiva(c); raggiungi(c); }], ['Non adesso', () => menu('Come vuoi. La città non scappa.')]]); };
     function voceDiCitta() { // parla del caso aperto: manda in un luogo utile che non hai ancora visto, senza dire il colpevole
@@ -617,7 +641,10 @@
     for (const [id, p] of Object.entries(posti)) { if (id === 'riparazione') continue; const d = Math.hypot(p.x - io.x, p.z - io.z); if (d < dm) { dm = d; meglio = { id, testo: p.testo, caso }; } }
     for (const c of CASI) { if (c === caso) continue; const p = postiDi.get(c).racconto, d = Math.hypot(p.x - io.x, p.z - io.z); if (d < Math.min(dm, 3.8)) { dm = d; meglio = { id: 'racconto', caso: c, testo: p.testo }; } }
     { for (const q of citta.ingressi) { if (q.n === 28 || !q.n) continue; const d = Math.hypot(q.x - io.x, q.z - io.z); if (d < Math.min(dm, 3.4)) { dm = d; meglio = { n: q.n, testo: `Leggi il capitolo ${q.n}` }; } } }
-    if (!meglio || dm > 2.6 || meglio.n) for (const g of presenti()) { if (!g.fermo) continue; const p = dove(g), d = Math.hypot(p.x - io.x, p.z - io.z); if (d < Math.min(dm, 3.4)) { dm = d; meglio = { persona: g, id: 'p' + g.nome, testo: `Parla con ${g.nome}` }; } }
+    // Le persone vincono sulle porte, e su tutto il resto se sono più vicine. Solo il luogo del caso aperto, quando ci sei sopra, resta primo. Fra due persone conta anche chi hai davanti
+    { const p = posti[meglio?.id], sopra = meglio?.caso === caso && p && dm < 1.7 && segnali().some((q) => q.id === meglio.id); let chi = null, voto = meglio && !meglio.n ? dm : 9;
+      if (!sopra) for (const g of presenti()) { if (!g.fermo) continue; const p = dove(g), d = Math.hypot(p.x - io.x, p.z - io.z), q = d - Math.cos(Math.atan2(p.x - io.x, p.z - io.z) - io.dir) * .9; if (d < 4.4 && q < voto) { voto = q; chi = g; dm = d; } }
+      if (chi) meglio = { persona: chi, id: 'p' + chi.nome, testo: `Parla con ${chi.nome}` }; }
     if (meglio?.id === 'racconto') { if (meglio.caso === caso && fase(caso) === 'riparazione') meglio.testo = `Ripara il codice di ${caso.cliente.nome}`; }
     if (!meglio && bici.vicina()) meglio = { bici: true, id: 'bici', testo: 'Sali in bici' };
     const nascosto = segreti.vicino(); if (nascosto && (!meglio || dm > 1.6)) meglio = { segreto: nascosto, id: 's' + nascosto.id, testo: nascosto.testo };
@@ -666,7 +693,7 @@
   function entra(nuova) {
     if (partita) esci(); finisci(); bozza = null;
     Object.assign(io, PARTENZA, salvati._posizione, { vel: 0, vy: 0, aTerra: true, passo: 0 }); Object.assign(cam, { yaw: io.dir, alto: rad(17), dist: 8.5, d: 8.5, y: undefined });
-    bici.entra(); aPiedi(); rientri = 0; for (const g of GENTE) Object.assign(g, { visto: undefined, detto: undefined, frase: undefined, saluto: null, salto: 0 }); // un'altra partita, gente che non ti conosce
+    bici.entra(); aPiedi(); rientri = 0; for (const g of GENTE) Object.assign(g, { visto: undefined, detto: undefined, frase: undefined, saluto: null, battuta: null, salto: 0 }); // un'altra partita, gente che non ti conosce
     giocando = true; mostraScadenze(); vicino = null; zona = ''; el('azione').hidden = true; el('inizio').hidden = true; el('hud').hidden = false; el('avviso').classList.remove('su');
     urta(io, .45); io.y = quota(io.x, io.z); attiva(attuale()); tela.focus();
     if (!salvati._arrivo && !CASI.some(completato) && !casoAperto()) return arriva(raccontaAtto);
@@ -687,6 +714,6 @@
   sfondo.addEventListener('pointerdown', (e) => { if (bozza && !e.target.closest('#inizio-corpo')) { presa = e.clientX; sfondo.setPointerCapture(e.pointerId); } });
   sfondo.addEventListener('pointermove', (e) => { if (presa !== null) { giraEroe += (e.clientX - presa) * .011; presa = e.clientX; } });
   for (const t of ['pointerup', 'pointercancel']) sfondo.addEventListener(t, () => { presa = null; });
-  window.mondo = { regolaGrafica, persona, io, cam, passo, disegna, salta, mini3, gioca, get partita() { return partita; }, citta, grafica, vaiA, segreti, postiDi, attiva, sgombro, get caso() { return caso; }, GENTE, dove, get discorso() { return discorso; }, finisci, apriCasi, suErba, get vicino() { return vicino; }, guida, scene, bici, suBici, get luce() { return luce; } }; // per le prove
+  window.mondo = { regolaGrafica, persona, io, cam, passo, disegna, salta, mini3, gioca, get partita() { return partita; }, citta, grafica, vaiA, segreti, postiDi, attiva, sgombro, get caso() { return caso; }, GENTE, dove, raggiungiPersona, get discorso() { return discorso; }, finisci, apriCasi, suErba, get vicino() { return vicino; }, guida, scene, bici, suBici, get luce() { return luce; } }; // per le prove
   requestAnimationFrame(ciclo);
 })();
