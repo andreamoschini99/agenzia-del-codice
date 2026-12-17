@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Node, pnpm e il package.json</title>
+<style>
+:root{
+  --bg:#fbfaf7;--surface:#ffffff;--text:#1f2328;--muted:#5b6270;--border:#e3e0d8;--accent:#2f5fb3;
+  --code-bg:#f4f2ec;--code-text:#24292f;--inline-code:#efece4;
+  --t-com:#6a737d;--t-str:#0a7a3e;--t-kw:#8250df;--t-num:#b35900;
+  --b-corso:#2f5fb3;--b-corso-bg:#eef3fc;
+  --b-approf:#6b5bb5;--b-approf-bg:#f3f1fb;
+  --b-corr:#b4471c;--b-corr-bg:#fdf1ec;
+  --b-fonti:#8a6d00;--b-fonti-bg:#fbf6e3;
+  --b-gen:#5b6270;--b-gen-bg:#f1f2f4;
+  --shadow:0 1px 2px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15171b;--surface:#1c1f24;--text:#e6e6e6;--muted:#a3a9b4;--border:#2e333b;--accent:#7fa7ff;
+    --code-bg:#20242b;--code-text:#e1e4e8;--inline-code:#2a2f37;
+    --t-com:#8b949e;--t-str:#7ee2a8;--t-kw:#d2a8ff;--t-num:#ffb86b;
+    --b-corso:#7fa7ff;--b-corso-bg:#1b2436;
+    --b-approf:#b4a6ff;--b-approf-bg:#221f33;
+    --b-corr:#ff9a73;--b-corr-bg:#33211b;
+    --b-fonti:#e6c35c;--b-fonti-bg:#2d2817;
+    --b-gen:#a3a9b4;--b-gen-bg:#24272c;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15171b;--surface:#1c1f24;--text:#e6e6e6;--muted:#a3a9b4;--border:#2e333b;--accent:#7fa7ff;
+  --code-bg:#20242b;--code-text:#e1e4e8;--inline-code:#2a2f37;
+  --t-com:#8b949e;--t-str:#7ee2a8;--t-kw:#d2a8ff;--t-num:#ffb86b;
+  --b-corso:#7fa7ff;--b-corso-bg:#1b2436;
+  --b-approf:#b4a6ff;--b-approf-bg:#221f33;
+  --b-corr:#ff9a73;--b-corr-bg:#33211b;
+  --b-fonti:#e6c35c;--b-fonti-bg:#2d2817;
+  --b-gen:#a3a9b4;--b-gen-bg:#24272c;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.65 Charter,"Iowan Old Style",Georgia,"Times New Roman",serif}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);max-width:1180px;margin:0 auto;gap:40px;padding:0 24px}
+nav.toc{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:28px 0;
+  font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+nav.toc .toc-title{font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-size:12px;margin:0 0 10px}
+nav.toc ol{list-style:none;margin:0;padding:0}
+nav.toc a{display:block;padding:5px 10px;border-left:2px solid transparent;color:var(--muted);text-decoration:none;border-radius:0 6px 6px 0}
+nav.toc a:hover{color:var(--text);background:var(--surface)}
+nav.toc a.active{color:var(--accent);border-left-color:var(--accent);background:var(--surface)}
+nav.toc code{font-size:.92em;background:none;padding:0}
+.toc-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.toc-tools button{font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:6px 10px;border-radius:6px;
+  border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+.toc-tools button:hover{border-color:var(--accent)}
+main{min-width:0;padding:28px 0 80px;max-width:780px}
+h1{font-size:2.1rem;line-height:1.2;margin:.3em 0 .4em}
+h2{font-size:1.55rem;line-height:1.25;margin:2.2em 0 .6em;padding-top:.4em;border-top:1px solid var(--border)}
+h3{font-size:1.2rem;margin:1.8em 0 .5em}
+h1,h2,h3,h4{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:-.01em}
+hr{border:0;border-top:1px solid var(--border);margin:2em 0}
+h2+hr,hr+h2{border-top:0}
+a{color:var(--accent)}
+p,li{hyphens:auto}
+ul,ol{padding-left:1.4em}
+li{margin:.25em 0}
+strong{font-weight:650}
+code{font:.86em/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--inline-code);padding:.1em .35em;border-radius:4px;hyphens:none;-webkit-hyphens:none}
+p code,li code,blockquote code,summary code,h1 code,h2 code,h3 code,h4 code{overflow-wrap:anywhere}
+.table-wrap{overflow-x:auto;margin:1em 0;border:1px solid var(--border);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+th,td{padding:8px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--border)}
+th{background:var(--code-bg);font-weight:600}
+tr:last-child td{border-bottom:0}
+figure.code{margin:1em 0;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--code-bg)}
+figure.code figcaption{display:flex;justify-content:space-between;align-items:center;padding:4px 10px;
+  font:12px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--muted);border-bottom:1px solid var(--border)}
+figure.code .copy{font:inherit;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:5px;padding:2px 8px;cursor:pointer}
+figure.code .copy:hover{color:var(--text)}
+pre{margin:0;padding:12px 0;overflow-x:auto;color:var(--code-text)}
+pre code{display:block;background:none;padding:0;font-size:14px;line-height:1.55;counter-reset:ln}
+pre .ln{display:block;padding:0 16px;white-space:pre}
+figure.numbered pre .ln{padding-left:0}
+figure.numbered pre .ln::before{counter-increment:ln;content:counter(ln);display:inline-block;width:3.2em;padding-right:1em;
+  margin-right:.2em;text-align:right;color:var(--t-com);opacity:.7;user-select:none;-webkit-user-select:none}
+.t-com{color:var(--t-com);font-style:italic}.t-str{color:var(--t-str)}.t-kw{color:var(--t-kw)}.t-num{color:var(--t-num)}
+.box,blockquote{margin:1.3em 0;padding:12px 18px;border-radius:8px;border-left:4px solid var(--border);background:var(--surface);box-shadow:var(--shadow)}
+.box>:last-child,blockquote>:last-child{margin-bottom:0}
+.box>p:first-of-type{margin-top:.3em}
+.box-label{font:600 12px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;text-transform:uppercase;letter-spacing:.07em;margin:4px 0 6px}
+.box-corso{border-left-color:var(--b-corso);background:var(--b-corso-bg)}.box-corso .box-label{color:var(--b-corso)}
+.box-approfondimento{border-left-color:var(--b-approf);background:var(--b-approf-bg)}.box-approfondimento .box-label{color:var(--b-approf)}
+.box-correzione{border-left-color:var(--b-corr);background:var(--b-corr-bg)}.box-correzione .box-label{color:var(--b-corr)}
+.box-fonti{border-left-color:var(--b-fonti);background:var(--b-fonti-bg)}.box-fonti .box-label{color:var(--b-fonti)}
+.box-generato{border-left-color:var(--b-gen);background:var(--b-gen-bg)}.box-generato .box-label{color:var(--b-gen)}
+.box figure.code{background:var(--surface)}
+details{margin:1em 0;border:1px solid var(--border);border-radius:8px;background:var(--surface);padding:0 16px}
+details>summary{cursor:pointer;padding:10px 0;font:600 15px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--accent)}
+details[open]>summary{border-bottom:1px solid var(--border);margin-bottom:.6em}
+details[open]{padding-bottom:8px}
+.doc-meta{color:var(--muted);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;border-top:1px solid var(--border);margin-top:4em;padding-top:1em}
+.toc-toggle{display:none;font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:6px 10px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+.nav-ui{font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.home-link{display:inline-block;margin:0 0 12px;color:var(--accent);text-decoration:none;font-weight:600}
+.home-link:hover{text-decoration:underline}
+.jump{display:block;width:100%;margin:0 0 18px;padding:6px 8px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.chap-top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;margin:0 0 18px;padding-bottom:10px;border-bottom:1px solid var(--border);color:var(--muted)}
+.chap-top a{color:var(--accent);text-decoration:none}.chap-top a:hover{text-decoration:underline}
+.chap-pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:3em 0 0}
+.chap-pager a{display:block;padding:14px 16px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);text-decoration:none}
+.chap-pager a:hover{border-color:var(--accent)}
+.chap-pager small{display:block;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-size:11.5px;margin-bottom:3px}
+.chap-pager .next{text-align:right;grid-column:2}
+.chap-pager .home{grid-column:1 / -1;text-align:center}
+.idx-part{margin:2.2em 0 .6em}
+.idx-list{list-style:none;margin:0;padding:0}
+.idx-list li{margin:0 0 10px}
+.idx-list a,.idx-list .todo{display:grid;grid-template-columns:3.2em 1fr;gap:4px 10px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);text-decoration:none}
+.idx-list a:hover{border-color:var(--accent)}
+.idx-list .num{font-weight:700;color:var(--accent);font-size:1.15em}
+.idx-list .t{font-weight:600}
+.idx-list .meta{grid-column:2;color:var(--muted);font-size:13px}
+.idx-list .todo{opacity:.65}
+.idx-tools{display:flex;gap:8px;margin:0 0 1em}
+.idx-tools button{font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:6px 10px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+@media (max-width:560px){.chap-pager{grid-template-columns:1fr}.chap-pager .next{grid-column:1}}
+@media (max-width:900px){
+  .layout{display:block;padding:0 16px}
+  nav.toc{position:static;max-height:none;padding:16px 0 0}
+  nav.toc ol{display:none}
+  nav.toc.open ol{display:block}
+  .toc-toggle{display:inline-block}
+  body{font-size:16.5px}
+  h1{font-size:1.7rem}
+}
+@media print{
+  nav.toc{display:none}.layout{display:block}
+  details{border:0;padding:0}details>summary{display:none}
+  figure.code .copy{display:none}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc" aria-label="Indice del capitolo">
+  <div class="nav-ui"><a class="home-link" href="index.html">← Indice del manuale</a>
+  <label class="toc-title" for="vai-capitolo">Vai al capitolo</label>
+  <select class="jump" id="vai-capitolo"><option value="01-web-e-ambiente-di-lavoro.html">1. Come funziona il web e l&#x27;ambiente di lavoro</option><option value="02-html-struttura-e-contenuti.html">2. HTML: struttura e contenuti</option><option value="03-git-e-github.html">3. Git e GitHub</option><option value="04-css-basi-e-box-model.html">4. Basi di CSS e box model</option><option value="05-css-proprieta-comuni-e-position.html">5. Proprietà comuni e position</option><option value="06-css-selettori-ereditarieta-specificita.html">6. Selettori avanzati, ereditarietà e specificità</option><option value="07-css-flexbox.html">7. Flexbox</option><option value="08-css-layout-container-e-colonne.html">8. Layout: container e incolonnamento</option><option value="09-css-media-query.html">9. Media query e responsive design</option><option value="10-css-grid.html">10. CSS Grid: la griglia</option><option value="11-css-grid-aree-e-responsive.html">11. CSS Grid: nomi, aree e responsive</option><option value="12-css-bootstrap-e-tailwind.html">12. Framework CSS: Bootstrap e Tailwind</option><option value="13-ai-concetti-e-uso-critico.html">13. Intelligenza artificiale: concetti e uso critico</option><option value="14-prompt-design-e-vibe-coding.html">14. Prompt design e vibe coding</option><option value="15-ai-ide-mcp-e-skill.html">15. L&#x27;AI nell&#x27;IDE e nel design: agenti, MCP e skill</option><option value="16-js-variabili-e-tipi.html">16. Primi passi in JavaScript: come ragiona un computer, variabili e tipi</option><option value="17-js-condizioni-e-dati-utente.html">17. Condizioni, confronti e dati dall&#x27;utente</option><option value="18-js-cicli-for-e-while.html">18. I cicli: for, while e do / while</option><option value="19-js-array.html">19. Gli array</option><option value="20-js-funzioni.html">20. Le funzioni</option><option value="21-js-scope-e-arrow-function.html">21. Scope e arrow function</option><option value="22-js-metodi-degli-array.html">22. I metodi degli array</option><option value="23-js-dom-selezionare-e-modificare.html">23. Selezionare e modificare il DOM</option><option value="24-js-dom-liste-e-form.html">24. Liste e form nel DOM</option><option value="25-js-oggetti.html">25. Gli oggetti</option><option value="26-js-oggetti-scorciatoie.html">26. Oggetti parte 2: scorciatoie, destructuring, spread e rest</option><option value="27-js-localstorage.html">27. Il localStorage: la memoria del browser</option><option value="28-js-http-ajax-api.html">28. HTTP, chiamate AJAX e API</option><option value="29-js-timing-functions-e-async-await.html">29. Timing functions, try/catch e async/await</option><option value="30-ai-custom-agent-e-richiesta-llm.html">30. Custom Agent e prima richiesta a un LLM</option><option value="31-ai-boolzapp-e-gestione-errori.html">31. Boolzapp AI e la gestione degli errori</option><option value="32-node-pnpm-e-package-json.html" selected>32. Node, pnpm e il package.json</option><option value="33-react-vite-componenti-e-jsx.html">33. React: Vite, i componenti e il JSX</option></select></div>
+  <p class="toc-title">Indice del capitolo</p>
+  <button type="button" class="toc-toggle toc-tools-btn" id="indice">Mostra/nascondi indice</button>
+  <ol><li><a href="#come-leggere-questo-capitolo">Come leggere questo capitolo</a></li><li><a href="#obiettivi-del-capitolo">Obiettivi del capitolo</a></li><li><a href="#321-che-cosè-node">32.1 Che cos'è Node</a></li><li><a href="#322-installare-node-e-controllare-la-versione">32.2 Installare Node e controllare la versione</a></li><li><a href="#323-eseguire-un-file">32.3 Eseguire un file</a></li><li><a href="#324-dati-dal-terminale-processargv">32.4 Dati dal terminale: process.argv</a></li><li><a href="#325-i-package-manager-npm-e-pnpm">32.5 I package manager: npm e pnpm</a></li><li><a href="#326-pnpm-init-e-il-packagejson">32.6 pnpm init e il package.json</a></li><li><a href="#327-aggiungere-un-pacchetto-axios">32.7 Aggiungere un pacchetto: Axios</a></li><li><a href="#328-nodemodules-non-si-condivide">32.8 node_modules non si condivide</a></li><li><a href="#329-scegliere-un-pacchetto-e-leggere-le-versioni">32.9 Scegliere un pacchetto e leggere le versioni</a></li><li><a href="#3210-gli-script-e-il-live-reload">32.10 Gli script e il live reload</a></li><li><a href="#3211-installazione-problemi-frequenti">32.11 Installazione: problemi frequenti</a></li><li><a href="#3212-errori-comuni">32.12 Errori comuni</a></li><li><a href="#3213-esercizi">32.13 Esercizi</a></li><li><a href="#3214-domande-di-verifica">32.14 Domande di verifica</a></li><li><a href="#3215-riepilogo">32.15 Riepilogo</a></li><li><a href="#ripasso-a-colpo-docchio">Ripasso a colpo d'occhio</a></li><li><a href="#fonti-e-tracciabilità-del-capitolo">Fonti e tracciabilità del capitolo</a></li></ol>
+  <div class="toc-tools">
+    <button type="button" id="soluzioni" data-open="0">Apri le soluzioni</button>
+    <button type="button" id="tema">Chiaro/scuro</button>
+  </div>
+</nav>
+<main>
+<div class="chap-top nav-ui"><span>Capitolo 32 di 33</span><span><a href="31-ai-boolzapp-e-gestione-errori.html" rel="prev">← Cap. 31</a> · <a href="index.html">Indice del manuale</a> · <a href="33-react-vite-componenti-e-jsx.html" rel="next">Cap. 33 →</a></span></div>
+<h1 id="capitolo-32-node-pnpm-e-il-packagejson">Capitolo 32. Node, pnpm e il package.json</h1>
+<p><strong>Parte V · Node e React</strong> · Lezione di giovedì 17/12/2026 (19:00-21:00), prima parte: "Node, Vite e React JSX"</p>
+<hr>
+<h2 id="come-leggere-questo-capitolo">Come leggere questo capitolo</h2>
+<p>Il testo normale del capitolo <strong>spiega i contenuti dei materiali del corso</strong> della lezione. All'inizio di ogni sezione c'è una riga <strong>Fonti</strong> che dice da dove viene quello che leggi. Tutto quello che <em>non</em> viene da quei materiali sta in un riquadro con un'etichetta fissa:</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Una regola o una definizione importante, riportata così come la danno i materiali del corso (con la fonte precisa).</p></aside>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Informazioni aggiunte da chi ha scritto il manuale: <strong>non sono nei materiali del corso</strong>. Servono a capire meglio, ma per l'esame e per gli esercizi del corso valgono le regole del corso.</p></aside>
+<aside class="box box-fonti"><div class="box-label"><span aria-hidden="true">⚖️</span> Fonti diverse</div><p>Due materiali del corso dicono cose diverse (anche solo nei dettagli). Il riquadro riporta tutte e due le versioni senza sceglierne una in silenzio.</p></aside>
+<aside class="box box-correzione"><div class="box-label"><span aria-hidden="true">⚠️</span> Correzione</div><p>Un errore trovato in una slide, una dispensa o un laboratorio, con la versione corretta.</p></aside>
+<p>Nelle liste di definizioni il segno <strong>(+)</strong> indica una definizione aggiunta dal manuale; senza segno, la definizione viene dai materiali del corso.</p>
+<p>La lezione del 17/12 occupa due capitoli: qui <strong>Node e i pacchetti</strong>, nel capitolo 33 <strong>Vite, i componenti e il JSX</strong>.</p>
+<p><strong>Sigle delle fonti usate nel capitolo</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Sigla</th><th>File</th><th>Cos'è</th></tr></thead><tbody><tr><td><strong>DN</strong></td><td><code>extracted-content/2026-12-17/dispensa__node-intro.md</code></td><td>Dispensa "Node e pnpm: JavaScript fuori dal browser" (11 capitoli interni, DN §1…DN §11, più l'esercizio finale, DN EF)</td></tr><tr><td><strong>DP</strong></td><td><code>extracted-content/2026-12-17/dispensa__package.md</code></td><td>Dispensa "Package JavaScript e pnpm" (4 capitoli interni, DP §1…DP §4)</td></tr><tr><td><strong>SN</strong></td><td><code>extracted-content/_slides/nodejs-intro-6a9b41.md</code></td><td>Presentazione "401a NodeJS - Intro Node" (11 slide)</td></tr><tr><td><strong>SP</strong></td><td><code>extracted-content/_slides/nodejs-npm.md</code></td><td>Presentazione "401b NodeJS - NPM" (18 slide)</td></tr><tr><td><strong>SV</strong></td><td><code>extracted-content/_slides/vite-intro-6745c4.md</code></td><td>Presentazione "React - Node, npm e Vite": qui le slide 2-15</td></tr><tr><td><strong>L</strong></td><td><code>extracted-content/2026-12-17/laboratorio__node-react-in-pratica.md</code> (+ <code>.scripts.txt</code>)</td><td>Laboratorio "Node, Vite e React in pratica": qui i Laboratori 1-4</td></tr><tr><td><strong>A</strong></td><td><code>extracted-content/2026-12-17/pagina_giorno__2026-12-17.md</code></td><td>Pagina del giorno: l'elenco "Cosa abbiamo visto"</td></tr><tr><td><strong>C</strong></td><td><code>extracted-content/2026-12-17/colpo_d_occhio__node-react-a-colpo-d-occhio.md</code></td><td>Pagina "Node e React, a colpo d'occhio", usata nel ripasso</td></tr></tbody></table></div>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p><em>Sul laboratorio e sugli output.</em> Il testo estratto del laboratorio mostra lo <strong>stato iniziale</strong> degli esempi; quando uso una spiegazione che compare solo dopo un clic lo dico. I programmi di questo capitolo sono stati eseguiti davvero con Node. Gli output di <strong>pnpm</strong> invece sono quelli delle dispense: qui non sono stati rifatti, perché pnpm scarica i pacchetti dalla rete. Sul tuo computer versioni e tempi saranno diversi.</p></aside>
+<hr>
+<h2 id="obiettivi-del-capitolo">Obiettivi del capitolo</h2>
+<p>Alla fine del capitolo sarai in grado di:</p>
+<ol><li>spiegare che cos'è <strong>Node</strong> e che cosa cambia rispetto al browser;</li><li>eseguire un file JavaScript dal terminale e controllare la versione installata;</li><li>leggere dal terminale le parole scritte dopo il comando, con <strong><code>process.argv</code></strong>;</li><li>spiegare che cosa fa un <strong>package manager</strong> e tradurre i comandi da npm a <strong>pnpm</strong>;</li><li>leggere un <strong><code>package.json</code></strong> e aggiungere un pacchetto con <code>pnpm add</code>;</li><li>usare un pacchetto con <strong><code>import</code></strong>, e sapere perché <code>node_modules</code> non va su GitHub;</li><li>distinguere <code>dependencies</code> da <code>devDependencies</code>, e leggere una versione come <code>^1.22.0</code>;</li><li>scrivere <strong>script</strong> e usare <code>node --watch</code>.</li></ol>
+<p><strong>Cosa serve sapere prima:</strong> il terminale e il <code>.gitignore</code> (capitolo 3), funzioni, array e oggetti (capitoli 19, 20, 25), <code>fetch</code> e Axios (capitolo 28), <code>async</code>/<code>await</code> e <code>try</code>/<code>catch</code> (capitolo 29).</p>
+<hr>
+<h2 id="321-che-cosè-node">32.1 Che cos'è Node</h2>
+<p><strong>Fonti:</strong> DN §1; SN 3-7; SV 3-5; L (Laboratorio 1); A.</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"<strong>Node</strong> (o Node.js) è un programma che esegue JavaScript <strong>fuori dal browser</strong>, direttamente sul computer. Dentro c'è <strong>V8</strong>, lo stesso motore JavaScript di Chrome." (DN §1)</p></aside>
+<p>Un <strong>motore JavaScript</strong> è la parte del browser che legge ed esegue il codice JavaScript. Quello di Chrome si chiama V8. Nel 2009 "a qualcuno venne in mente di usare lo stesso motore che montava chrome per interpretare il codice JavaScript [...], separarlo dal browser e crearci un ambiente di sviluppo attorno" (SN 6). Quel qualcuno è <strong>Ryan Dahl</strong> (SN 7).</p>
+<p>Il linguaggio resta quello che conosci. Cambia <strong>dove</strong> gira:</p>
+<div class="table-wrap"><table><thead><tr><th></th><th>Nel browser</th><th>In Node</th></tr></thead><tbody><tr><td>Come lo avvio</td><td>apro la pagina (Live Server)</td><td><code>node nome-file.js</code> nel terminale</td></tr><tr><td>Dove leggo <code>console.log</code></td><td>nella console dei DevTools (F12)</td><td>nel terminale</td></tr><tr><td>Cosa trovo già pronto</td><td><code>document</code>, <code>window</code>, <code>alert</code>, <code>prompt</code></td><td><code>process</code>, i file del computer, i pacchetti installati</td></tr></tbody></table></div>
+<p>(DN §1)</p>
+<h3 id="in-node-non-cè-la-pagina">In Node non c'è la pagina</h3>
+<p>Non c'è una pagina, quindi <strong>non c'è il DOM</strong>. Questo file:</p>
+<figure class="code "><figcaption><span>JavaScript</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">console.log(document.querySelector(<span class="t-str">&#x27;h1&#x27;</span>));</span></code></pre></figure>
+<p>eseguito con Node si ferma:</p>
+<figure class="code "><figcaption><span>text</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">ReferenceError: document is not defined</span></code></pre></figure>
+<div class="table-wrap"><table><thead><tr><th>Riga di codice</th><th>Browser</th><th>Node</th></tr></thead><tbody><tr><td><code>console.log('Buongiorno!')</code></td><td>sì (console)</td><td>sì (terminale)</td></tr><tr><td><code>document.querySelector('h1')</code></td><td>sì</td><td>no: <code>document is not defined</code></td></tr><tr><td><code>alert('Pronto!')</code></td><td>sì</td><td>no: <code>alert is not defined</code></td></tr><tr><td><code>process.argv</code></td><td>no: <code>process is not defined</code></td><td>sì</td></tr><tr><td><code>setTimeout(…)</code></td><td>sì</td><td>sì</td></tr><tr><td><code>fetch(…)</code></td><td>sì</td><td>sì, "dalla versione 18"</td></tr><tr><td><code>import axios from 'axios'</code></td><td>no, non da solo</td><td>sì, dopo averlo installato</td></tr></tbody></table></div>
+<p>(L, Laboratorio 1: le risposte vengono dal file <code>.scripts.txt</code>)</p>
+<h3 id="perché-serve-a-chi-fa-pagine-web">Perché serve a chi fa pagine web</h3>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"React si scrive in file <code>.jsx</code>, che il browser non sa leggere. Ci pensa <strong>Vite</strong>: li traduce e fa da server di sviluppo. Vite è un programma scritto in JavaScript che gira con Node, e lo stesso vale per pnpm. Quindi Node ci serve già adesso, anche se le nostre pagine continueranno a girare nel browser." (DN §1)</p></aside>
+<p>Più avanti nel corso servirà anche per scrivere <strong>server</strong>: con Node JavaScript diventa "non più solo un linguaggio front-end, ma anche back-end" (SN 6).</p>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>Node</strong> (Node.js): un programma che esegue JavaScript fuori dal browser (DN §1).</li><li><strong>Runtime system</strong>: la "raccolta di risorse software e hardware che consentono l'esecuzione di un programma software su un sistema informatico" (SN 4). Le slide definiscono così Node: un runtime per JavaScript.</li><li><strong>V8</strong>: il motore JavaScript di Chrome, che Node usa per eseguire il codice (SN 5).</li><li><strong>Front-end / back-end</strong> (+): il front-end è la parte che gira nel browser di chi visita il sito; il back-end è la parte che gira sul server.</li></ul>
+<hr>
+<h2 id="322-installare-node-e-controllare-la-versione">32.2 Installare Node e controllare la versione</h2>
+<p><strong>Fonti:</strong> DN §2; SN 8; L, errori comuni; A.</p>
+<p>Node si scarica da <code>nodejs.org</code>. Si prende la versione <strong>LTS</strong>, "quella consigliata, con supporto lungo", non la "Current" (DN §2). Poi si apre un terminale <strong>nuovo</strong> e si controlla:</p>
+<figure class="code numbered"><figcaption><span>Terminale</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">node -v</span><span class="ln">npm -v</span></code></pre></figure>
+<figure class="code numbered"><figcaption><span>text</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">v24.24.0</span><span class="ln">11.21.3</span></code></pre></figure>
+<ul><li><strong><code>node -v</code></strong> stampa la versione di Node (<code>-v</code> sta per <em>version</em>);</li><li><strong><code>npm -v</code></strong> quella di npm, che arriva insieme a Node (sezione 32.5).</li></ul>
+<p>Un terminale già aperto prima dell'installazione <strong>non vede</strong> Node: va chiuso e riaperto, anche quello dentro l'editor.</p>
+<aside class="box box-fonti"><div class="box-label"><span aria-hidden="true">⚖️</span> Fonti diverse</div><p><em>Quale versione serve.</em> La dispensa dice: "Node deve essere almeno <strong>v22.12</strong> [...]. Se vedete <code>v18</code> o <code>v20</code>, reinstallate la LTS" (DN §2). La pagina del giorno: "Vite chiede almeno v20.19 o v22.12" (A), che è anche quello che scrive Vite nel suo messaggio. In pratica la differenza non conta: installando la LTS vanno bene tutte e due.</p></aside>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>LTS</strong> (<em>Long Term Support</em>): la versione consigliata, con supporto lungo (DN §2).</li></ul>
+<hr>
+<h2 id="323-eseguire-un-file">32.3 Eseguire un file</h2>
+<p><strong>Fonti:</strong> DN §3; SN 9; L; A.</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"<code>node nome-file.js</code> esegue il file dall'inizio alla fine e poi restituisce il prompt del terminale. Il comando va lanciato dalla <strong>cartella che contiene il file</strong>." (DN §3)</p></aside>
+<p>Il <strong>prompt</strong> del terminale è la riga dove il terminale aspetta un comando. Il progetto di questo capitolo è la cartella <code>lc-node-bar</code>. Primo file, <code>ciao-bar.js</code>:</p>
+<figure class="code numbered"><figcaption><span>JavaScript</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln"><span class="t-com">// ciao-bar.js</span></span><span class="ln"><span class="t-kw">const</span> nomeDelBar = <span class="t-str">&#x27;Bar Pinco Pallo&#x27;</span>;</span><span class="ln"> </span><span class="ln">console.log(<span class="t-str">`Buongiorno dal ${nomeDelBar}!`</span>);</span><span class="ln">console.log(<span class="t-str">&#x27;Questo messaggio lo stampa Node, non il browser.&#x27;</span>);</span></code></pre></figure>
+<figure class="code "><figcaption><span>Terminale</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">node ciao-bar.js</span></code></pre></figure>
+<figure class="code numbered"><figcaption><span>text</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">Buongiorno dal Bar Pinco Pallo!</span><span class="ln">Questo messaggio lo stampa Node, non il browser.</span></code></pre></figure>
+<p>"Niente HTML, niente Live Server, niente browser" (DN §3): il file viene eseguito e il risultato esce nel terminale.</p>
+<p>Se sei nella cartella sbagliata, o il nome è scritto male:</p>
+<figure class="code "><figcaption><span>text</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">Error: Cannot find module &#x27;/…/lc-node-bar/non-esiste.js&#x27;</span></code></pre></figure>
+<p>Con <code>pwd</code> controlli dove sei, con <code>cd nome-cartella</code> ti sposti (capitolo 3).</p>
+<hr>
+<h2 id="324-dati-dal-terminale-processargv">32.4 Dati dal terminale: process.argv</h2>
+<p><strong>Fonti:</strong> DN §4; L (Laboratorio 2); A.</p>
+<p>In Node non c'è <code>prompt</code>: i dati si scrivono nel comando, dopo il nome del file.</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"<code>process.argv</code> è un <strong>array di stringhe</strong>. In <code>[0]</code> c'è il percorso di <code>node</code>, in <code>[1]</code> il percorso del file, <strong>dal <code>[2]</code> in poi</strong> le parole che scriviamo dopo il nome del file." (DN §4)</p></aside>
+<figure class="code numbered"><figcaption><span>JavaScript</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln"><span class="t-com">// ordine.js, prima versione</span></span><span class="ln">console.log(process.argv);</span></code></pre></figure>
+<figure class="code "><figcaption><span>Terminale</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">node ordine.js espresso cornetto</span></code></pre></figure>
+<figure class="code numbered"><figcaption><span>text</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">[</span><span class="ln">  &#x27;/…/node@24/24.24.0/bin/node&#x27;,</span><span class="ln">  &#x27;/…/lc-node-bar/ordine.js&#x27;,</span><span class="ln">  &#x27;espresso&#x27;,</span><span class="ln">  &#x27;cornetto&#x27;</span><span class="ln">]</span></code></pre></figure>
+<p>I primi due cambiano da computer a computer. A noi servono le parole dopo: <code>process.argv.slice(2)</code> prende tutto dall'indice 2 in poi.</p>
+<h3 id="arrivano-sempre-come-stringhe">Arrivano sempre come stringhe</h3>
+<figure class="code numbered"><figcaption><span>JavaScript</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln"><span class="t-com">// conto.js</span></span><span class="ln"><span class="t-kw">const</span> primoNumero = process.argv[<span class="t-num">2</span>];</span><span class="ln"><span class="t-kw">const</span> secondoNumero = process.argv[<span class="t-num">3</span>];</span><span class="ln"> </span><span class="ln">console.log(primoNumero + secondoNumero);</span><span class="ln">console.log(Number(primoNumero) + Number(secondoNumero));</span></code></pre></figure>
+<p><code>node conto.js 12 4</code> stampa:</p>
+<figure class="code numbered"><figcaption><span>text</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">124</span><span class="ln">16</span></code></pre></figure>
+<ul><li><strong>riga 5</strong>: <code>'12' + '4'</code> sono due stringhe: il <code>+</code> le attacca;</li><li><strong>riga 6</strong>: <code>Number()</code> le trasforma in numeri, come con il valore di un <code>prompt</code> (capitolo 17).</li></ul>
+<p>Se una parola manca, quella posizione vale <code>undefined</code>: <code>node conto.js 12</code> stampa <code>12undefined</code> e <code>NaN</code>.</p>
+<h3 id="lordine-al-bar">L'ordine al bar</h3>
+<figure class="code numbered"><figcaption><span>JavaScript</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln"><span class="t-com">// ordine.js</span></span><span class="ln"><span class="t-kw">const</span> vociOrdinate = process.argv.slice(<span class="t-num">2</span>);</span><span class="ln"> </span><span class="ln"><span class="t-kw">const</span> listinoPrezzi = {</span><span class="ln">  espresso: <span class="t-num">1.2</span>,</span><span class="ln">  cappuccino: <span class="t-num">1.5</span>,</span><span class="ln">  cornetto: <span class="t-num">1.5</span>,</span><span class="ln">  spremuta: <span class="t-num">3</span>,</span><span class="ln">};</span><span class="ln"> </span><span class="ln"><span class="t-kw">if</span> (vociOrdinate.length === <span class="t-num">0</span>) {</span><span class="ln">  console.log(<span class="t-str">&#x27;Ordine vuoto. Scrivi le voci dopo il nome del file: node ordine.js espresso cornetto&#x27;</span>);</span><span class="ln">} <span class="t-kw">else</span> {</span><span class="ln">  console.log(<span class="t-str">&#x27;Il tuo ordine:&#x27;</span>);</span><span class="ln"> </span><span class="ln">  <span class="t-kw">let</span> totaleDaPagare = <span class="t-num">0</span>;</span><span class="ln"> </span><span class="ln">  vociOrdinate.forEach((voce, indice) =&gt; {</span><span class="ln">    <span class="t-kw">const</span> prezzoVoce = listinoPrezzi[voce];</span><span class="ln"> </span><span class="ln">    <span class="t-kw">if</span> (prezzoVoce === <span class="t-kw">undefined</span>) {</span><span class="ln">      console.log(<span class="t-str">`${indice + 1}. ${voce}: non è nel listino`</span>);</span><span class="ln">    } <span class="t-kw">else</span> {</span><span class="ln">      console.log(<span class="t-str">`${indice + 1}. ${voce}: ${prezzoVoce.toFixed(2)} €`</span>);</span><span class="ln">      totaleDaPagare += prezzoVoce;</span><span class="ln">    }</span><span class="ln">  });</span><span class="ln"> </span><span class="ln">  console.log(<span class="t-str">`Totale: ${totaleDaPagare.toFixed(2)} €`</span>);</span><span class="ln">}</span></code></pre></figure>
+<figure class="code "><figcaption><span>Terminale</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">node ordine.js espresso cornetto spremuta brioche</span></code></pre></figure>
+<figure class="code numbered"><figcaption><span>text</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">Il tuo ordine:</span><span class="ln">1. espresso: 1.20 €</span><span class="ln">2. cornetto: 1.50 €</span><span class="ln">3. spremuta: 3.00 €</span><span class="ln">4. brioche: non è nel listino</span><span class="ln">Totale: 5.70 €</span></code></pre></figure>
+<ul><li><strong>riga 2</strong>: solo le parole scritte da chi ordina;</li><li><strong>righe 4-9</strong>: il listino, un oggetto con la voce come chiave;</li><li><strong>righe 11-12</strong>: nessuna parola, nessun ordine: spiego come si usa;</li><li><strong>riga 19</strong>: la voce è in una variabile, quindi la chiave si legge con le <strong>quadre</strong> (capitolo 25);</li><li><strong>righe 21-22</strong>: una chiave che non esiste dà <code>undefined</code>;</li><li><strong>righe 24-25</strong>: prezzo con due decimali, e si somma al totale.</li></ul>
+<p>Qui <code>Number()</code> non serve: le parole sono chiavi, non numeri. Attenzione alle maiuscole: <code>Espresso</code> non è <code>espresso</code>, e risulta "non è nel listino".</p>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong><code>process</code></strong>: l'oggetto di Node che descrive il programma in esecuzione (L, <code>.scripts.txt</code>).</li><li><strong><code>process.argv</code></strong> (<em>argument values</em>): l'array con le parole del comando (DN §4).</li></ul>
+<hr>
+<h2 id="325-i-package-manager-npm-e-pnpm">32.5 I package manager: npm e pnpm</h2>
+<p><strong>Fonti:</strong> DN §5, §10; SP 3, 8; SV 9-12, 15; L (Laboratorio 3a); A.</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"Un <strong>pacchetto</strong> è codice scritto da altri che usiamo nel nostro progetto (Axios è un pacchetto). Il <strong>package manager</strong> lo scarica, lo mette nel progetto e se lo segna. Nel corso usiamo <strong>pnpm</strong>." (DN §5)</p></aside>
+<p>Finora le librerie arrivavano con un <code>&lt;script&gt;</code> della CDN (capitolo 28). Va bene per una pagina; "un progetto vero ha decine di pacchetti, ognuno con la sua versione: aggiungerli, aggiornarli e toglierli a mano sarebbe ingestibile" (DN §5).</p>
+<ul><li><strong>npm</strong> arriva insieme a Node. Anche il registro dei pacchetti, <code>npmjs.com</code>, si chiama come lui;</li><li><strong>pnpm</strong> fa le stesse cose, più in fretta e occupando meno spazio: "tiene una copia sola di ogni pacchetto sul disco e la collega ai progetti". È quello del corso;</li><li><strong>yarn</strong> è un'altra alternativa, che si trova in tanti progetti;</li><li><strong>npx</strong> (con pnpm: <code>pnpm dlx</code>) esegue un pacchetto <strong>senza installarlo</strong> nel progetto.</li></ul>
+<h3 id="installare-pnpm">Installare pnpm</h3>
+<p>Una volta sola per tutto il computer; <code>-g</code> vuol dire <strong>globale</strong>:</p>
+<figure class="code numbered"><figcaption><span>Terminale</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">npm install -g pnpm</span><span class="ln">pnpm -v</span></code></pre></figure>
+<p>Se il comando si blocca (permessi su Mac, PowerShell su Windows), la soluzione è nella sezione 32.11.</p>
+<h3 id="da-npm-a-pnpm">Da npm a pnpm</h3>
+<p>Slide e siti usano quasi sempre npm. Ecco la traduzione (DN §5, L):</p>
+<div class="table-wrap"><table><thead><tr><th>Cosa voglio fare</th><th>npm</th><th>pnpm</th></tr></thead><tbody><tr><td>Creare il <code>package.json</code></td><td><code>npm init</code></td><td><code>pnpm init</code></td></tr><tr><td>Installare tutto quello che è nel <code>package.json</code></td><td><code>npm install</code></td><td><code>pnpm install</code></td></tr><tr><td>Aggiungere un pacchetto</td><td><code>npm install axios</code></td><td><code>pnpm add axios</code></td></tr><tr><td>Aggiungere un pacchetto di sviluppo</td><td><code>npm install -D vite</code></td><td><code>pnpm add -D vite</code></td></tr><tr><td>Togliere un pacchetto</td><td><code>npm uninstall axios</code></td><td><code>pnpm remove axios</code></td></tr><tr><td>Lanciare uno script</td><td><code>npm run dev</code></td><td><code>pnpm dev</code></td></tr><tr><td>Eseguire un pacchetto senza installarlo</td><td><code>npx nome-pacchetto</code></td><td><code>pnpm dlx nome-pacchetto</code></td></tr></tbody></table></div>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"un progetto si porta avanti con <strong>un solo</strong> package manager, dall'inizio alla fine." (L)</p></aside>
+<aside class="box box-fonti"><div class="box-label"><span aria-hidden="true">⚖️</span> Fonti diverse</div><p><em>npm o pnpm.</em> Le slide spiegano solo <strong>npm</strong> (SP, SV). Le dispense, il laboratorio e la pagina del giorno usano <strong>pnpm</strong>: "nel corso si usa pnpm" (A). Il manuale segue la lezione: pnpm nei comandi, npm nella tabella.</p></aside>
+<aside class="box box-fonti"><div class="box-label"><span aria-hidden="true">⚖️</span> Fonti diverse</div><p><em><code>npm init</code> fa domande.</em> Con npm "ci verranno fatte tutta una serie di domande" (SP 4); per saltarle si scrive <code>npm init -y</code>, la forma che il laboratorio mette nella tabella al posto di <code>npm init</code>. pnpm "non fa domande" (L, <code>.scripts.txt</code>).</p></aside>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>Pacchetto</strong> (package): "codice scritto da altri che usiamo nel nostro progetto" (DN §5).</li><li><strong>Package manager</strong>: "uno strumento che gestisce l'installazione di script e applicativi" (SV 9).</li><li><strong>Dipendenze</strong>: "tutto l'insieme di librerie esterne e pacchetti creati da terzi che intendiamo utilizzare nel nostro progetto" (SP 8).</li></ul>
+<hr>
+<h2 id="326-pnpm-init-e-il-packagejson">32.6 pnpm init e il package.json</h2>
+<p><strong>Fonti:</strong> DN §6; SP 4-6; A.</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"Il <code>package.json</code> è la <strong>carta d'identità</strong> del progetto: nome, versione, script e pacchetti usati. Lo crea <code>pnpm init</code>, nella cartella del progetto." (DN §6)</p></aside>
+<figure class="code "><figcaption><span>Terminale</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">pnpm init</span></code></pre></figure>
+<figure class="code numbered"><figcaption><span>JSON</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">{</span><span class="ln">  &quot;name&quot;: &quot;lc-node-bar&quot;,</span><span class="ln">  &quot;version&quot;: &quot;1.0.0&quot;,</span><span class="ln">  &quot;description&quot;: &quot;&quot;,</span><span class="ln">  &quot;main&quot;: &quot;index.js&quot;,</span><span class="ln">  &quot;scripts&quot;: {</span><span class="ln">    &quot;test&quot;: &quot;echo \&quot;Error: no test specified\&quot; &amp;&amp; exit 1&quot;</span><span class="ln">  },</span><span class="ln">  &quot;keywords&quot;: [],</span><span class="ln">  &quot;author&quot;: &quot;&quot;,</span><span class="ln">  &quot;license&quot;: &quot;ISC&quot;,</span><span class="ln">  &quot;devEngines&quot;: {</span><span class="ln">    &quot;packageManager&quot;: {</span><span class="ln">      &quot;name&quot;: &quot;pnpm&quot;,</span><span class="ln">      &quot;version&quot;: &quot;12.29.0&quot;,</span><span class="ln">      &quot;onFail&quot;: &quot;download&quot;</span><span class="ln">    }</span><span class="ln">  },</span><span class="ln">  &quot;packageManager&quot;: &quot;pnpm@12.29.0&quot;,</span><span class="ln">  &quot;type&quot;: &quot;module&quot;</span><span class="ln">}</span></code></pre></figure>
+<ul><li><strong>righe 2-3</strong>: il nome (quello della cartella) e la versione del progetto;</li><li><strong>righe 6-8</strong>: gli <strong>script</strong>, i comandi con un nome breve (sezione 32.10). <code>test</code> per ora non fa niente;</li><li><strong>righe 4-5 e 9-11</strong>: descrizione, file principale, parole chiave, autore, licenza: servono a chi pubblica un pacchetto, "per noi possono restare così";</li><li><strong>righe 12-19</strong>: dicono che il progetto usa pnpm, e quale versione. Se la tua è diversa, pnpm scarica da solo quella giusta: non è un errore;</li><li><strong>riga 20</strong>: <strong><code>"type": "module"</code></strong> permette di scrivere <code>import</code> nei file <code>.js</code>. pnpm 12 lo mette già; <code>npm init</code> invece scrive <code>"type": "commonjs"</code>.</li></ul>
+<h3 id="è-json-non-javascript">È JSON, non JavaScript</h3>
+<p>Le regole sono quelle del capitolo 28: chiavi tra virgolette <strong>doppie</strong>, niente commenti e <strong>niente virgola dopo l'ultimo elemento</strong>. "Un oggetto JavaScript le perdona, il JSON no" (DN §6).</p>
+<hr>
+<h2 id="327-aggiungere-un-pacchetto-axios">32.7 Aggiungere un pacchetto: Axios</h2>
+<p><strong>Fonti:</strong> DN §7; SP 8-10; SV 14-15; L (Laboratorio 3b); A.</p>
+<figure class="code "><figcaption><span>Terminale</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">pnpm add axios</span></code></pre></figure>
+<figure class="code numbered"><figcaption><span>text</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">Packages: +26</span><span class="ln">++++++++++++++++++++++++++</span><span class="ln"> </span><span class="ln">dependencies:</span><span class="ln">+ axios 1.22.0</span><span class="ln"> </span><span class="ln">Done in 27ms using pnpm v12.29.0</span></code></pre></figure>
+<p>Un pacchetto chiesto, 26 arrivati: "Axios usa a sua volta altri pacchetti, e pnpm scarica anche quelli" (DN §7).</p>
+<p>Nel progetto ci sono tre cose nuove:</p>
+<ul><li><strong><code>node_modules/</code></strong>: il codice dei pacchetti. "Non si tocca e non si apre";</li><li><strong><code>pnpm-lock.yaml</code></strong>: le <strong>versioni esatte</strong> installate, "così chi scarica il progetto ottiene le stesse". Lo scrive pnpm; con npm si chiama <code>package-lock.json</code>;</li><li>nel <strong><code>package.json</code></strong>, la sezione <code>dependencies</code>:</li></ul>
+<figure class="code numbered"><figcaption><span>JSON</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&quot;dependencies&quot;: {</span><span class="ln">  &quot;axios&quot;: &quot;^1.22.0&quot;</span><span class="ln">}</span></code></pre></figure>
+<p>(è un pezzo del file, non un file intero)</p>
+<h3 id="import-al-posto-della-cdn">import al posto della CDN</h3>
+<p>Il numero fortunato del capitolo 28, con <code>async</code>/<code>await</code> e <code>try</code>/<code>catch</code> del capitolo 29:</p>
+<figure class="code numbered"><figcaption><span>JavaScript</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln"><span class="t-com">// numero-fortunato.js</span></span><span class="ln"><span class="t-kw">import</span> axios from <span class="t-str">&#x27;axios&#x27;</span>;</span><span class="ln"> </span><span class="ln"><span class="t-kw">const</span> indirizzoNumeroCasuale = <span class="t-str">&#x27;https://flynn.boolean.careers/exercises/api/random/int&#x27;</span>;</span><span class="ln"> </span><span class="ln"><span class="t-kw">async</span> <span class="t-kw">function</span> chiediNumeroFortunato() {</span><span class="ln">  <span class="t-kw">try</span> {</span><span class="ln">    <span class="t-kw">const</span> risposta = <span class="t-kw">await</span> axios.get(indirizzoNumeroCasuale);</span><span class="ln">    <span class="t-kw">const</span> numeroFortunato = risposta.data.response;</span><span class="ln">    console.log(<span class="t-str">`Il numero fortunato del bar, oggi, è ${numeroFortunato}`</span>);</span><span class="ln">  } <span class="t-kw">catch</span> (errore) {</span><span class="ln">    console.log(<span class="t-str">&#x27;Il server non risponde:&#x27;</span>, errore.message);</span><span class="ln">  }</span><span class="ln">}</span><span class="ln"> </span><span class="ln">chiediNumeroFortunato();</span></code></pre></figure>
+<figure class="code "><figcaption><span>text</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">Il numero fortunato del bar, oggi, è 7</span></code></pre></figure>
+<ul><li><strong>riga 2</strong>: "importa Axios dal pacchetto <code>axios</code>". Node lo cerca in <code>node_modules</code>. Niente più <code>&lt;script&gt;</code>;</li><li><strong>riga 8</strong>: <code>axios.get</code> fa la chiamata AJAX; con <code>await</code> si aspetta la risposta;</li><li><strong>riga 9</strong>: con Axios i dati sono già aperti, dentro <code>risposta.data</code> (capitolo 28, sezione 28.13). <code>response</code> è la chiave di questa API;</li><li><strong>righe 11-13</strong>: senza rete si finisce qui.</li></ul>
+<h3 id="import-o-require">import o require</h3>
+<p>In molti esempi online si legge <code>const axios = require('axios');</code>. È la sintassi più vecchia, <strong>CommonJS</strong>. Nel nostro progetto c'è <code>"type": "module"</code>, e Node la rifiuta:</p>
+<figure class="code "><figcaption><span>text</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">ReferenceError: require is not defined in ES module scope, you can use import instead</span></code></pre></figure>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"Oggi, e in tutti i progetti React con Vite, si scrive <code>import</code>." (DN §7) <code>require</code> tornerà con Express, "in progetti che hanno <code>"type": "commonjs"</code>" (DN §7).</p></aside>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>Modulo</strong>: un file che viene importato in un altro (SP 9).</li><li><strong>ES6 Modules</strong>: la sintassi <code>import … from '…'</code> (SP 9).</li><li><strong>CommonJS</strong>: la sintassi più vecchia di Node, <code>require('…')</code> (DN §7).</li><li><strong>File di lock</strong> (<code>pnpm-lock.yaml</code>): registra la versione esatta installata e "rende il progetto riproducibile" (DP §4).</li></ul>
+<hr>
+<h2 id="328-nodemodules-non-si-condivide">32.8 node_modules non si condivide</h2>
+<p><strong>Fonti:</strong> DN §7; SP 10-12; L; A.</p>
+<p>Se cancelli <code>node_modules</code> e rilanci <code>node numero-fortunato.js</code>:</p>
+<figure class="code "><figcaption><span>text</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">Error [ERR_MODULE_NOT_FOUND]: Cannot find package &#x27;axios&#x27; imported from /…/lc-node-bar/numero-fortunato.js</span></code></pre></figure>
+<p>Ma il <code>package.json</code> sa ancora che cosa serve. <code>pnpm install</code>, <strong>senza nome</strong>, riscarica tutto:</p>
+<figure class="code "><figcaption><span>Terminale</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">pnpm install</span></code></pre></figure>
+<p>Per questo la cartella non va su GitHub: "è pesante e si ricrea in un attimo" (DN §7). Nel progetto si crea un file <code>.gitignore</code> con una riga (capitolo 3):</p>
+<figure class="code "><figcaption><span>text</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">node_modules</span></code></pre></figure>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"Quando scaricate un progetto da GitHub (o lo copiate da un compagno), il primo comando è sempre <code>pnpm install</code>." (DN §7)</p></aside>
+<p>Il <code>package.json</code> e il <code>pnpm-lock.yaml</code> invece <strong>vanno</strong> su GitHub: sono la lista da cui si ricostruisce tutto.</p>
+<h3 id="dependencies-e-devdependencies">dependencies e devDependencies</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th><code>dependencies</code></th><th><code>devDependencies</code></th></tr></thead><tbody><tr><td>A chi servono</td><td>al programma quando gira</td><td>solo a chi sviluppa</td></tr><tr><td>Esempi</td><td><code>axios</code>, <code>react</code></td><td><code>vite</code>, il linter <code>oxlint</code></td></tr><tr><td>Comando</td><td><code>pnpm add axios</code></td><td><code>pnpm add -D vite</code></td></tr></tbody></table></div>
+<p>(DN §7, L) Un <strong>linter</strong> è un programma che legge il codice e segnala gli errori mentre lo scrivi.</p>
+<hr>
+<h2 id="329-scegliere-un-pacchetto-e-leggere-le-versioni">32.9 Scegliere un pacchetto e leggere le versioni</h2>
+<p><strong>Fonti:</strong> DP §1-§4.</p>
+<h3 id="è-affidabile">È affidabile?</h3>
+<p>"Un package molto scaricato non è automaticamente un package affidabile" (DP §2). Su <code>npmjs.com</code> e nel repository collegato si guardano più segnali insieme:</p>
+<ul><li><strong>attività recente</strong>: versioni pubblicate, commit, risposte alle segnalazioni;</li><li><strong>issue e pull request</strong>: i problemi importanti vengono discussi e chiusi?</li><li><strong>documentazione</strong>: esempi, elenco dei cambiamenti (<em>changelog</em>), istruzioni chiare;</li><li><strong>compatibilità</strong>: versione di Node, browser, dipendenze richieste;</li><li><strong>sicurezza e licenza</strong>: vulnerabilità note e condizioni d'uso.</li></ul>
+<p>Controlla sempre il <strong>nome</strong>: "package con nomi molto simili possono essere progetti diversi" (DP §1).</p>
+<h3 id="majorminorpatch">MAJOR.MINOR.PATCH</h3>
+<p>Una versione come <code>1.22.0</code> ha tre numeri (<strong>Semantic Versioning</strong>, o SemVer):</p>
+<div class="table-wrap"><table><thead><tr><th>Numero</th><th>Cambia quando</th><th>Esempio</th></tr></thead><tbody><tr><td><strong>Major</strong></td><td>ci sono cambiamenti <strong>incompatibili</strong></td><td>da <code>0.30.3</code> a <code>1.0.0</code></td></tr><tr><td><strong>Minor</strong></td><td>si aggiungono funzionalità compatibili</td><td>da <code>1.21.0</code> a <code>1.22.0</code></td></tr><tr><td><strong>Patch</strong></td><td>si correggono bug</td><td>da <code>1.21.0</code> a <code>1.21.1</code></td></tr></tbody></table></div>
+<p>(DP §3)</p>
+<h3 id="e"><code>^</code> e <code>~</code></h3>
+<p>Il simbolo davanti alla versione dice quali aggiornamenti sono permessi:</p>
+<div class="table-wrap"><table><thead><tr><th>Nel <code>package.json</code></th><th>Permette</th><th>Cioè</th></tr></thead><tbody><tr><td><code>"^1.21.0"</code></td><td>minor e patch</td><td>da <code>1.21.0</code> incluso fino a prima di <code>2.0.0</code></td></tr><tr><td><code>"~1.21.0"</code></td><td>solo patch</td><td>da <code>1.21.0</code> incluso fino a prima di <code>1.22.0</code></td></tr><tr><td><code>"1.21.0"</code></td><td>niente</td><td>quella versione precisa</td></tr></tbody></table></div>
+<p><code>^</code> è quello che <code>pnpm add</code> scrive da solo. Con le versioni <code>0.x</code> è più prudente: "<code>^0.30.0</code> permette <code>0.30.x</code>, ma non <code>0.31.0</code> e nemmeno <code>1.0.0</code>" (DP §3).</p>
+<h3 id="aggiornare">Aggiornare</h3>
+<figure class="code numbered"><figcaption><span>Terminale</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">pnpm outdated</span><span class="ln">pnpm update</span><span class="ln">pnpm update --latest</span></code></pre></figure>
+<ul><li><strong>riga 1</strong>: elenca le dipendenze che hanno una versione più recente;</li><li><strong>riga 2</strong>: aggiorna <strong>rispettando</strong> i simboli del <code>package.json</code>;</li><li><strong>riga 3</strong>: li <strong>ignora</strong> e prende le ultime versioni: può portare una major nuova. "Dopo il comando leggi il changelog e riprova il progetto" (DP §4).</li></ul>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"Conserva anche <code>pnpm-lock.yaml</code>: registra la versione esatta installata e rende il progetto riproducibile. La cartella <code>node_modules</code> invece resta fuori da git (<code>.gitignore</code>)." (DP §4)</p></aside>
+<p>Due comandi in più (DP §4): <code>pnpm home axios</code> apre la pagina del pacchetto, <code>pnpm licenses list</code> mostra le licenze.</p>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>Release</strong>: "una versione pubblicata del package" (DP §3).</li><li><strong>Issue</strong>: "segnalazioni e discussioni su bug, richieste di funzionalità o problemi di documentazione" (DP §3).</li><li><strong>Changelog</strong> (+): il documento che elenca che cosa cambia a ogni versione.</li></ul>
+<hr>
+<h2 id="3210-gli-script-e-il-live-reload">32.10 Gli script e il live reload</h2>
+<p><strong>Fonti:</strong> DN §8, §9; SP 14-17; L (Laboratorio 4); A.</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"In <code>"scripts"</code> ogni comando ha un <strong>nome breve</strong>. <code>pnpm start</code> esegue il comando che sta sotto <code>"start"</code>, <code>pnpm fortuna</code> quello sotto <code>"fortuna"</code>." (DN §8)</p></aside>
+<p>Al posto dello script <code>test</code>:</p>
+<figure class="code numbered"><figcaption><span>JSON</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&quot;scripts&quot;: {</span><span class="ln">  &quot;start&quot;: &quot;node ordine.js espresso cornetto&quot;,</span><span class="ln">  &quot;dev&quot;: &quot;node --watch ordine.js espresso cornetto&quot;,</span><span class="ln">  &quot;fortuna&quot;: &quot;node numero-fortunato.js&quot;</span><span class="ln">}</span></code></pre></figure>
+<figure class="code "><figcaption><span>Terminale</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">pnpm start</span></code></pre></figure>
+<figure class="code numbered"><figcaption><span>text</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">$ node ordine.js espresso cornetto</span><span class="ln">Il tuo ordine:</span><span class="ln">1. espresso: 1.20 €</span><span class="ln">2. cornetto: 1.50 €</span><span class="ln">Totale: 2.70 €</span></code></pre></figure>
+<p>La riga con <code>$</code> è il comando vero, che pnpm stampa prima di eseguirlo. Le parole scritte dopo il nome dello script si aggiungono in fondo: <code>pnpm start cappuccino</code> ordina anche un cappuccino, totale 4.20 €.</p>
+<p>A che cosa serve? "A non doverlo ricordare: in ogni progetto basta guardare gli script per sapere come si avvia" (DN §8).</p>
+<h3 id="con-npm-serve-run">Con npm serve run</h3>
+<p>Con pnpm, <code>pnpm fortuna</code> e <code>pnpm run fortuna</code> sono uguali. Con npm si scrive <code>npm run fortuna</code>: solo <code>start</code> e <code>test</code> vanno anche senza <code>run</code>. E in un progetto nato con <code>pnpm init</code>, npm si rifiuta, perché <code>devEngines</code> chiede pnpm:</p>
+<figure class="code numbered"><figcaption><span>text</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">npm error code EBADDEVENGINES</span><span class="ln">npm error EBADDEVENGINES Invalid name &quot;pnpm&quot; does not match &quot;npm&quot; for &quot;packageManager&quot;</span></code></pre></figure>
+<p>"Non è un guasto: il progetto vi sta dicendo di usare pnpm" (DN §8).</p>
+<h3 id="node---watch">node --watch</h3>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"<code>node --watch file.js</code> esegue il file e poi resta in attesa: ogni volta che <strong>salvate</strong>, rilancia il programma da solo. Si ferma con <strong>Ctrl+C</strong>." (DN §9)</p></aside>
+<p>È quello che fa lo script <code>dev</code>. Dopo l'ordine, il terminale dice che sta aspettando, e il prompt non torna:</p>
+<figure class="code "><figcaption><span>text</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">Completed running &#x27;ordine.js espresso cornetto&#x27;. Waiting for file changes before restarting...</span></code></pre></figure>
+<p>Cambia un prezzo nel listino e salva: il programma riparte con il prezzo nuovo. È il <strong>live reload</strong> del terminale. Per fermarlo: <strong>Ctrl+C</strong>, anche su Mac (Ctrl, non Cmd).</p>
+<aside class="box box-correzione"><div class="box-label"><span aria-hidden="true">⚠️</span> Correzione</div><p><em>La virgola nelle slide.</em> Gli esempi di script delle slide hanno una virgola dopo l'ultima voce: <code>"scripts": { "start": "node server.js", }</code> (SP 15, 17). Nel <code>package.json</code> è un errore, e pnpm si ferma con <code>ERR_PNPM_PACKAGE_MANIFEST_SERIALIZATION_ERROR … trailing comma</code> ("virgola finale"). Va tolta. Lo segnala anche il laboratorio: "la <strong>virgola dopo l'ultimo script</strong>, come in alcune slide" (L).</p></aside>
+<aside class="box box-fonti"><div class="box-label"><span aria-hidden="true">⚖️</span> Fonti diverse</div><p><em>Il nome dello script.</em> Le slide chiamano <code>watch</code> lo script con <code>--watch</code> (SP 17), dispensa e laboratorio <code>dev</code>. Il nome lo scegli tu; <code>dev</code> è quello che trovi anche nei progetti Vite (capitolo 33).</p></aside>
+<hr>
+<h2 id="3211-installazione-problemi-frequenti">32.11 Installazione: problemi frequenti</h2>
+<p><strong>Fonti:</strong> DN §10; SV 24; L, errori comuni; A.</p>
+<p>"Quasi tutti i problemi si risolvono in due modi: <strong>chiudere e riaprire il terminale</strong> dopo un'installazione, e leggere il messaggio di errore fino in fondo" (DN §10).</p>
+<h3 id="windows-powershell-blocca-npm-e-pnpm">Windows: PowerShell blocca npm e pnpm</h3>
+<p>Il messaggio contiene "L'esecuzione di script è disabilitata". Su Windows <code>npm</code> e <code>pnpm</code> partono attraverso piccoli script di PowerShell, che per sicurezza sono bloccati. Si sbloccano così, in PowerShell:</p>
+<figure class="code "><figcaption><span>text</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</span></code></pre></figure>
+<ul><li><strong><code>RemoteSigned</code></strong>: possono girare gli script che stanno sul tuo computer; quelli scaricati da internet devono essere firmati da chi li ha scritti;</li><li><strong><code>-Scope CurrentUser</code></strong>: vale solo per il tuo utente, quindi non servono i permessi da amministratore.</li></ul>
+<p>Alla domanda rispondi <code>S</code> (o <code>Y</code> se Windows è in inglese), poi chiudi e riapri il terminale.</p>
+<aside class="box box-fonti"><div class="box-label"><span aria-hidden="true">⚖️</span> Fonti diverse</div><p><em>Con o senza <code>-Scope</code>.</em> La slide scrive <code>Set-ExecutionPolicy remotesigned</code> (SV 24). Dispensa e laboratorio aggiungono <code>-Scope CurrentUser</code>: senza, Windows chiede l'amministratore e risponde "Accesso negato" (DN §10).</p></aside>
+<h3 id="mac-eacces">Mac: EACCES</h3>
+<p><code>npm install -g pnpm</code> può fallire con <code>EACCES: permission denied</code>: installare qualcosa per tutto il computer richiede l'amministratore. Si rilancia con <code>sudo</code>:</p>
+<figure class="code "><figcaption><span>Terminale</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">sudo npm install -g pnpm</span></code></pre></figure>
+<p>Chiede la password del Mac; mentre la scrivi non si vede niente, "è normale" (DN §10).</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"<code>sudo</code> serve <strong>solo</strong> per le installazioni globali con <code>-g</code>. <strong>Mai</strong> dentro un progetto: <code>sudo pnpm install</code> o <code>sudo pnpm add</code> creano file dell'amministratore, che poi il vostro utente non riesce più a modificare o cancellare" (DN §10).</p></aside>
+<h3 id="comando-non-trovato">Comando non trovato</h3>
+<p><code>command not found: pnpm</code> (Mac) o "non è riconosciuto come nome di cmdlet" (Windows): il terminale era aperto da prima, o pnpm non è installato.</p>
+<h3 id="i-comandi-del-terminale-nei-due-sistemi">I comandi del terminale nei due sistemi</h3>
+<div class="table-wrap"><table><thead><tr><th>Che cosa</th><th>Windows (PowerShell)</th><th>Mac (zsh)</th></tr></thead><tbody><tr><td>entrare in una cartella</td><td><code>cd lc-node-bar</code></td><td><code>cd lc-node-bar</code></td></tr><tr><td>tornare indietro di una</td><td><code>cd ..</code></td><td><code>cd ..</code></td></tr><tr><td>dove sono?</td><td><code>pwd</code></td><td><code>pwd</code></td></tr><tr><td>che file ci sono?</td><td><code>ls</code> (oppure <code>dir</code>)</td><td><code>ls</code></td></tr><tr><td>cancellare <code>node_modules</code></td><td><code>Remove-Item -Recurse -Force node_modules</code></td><td><code>rm -rf node_modules</code></td></tr><tr><td>fermare il programma</td><td>Ctrl+C</td><td>Ctrl+C (non Cmd)</td></tr></tbody></table></div>
+<p>(L, cheatsheet)</p>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p><em>Attenzione ai due comandi che cancellano.</em> <code>rm -rf</code> e <code>Remove-Item -Recurse -Force</code> cancellano una cartella <strong>senza cestino e senza chiedere</strong>. Prima di premere Invio rileggi il nome, e con <code>pwd</code> controlla di essere nella cartella del progetto.</p></aside>
+<hr>
+<h2 id="3212-errori-comuni">32.12 Errori comuni</h2>
+<p><strong>Fonti:</strong> DN §11; L, errori comuni.</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"Prima di tutto: <strong>in che cartella sono?</strong> Metà degli errori di oggi viene da un terminale aperto nel posto sbagliato." (DN §11)</p></aside>
+<ul><li><strong>DOM in Node.</strong> <code>document</code>, <code>window</code>, <code>alert</code>, <code>prompt</code>: <code>ReferenceError: … is not defined</code> (32.1).</li><li><strong>Cartella sbagliata.</strong> <code>Cannot find module</code> con <code>node</code>; <code>ERR_PNPM_NO_IMPORTER_MANIFEST_FOUND</code> con <code>pnpm start</code> dove non c'è un <code>package.json</code> (32.3).</li><li><strong>Numeri senza <code>Number()</code>.</strong> <code>'12' + '4'</code> fa <code>'124'</code> (32.4).</li><li><strong><code>process.argv[0]</code> al posto di <code>[2]</code>.</strong> I primi due posti sono di Node (32.4).</li><li><strong>Dimenticare <code>pnpm init</code>.</strong> <code>pnpm add</code> crea comunque un <code>package.json</code>, ma senza <code>"type": "module"</code>: con <code>import</code> esce un avviso lungo (32.6).</li><li><strong><code>require</code> con <code>"type": "module"</code>.</strong> <code>require is not defined in ES module scope</code>: usa <code>import</code> (32.7).</li><li><strong><code>node_modules</code> mancante.</strong> <code>Cannot find package</code>: <code>pnpm install</code> (32.8).</li><li><strong><code>node_modules</code> su GitHub.</strong> Manca il <code>.gitignore</code> (32.8).</li><li><strong>La virgola dopo l'ultimo script.</strong> <code>trailing comma</code> (32.10).</li><li><strong>Nome dello script sbagliato.</strong> <code>Command "caffe" not found</code> (DN §8).</li><li><strong>npm in un progetto pnpm.</strong> <code>EBADDEVENGINES</code> (32.10).</li><li><strong>Il terminale "bloccato".</strong> Con <code>pnpm dev</code> il programma sta aspettando: Ctrl+C (32.10).</li><li><strong><code>sudo</code> dentro un progetto.</strong> Mai (32.11).</li></ul>
+<aside class="box box-fonti"><div class="box-label"><span aria-hidden="true">⚖️</span> Fonti diverse</div><p><em>Quando manca <code>node_modules</code>.</em> L'esercizio finale della dispensa dice di lanciare <code>pnpm estrazione</code> senza <code>node_modules</code> e leggere l'errore (DN EF, passo 6). Il laboratorio avverte che "Con pnpm 12, gli script (<code>pnpm dev</code>, <code>pnpm fortuna</code>) controllano e installano da soli prima di partire; <code>node file.js</code> lanciato a mano no". Se non vedi l'errore, è per questo: prova con <code>node estrazione.js</code>.</p></aside>
+<hr>
+<h2 id="3213-esercizi">32.13 Esercizi</h2>
+<p>Gli esercizi 1-7 vengono dalle dispense, con la loro soluzione; i commenti sono del manuale. Quello segnato con <strong>(+)</strong> è aggiunto dal manuale. L'ultimo è l'esercizio finale della dispensa, che non ha una soluzione ufficiale.</p>
+<h3 id="esercizio-1-browser-o-node-dn-1">Esercizio 1 · Browser o Node? (DN §1)</h3>
+<p>Quali di queste righe funzionano in Node e quali danno <code>ReferenceError</code>?</p>
+<figure class="code numbered"><figcaption><span>JavaScript</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">console.log(<span class="t-str">&#x27;Bar aperto&#x27;</span>);</span><span class="ln"><span class="t-kw">const</span> numeroACaso = Math.random();</span><span class="ln">alert(<span class="t-str">&#x27;Benvenuto!&#x27;</span>);</span><span class="ln"><span class="t-kw">const</span> ordine = JSON.parse(<span class="t-str">&#x27;{&quot;voce&quot;:&quot;espresso&quot;}&#x27;</span>);</span><span class="ln">document.getElementById(<span class="t-str">&#x27;menu&#x27;</span>);</span><span class="ln">setTimeout(() =&gt; console.log(<span class="t-str">&#x27;Caffè pronto&#x27;</span>), <span class="t-num">1000</span>);</span></code></pre></figure>
+<details>
+<summary>Soluzione commentata</summary>
+<p>Funzionano <code>console.log</code>, <code>Math.random</code>, <code>JSON.parse</code> e <code>setTimeout</code>: "fanno parte di JavaScript (o Node li offre comunque)". Danno errore <code>alert</code> e <code>document</code>, che "esistono solo nel browser" (DN §1).</p>
+<p>Nota: se le metti tutte in un file, Node si ferma alla riga 3, al primo errore.</p>
+</details>
+<h3 id="esercizio-2-gli-orari-dn-3">Esercizio 2 · Gli orari (DN §3)</h3>
+<p>Crea <code>orari-bar.js</code> con tre costanti (nome del bar, orario di apertura <code>'7:00'</code> e di chiusura <code>'20:00'</code>) e stampa una riga sola con un template literal.</p>
+<details>
+<summary>Soluzione commentata</summary>
+<figure class="code numbered"><figcaption><span>JavaScript</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln"><span class="t-com">// orari-bar.js</span></span><span class="ln"><span class="t-kw">const</span> nomeDelBar = <span class="t-str">&#x27;Bar Pinco Pallo&#x27;</span>;</span><span class="ln"><span class="t-kw">const</span> orarioApertura = <span class="t-str">&#x27;7:00&#x27;</span>;</span><span class="ln"><span class="t-kw">const</span> orarioChiusura = <span class="t-str">&#x27;20:00&#x27;</span>;</span><span class="ln"> </span><span class="ln">console.log(<span class="t-str">`${nomeDelBar}: aperto dalle ${orarioApertura} alle ${orarioChiusura}`</span>);</span></code></pre></figure>
+<p><code>node orari-bar.js</code> stampa <code>Bar Pinco Pallo: aperto dalle 7:00 alle 20:00</code>.</p>
+</details>
+<h3 id="esercizio-3-dividere-il-conto-dn-4">Esercizio 3 · Dividere il conto (DN §4)</h3>
+<p><code>node dividi-conto.js 12 4</code> deve stampare <code>Totale 12.00 € diviso per 4: ognuno paga 3.00 €</code>.</p>
+<details>
+<summary>Soluzione commentata</summary>
+<figure class="code numbered"><figcaption><span>JavaScript</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln"><span class="t-com">// dividi-conto.js</span></span><span class="ln"><span class="t-kw">const</span> totaleConto = Number(process.argv[<span class="t-num">2</span>]);</span><span class="ln"><span class="t-kw">const</span> numeroPersone = Number(process.argv[<span class="t-num">3</span>]);</span><span class="ln"> </span><span class="ln"><span class="t-kw">const</span> quotaAPersona = totaleConto / numeroPersone;</span><span class="ln"> </span><span class="ln">console.log(<span class="t-str">`Totale ${totaleConto.toFixed(2)} € diviso per ${numeroPersone}: ognuno paga ${quotaAPersona.toFixed(2)} €`</span>);</span></code></pre></figure>
+<ul><li><strong>righe 2-3</strong>: le prime due parole dopo il nome del file, trasformate in numeri;</li><li><strong>riga 7</strong>: senza <code>Number()</code>, <code>totaleConto.toFixed</code> darebbe errore: "le stringhe non hanno quel metodo" (DN §4).</li></ul>
+</details>
+<h3 id="esercizio-4-leggere-il-packagejson-dn-6">Esercizio 4 · Leggere il package.json (DN §6)</h3>
+<p>Nel <code>package.json</code> della sezione 32.6: quale versione di pnpm usa il progetto? Quale riga permette di scrivere <code>import</code>? Se rinomini la cartella prima di <code>pnpm init</code>, che cosa cambia?</p>
+<details>
+<summary>Soluzione commentata</summary>
+<p>La versione è in <code>"packageManager": "pnpm@12.29.0"</code> (e in <code>devEngines</code>). Per <code>import</code> serve <code>"type": "module"</code>. Cambia <code>"name"</code>, "che <code>pnpm init</code> prende dal nome della cartella" (DN §6).</p>
+</details>
+<h3 id="esercizio-5-in-quale-sezione-dn-7">Esercizio 5 · In quale sezione? (DN §7)</h3>
+<p>In quale sezione del <code>package.json</code> vanno <code>axios</code> (usato da <code>numero-fortunato.js</code>), <code>vite</code> (il server di sviluppo) e <code>oxlint</code> (il linter)? Con quali comandi li aggiungi?</p>
+<details>
+<summary>Soluzione commentata</summary>
+<p><code>axios</code> in <code>dependencies</code>, con <code>pnpm add axios</code>: serve quando il programma gira. <code>vite</code> e <code>oxlint</code> in <code>devDependencies</code>, con <code>pnpm add -D vite</code> e <code>pnpm add -D oxlint</code>: servono solo mentre sviluppi.</p>
+</details>
+<h3 id="esercizio-6-lo-script-conto-dn-8">Esercizio 6 · Lo script conto (DN §8)</h3>
+<p>Copia <code>dividi-conto.js</code> in <code>lc-node-bar</code> e aggiungi uno script <code>conto</code> che divide 12 euro per 4 persone.</p>
+<details>
+<summary>Soluzione commentata</summary>
+<figure class="code numbered"><figcaption><span>JSON</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&quot;scripts&quot;: {</span><span class="ln">  &quot;start&quot;: &quot;node ordine.js espresso cornetto&quot;,</span><span class="ln">  &quot;dev&quot;: &quot;node --watch ordine.js espresso cornetto&quot;,</span><span class="ln">  &quot;fortuna&quot;: &quot;node numero-fortunato.js&quot;,</span><span class="ln">  &quot;conto&quot;: &quot;node dividi-conto.js 12 4&quot;</span><span class="ln">}</span></code></pre></figure>
+<p>Si lancia con <code>pnpm conto</code>. La virgola va dopo <code>"fortuna"</code>, "che non è più l'ultimo, e non dopo <code>"conto"</code>" (DN §8).</p>
+</details>
+<h3 id="esercizio-7-una-versione-precisa-dp-4">Esercizio 7 · Una versione precisa (DP §4)</h3>
+<p>In un progetto di prova installa Axios <code>1.21.0</code>, controlla che cosa c'è di più recente e aggiornalo. Poi aggiungi Vite come strumento di sviluppo, guarda le licenze e rimuovi Vite.</p>
+<details>
+<summary>Soluzione commentata</summary>
+<figure class="code numbered"><figcaption><span>Terminale</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">pnpm add axios@1.21.0</span><span class="ln">pnpm outdated</span><span class="ln">pnpm update --latest</span><span class="ln">pnpm add -D vite</span><span class="ln">pnpm licenses list</span><span class="ln">pnpm remove vite</span></code></pre></figure>
+<ul><li><strong>riga 1</strong>: con <code>@1.21.0</code> il <code>package.json</code> contiene la versione precisa, <strong>senza simboli</strong>;</li><li><strong>riga 3</strong>: per questo <code>pnpm update</code> da solo risponde <code>Already up to date</code>, e serve <code>--latest</code>.</li></ul>
+</details>
+<h3 id="esercizio-8-che-cosa-può-installare">Esercizio 8 · Che cosa può installare? (+)</h3>
+<p>Nel <code>package.json</code> c'è <code>"axios": "~1.21.0"</code>. Quali di queste versioni può installare <code>pnpm update</code>: <code>1.21.4</code>, <code>1.22.0</code>, <code>2.0.0</code>? E con <code>"^1.21.0"</code>?</p>
+<details>
+<summary>Soluzione commentata</summary>
+<p>Con <code>~1.21.0</code> solo <code>1.21.4</code>: sono permesse le patch. Con <code>^1.21.0</code> anche <code>1.22.0</code>, che è una minor. La <code>2.0.0</code> mai: è una major, e serve <code>pnpm update --latest</code>.</p>
+</details>
+<h3 id="esercizio-finale-la-cassa-del-bar-dn-ef">Esercizio finale · La cassa del bar (DN EF)</h3>
+<p>Un progetto nuovo, solo terminale:</p>
+<ol><li><strong>Il progetto.</strong> Crea la cartella <code>cassa-bar</code>, il <code>package.json</code> con pnpm e il <code>.gitignore</code>.</li><li><strong>Il menu.</strong> <code>menu.js</code> contiene il listino come oggetto e stampa una riga per voce: <code>espresso: 1.20 €</code>… <em>Suggerimento:</em> <code>for…in</code> sulle chiavi.</li><li><strong>Il resto.</strong> <code>node resto.js 5.70 10</code> stampa <code>Resto: 4.30 €</code>. Se i soldi non bastano, stampa quanto manca.</li><li><strong>L'estrazione.</strong> Installa Axios e scrivi <code>estrazione.js</code>: chiede un numero a <code>https://flynn.boolean.careers/exercises/api/random/int</code> e, se è pari, stampa "Caffè offerto!", altrimenti "Ritenta domani". Senza rete, un messaggio gentile.</li><li><strong>Gli script.</strong> <code>menu</code>, <code>resto</code> (con 5.70 e 10 già scritti), <code>estrazione</code> e <code>dev</code>, che rilancia <code>menu.js</code> a ogni salvataggio.</li><li><strong>Bonus.</strong> Copia la cartella senza <code>node_modules</code> e rimettila in funzione con un solo comando.</li></ol>
+<details>
+<summary>Una soluzione possibile (scritta dal manuale)</summary>
+<figure class="code numbered"><figcaption><span>Terminale</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">pnpm init</span><span class="ln">pnpm add axios</span></code></pre></figure>
+<figure class="code numbered"><figcaption><span>JavaScript</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln"><span class="t-com">// menu.js</span></span><span class="ln"><span class="t-kw">const</span> listinoPrezzi = {</span><span class="ln">  espresso: <span class="t-num">1.2</span>,</span><span class="ln">  cappuccino: <span class="t-num">1.5</span>,</span><span class="ln">  cornetto: <span class="t-num">1.5</span>,</span><span class="ln">  spremuta: <span class="t-num">3</span>,</span><span class="ln">};</span><span class="ln"> </span><span class="ln"><span class="t-kw">for</span> (<span class="t-kw">const</span> voce <span class="t-kw">in</span> listinoPrezzi) {</span><span class="ln">  console.log(<span class="t-str">`${voce}: ${listinoPrezzi[voce].toFixed(2)} €`</span>);</span><span class="ln">}</span></code></pre></figure>
+<figure class="code numbered"><figcaption><span>JavaScript</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln"><span class="t-com">// resto.js</span></span><span class="ln"><span class="t-kw">const</span> totale = Number(process.argv[<span class="t-num">2</span>]);</span><span class="ln"><span class="t-kw">const</span> soldiDelCliente = Number(process.argv[<span class="t-num">3</span>]);</span><span class="ln"> </span><span class="ln"><span class="t-kw">if</span> (soldiDelCliente &gt;= totale) {</span><span class="ln">  console.log(<span class="t-str">`Resto: ${(soldiDelCliente - totale).toFixed(2)} €`</span>);</span><span class="ln">} <span class="t-kw">else</span> {</span><span class="ln">  console.log(<span class="t-str">`Mancano: ${(totale - soldiDelCliente).toFixed(2)} €`</span>);</span><span class="ln">}</span></code></pre></figure>
+<figure class="code numbered"><figcaption><span>JavaScript</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln"><span class="t-com">// estrazione.js</span></span><span class="ln"><span class="t-kw">import</span> axios from <span class="t-str">&#x27;axios&#x27;</span>;</span><span class="ln"> </span><span class="ln"><span class="t-kw">async</span> <span class="t-kw">function</span> estrai() {</span><span class="ln">  <span class="t-kw">try</span> {</span><span class="ln">    <span class="t-kw">const</span> risposta = <span class="t-kw">await</span> axios.get(<span class="t-str">&#x27;https://flynn.boolean.careers/exercises/api/random/int&#x27;</span>);</span><span class="ln">    <span class="t-kw">const</span> numero = risposta.data.response;</span><span class="ln">    console.log(<span class="t-str">`È uscito il ${numero}`</span>);</span><span class="ln">    <span class="t-kw">if</span> (numero % <span class="t-num">2</span> === <span class="t-num">0</span>) {</span><span class="ln">      console.log(<span class="t-str">&#x27;Caffè offerto!&#x27;</span>);</span><span class="ln">    } <span class="t-kw">else</span> {</span><span class="ln">      console.log(<span class="t-str">&#x27;Ritenta domani&#x27;</span>);</span><span class="ln">    }</span><span class="ln">  } <span class="t-kw">catch</span> (errore) {</span><span class="ln">    console.log(<span class="t-str">&#x27;Oggi la ruota non gira: riprova più tardi.&#x27;</span>);</span><span class="ln">  }</span><span class="ln">}</span><span class="ln"> </span><span class="ln">estrai();</span></code></pre></figure>
+<figure class="code numbered"><figcaption><span>JSON</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&quot;scripts&quot;: {</span><span class="ln">  &quot;menu&quot;: &quot;node menu.js&quot;,</span><span class="ln">  &quot;resto&quot;: &quot;node resto.js 5.70 10&quot;,</span><span class="ln">  &quot;estrazione&quot;: &quot;node estrazione.js&quot;,</span><span class="ln">  &quot;dev&quot;: &quot;node --watch menu.js&quot;</span><span class="ln">}</span></code></pre></figure>
+<ul><li><strong>menu.js, righe 9-11</strong>: <code>voce</code> è il nome della chiave; il prezzo si legge con le quadre;</li><li><strong>resto.js, righe 2-3</strong>: senza <code>Number()</code> il confronto della riga 5 sarebbe fra stringhe, e <code>'10'</code> verrebbe <strong>prima</strong> di <code>'5.70'</code>;</li><li><strong>estrazione.js, riga 9</strong>: un numero è pari se il resto della divisione per 2 vale 0;</li><li><strong>gli script</strong>: nessuna virgola dopo <code>dev</code>;</li><li><strong>bonus</strong>: <code>pnpm install</code>. Nel <code>.gitignore</code> c'è una riga sola: <code>node_modules</code>.</li></ul>
+</details>
+<hr>
+<h2 id="3214-domande-di-verifica">32.14 Domande di verifica</h2>
+<ol><li>Che cos'è Node, e quale motore usa?</li><li>Perché <code>document.querySelector('h1')</code> in Node dà errore?</li><li>Con <code>node ordine.js espresso</code>, in quale posizione di <code>process.argv</code> c'è <code>'espresso'</code>?</li><li>Perché per sommare due numeri presi dal terminale serve <code>Number()</code>?</li><li>Che cosa fa un package manager? Quale usa il corso?</li><li>Come si scrive <code>npm install axios</code> con pnpm? E <code>npm run dev</code>?</li><li>A che cosa serve <code>"type": "module"</code>?</li><li>Quali tre cose compaiono dopo <code>pnpm add axios</code>?</li><li>Perché <code>node_modules</code> non va su GitHub, e come si ricrea?</li><li>Che differenza c'è fra <code>dependencies</code> e <code>devDependencies</code>?</li><li>Che cosa permette <code>^1.22.0</code>? E <code>~1.22.0</code>?</li><li>Che cosa fa <code>node --watch</code>, e come si ferma?</li><li>Quando si usa <code>sudo</code>?</li></ol>
+<details>
+<summary>Risposte</summary>
+<ol><li>Un programma che esegue JavaScript fuori dal browser; usa V8, il motore di Chrome (32.1).</li><li>Perché in Node non c'è una pagina, quindi non c'è il DOM (32.1).</li><li>Nella <code>[2]</code>: <code>[0]</code> è il percorso di node, <code>[1]</code> quello del file (32.4).</li><li>Perché <code>process.argv</code> contiene solo stringhe, e il <code>+</code> le attaccherebbe (32.4).</li><li>Scarica i pacchetti, li mette nel progetto e se li segna; il corso usa pnpm (32.5).</li><li><code>pnpm add axios</code> e <code>pnpm dev</code> (32.5).</li><li>A poter scrivere <code>import</code> nei file <code>.js</code> (32.6).</li><li>La cartella <code>node_modules</code>, il file <code>pnpm-lock.yaml</code> e la voce in <code>dependencies</code> (32.7).</li><li>È pesante e si ricrea con <code>pnpm install</code>, che legge il <code>package.json</code> (32.8).</li><li>Le prime servono al programma quando gira, le seconde solo a chi sviluppa (32.8).</li><li><code>^</code> permette minor e patch (fino a prima di <code>2.0.0</code>), <code>~</code> solo patch (fino a prima di <code>1.23.0</code>) (32.9).</li><li>Rilancia il programma a ogni salvataggio; Ctrl+C (32.10).</li><li>Solo su Mac, per le installazioni globali con <code>-g</code> che danno <code>EACCES</code>; mai dentro un progetto (32.11).</li></ol>
+</details>
+<hr>
+<h2 id="3215-riepilogo">32.15 Riepilogo</h2>
+<ul><li><strong>Node</strong> esegue JavaScript nel terminale: <code>node file.js</code>. Niente pagina, niente DOM.</li><li>Le parole dopo il nome del file sono in <strong><code>process.argv</code></strong>, dalla posizione 2, sempre come <strong>stringhe</strong>.</li><li><strong>pnpm</strong> gestisce i pacchetti: <code>pnpm init</code> crea il <code>package.json</code>, <code>pnpm add nome</code> aggiunge, <code>pnpm install</code> ricrea tutto.</li><li><code>node_modules</code> sta nel <code>.gitignore</code>; <code>package.json</code> e <code>pnpm-lock.yaml</code> no.</li><li>I pacchetti si usano con <strong><code>import</code></strong>, grazie a <code>"type": "module"</code>.</li><li><code>^</code> permette minor e patch, <code>~</code> solo patch.</li><li>Gli <strong>script</strong> danno un nome breve ai comandi; <code>node --watch</code> riparte a ogni salvataggio; Ctrl+C ferma.</li><li><code>package.json</code> è JSON: <strong>niente virgola</strong> dopo l'ultima voce.</li></ul>
+<hr>
+<h2 id="ripasso-a-colpo-docchio">Ripasso a colpo d'occhio</h2>
+<p>La pagina <strong>"Node e React, a colpo d'occhio"</strong> (<strong>C</strong> nelle sigle) ripassa tutta la lezione con una metafora: la sala e la cucina del bar. Qui le sezioni su Node; quelle su Vite e React sono nel capitolo 33.</p>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p><em>Come leggere questo ripasso.</em> Il testo estratto mostra lo <strong>stato iniziale</strong> della pagina: i risultati delle prove compaiono solo usandola e qui non li riporto. Le frasi tra virgolette sono copiate dalla pagina.</p></aside>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p><em>La metafora della pagina.</em> "Fino a oggi JavaScript lavorava in <strong>sala</strong>: nel browser, davanti alla pagina. Con <strong>Node</strong> entra in <strong>cucina</strong>: gira nel terminale, senza pagina." (C)</p></aside>
+<ul><li><strong>In cucina non c'è la vetrina</strong> (32.1): "Node ha JavaScript, ma non ha la pagina: niente <code>document</code>, niente <code>alert</code>, niente <code>prompt</code>."</li><li><strong>La comanda: process.argv</strong> (32.4): "I cassetti 0 e 1 sono di Node: le tue parole partono dal 2."</li><li><strong>Il fornitore e la lista</strong> (32.5-32.7): "<strong>pnpm</strong> è il fornitore: porta i pacchetti nella dispensa, <code>node_modules</code>. Il <code>package.json</code> è la lista: chi è il progetto e che cosa gli serve."</li><li><strong>La dispensa vuota</strong> (32.8): "<code>node_modules</code> non si copia e non va su git: nel <code>.gitignore</code> c'è il suo nome."</li><li><strong>Gli script: le scorciatoie</strong> (32.10): "In <code>"scripts"</code> dai un nome corto a un comando lungo."</li></ul>
+<hr>
+<h2 id="fonti-e-tracciabilità-del-capitolo">Fonti e tracciabilità del capitolo</h2>
+<ul><li><strong>DN</strong> <code>2026-12-17/dispensa__node-intro.md</code>: tutti gli 11 capitoli interni e l'esercizio finale; codice, output, esercizi e soluzioni riportati fedelmente.</li><li><strong>DP</strong> <code>2026-12-17/dispensa__package.md</code>: tutti i 4 capitoli e l'esercizio del §4. L'esercizio finale (scegliere e valutare un pacchetto reale) non ha una risposta unica: usa la lista della sezione 32.9.</li><li><strong>SN</strong> <code>_slides/nodejs-intro-6a9b41.md</code>: slide 3-9. <strong>SP</strong> <code>_slides/nodejs-npm.md</code>: slide 3-17. <strong>SV</strong> <code>_slides/vite-intro-6745c4.md</code>: slide 3-15 e 24 (le altre nel capitolo 33).</li><li><strong>L</strong> <code>2026-12-17/laboratorio__node-react-in-pratica.md</code> (+ <code>.scripts.txt</code> per le risposte del Laboratorio 1, per <code>process</code> e per <code>npm init -y</code>): Laboratori 1-4, cheatsheet, errori comuni su Node e pnpm.</li><li><strong>A</strong> <code>2026-12-17/pagina_giorno__2026-12-17.md</code>: tutti i punti su Node, pacchetti, script e Windows. La "calcolatrice" del live coding è solo nominata.</li><li><strong>C</strong> <code>2026-12-17/colpo_d_occhio__node-react-a-colpo-d-occhio.md</code>: usata solo nel ripasso.</li><li>Non usato: il gioco "Node e React Arcade" (regola del progetto).</li><li><strong>Del manuale:</strong> i riquadri 🔎, l'esercizio 8, la soluzione dell'esercizio finale, i commenti riga per riga.</li><li><strong>Verifiche:</strong> i programmi senza pacchetti sono stati eseguiti con Node v24.20.0, compresi <code>--watch</code>, gli errori di <code>require</code>, <code>import</code> senza pacchetto, <code>document</code> ed <code>EBADDEVENGINES</code>. <code>numero-fortunato.js</code> ed <code>estrazione.js</code> sono stati provati con un Axios finto. <strong>Non eseguiti:</strong> i comandi di pnpm (non è installato e avrebbe scaricato dalla rete) e quelli di Windows. Il dettaglio è in <code>reports/manuale_log.md</code>.</li></ul>
+<nav class="chap-pager nav-ui" aria-label="Capitolo precedente e successivo"><a class="prev" href="31-ai-boolzapp-e-gestione-errori.html" rel="prev"><small>← Capitolo precedente</small>31. Boolzapp AI e la gestione degli errori</a><a class="next" href="33-react-vite-componenti-e-jsx.html" rel="next"><small>Capitolo successivo →</small>33. React: Vite, i componenti e il JSX</a><a class="home" href="index.html"><small>Torna a</small>Indice del manuale</a></nav>
+<p class="doc-meta">Pagina generata il 17/12/2026 da <code>chapters/32-node-pnpm-e-package-json.md</code>
+con <code>manual/build_html.py</code>. Il testo di riferimento è il file Markdown.</p>
+</main>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='manuale-tema';
+  try{var t=localStorage.getItem(key); if(t) root.setAttribute('data-theme',t);}catch(e){}
+  var temaBtn=document.getElementById('tema');
+  if(temaBtn) temaBtn.addEventListener('click',function(){
+    var dark=root.getAttribute('data-theme')==='dark' ||
+      (!root.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches);
+    var next=dark?'light':'dark'; root.setAttribute('data-theme',next);
+    try{localStorage.setItem(key,next);}catch(e){}
+  });
+  var all=document.querySelectorAll('details'), btn=document.getElementById('soluzioni');
+  if(btn) btn.addEventListener('click',function(){
+    var open=btn.getAttribute('data-open')!=='1';
+    all.forEach(function(d){d.open=open;});
+    btn.setAttribute('data-open',open?'1':'0');
+    btn.textContent=open?'Chiudi le soluzioni':'Apri le soluzioni';
+  });
+  var sel=document.getElementById('vai-capitolo');
+  if(sel) sel.addEventListener('change',function(){ if(sel.value) location.href=sel.value; });
+  var idx=document.getElementById('indice');
+  if(idx) idx.addEventListener('click',function(){
+    document.querySelector('nav.toc').classList.toggle('open');
+  });
+  document.querySelectorAll('figure.code .copy').forEach(function(b){
+    b.addEventListener('click',function(){
+      var lines=b.closest('figure').querySelectorAll('.ln'), text=[];
+      lines.forEach(function(l){text.push(l.textContent);});
+      var done=function(){b.textContent='Copiato';setTimeout(function(){b.textContent='Copia';},1400);};
+      var pick=function(){  /* copia non permessa: seleziona il codice, poi Ctrl+C / Cmd+C */
+        try{var r=document.createRange();r.selectNodeContents(b.closest('figure').querySelector('pre')||b.closest('figure'));
+          var s=window.getSelection();s.removeAllRanges();s.addRange(r);
+          b.textContent='Selezionato: premi Ctrl+C';setTimeout(function(){b.textContent='Copia';},2500);}catch(e){}
+      };
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        try{navigator.clipboard.writeText(text.join('\n')).then(done,pick);}catch(e){pick();}
+      }else{pick();}
+    });
+  });
+  var links={}, heads=document.querySelectorAll('main h2[id]');
+  document.querySelectorAll('nav.toc a').forEach(function(a){links[a.getAttribute('href').slice(1)]=a;});
+  if('IntersectionObserver' in window){
+    var obs=new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){
+          Object.keys(links).forEach(function(k){links[k].classList.remove('active');});
+          var a=links[e.target.id]; if(a) a.classList.add('active');
+        }
+      });
+    },{rootMargin:'0px 0px -75% 0px'});
+    heads.forEach(function(h){obs.observe(h);});
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intelligenza artificiale: concetti e uso critico</title>
+<style>
+:root{
+  --bg:#fbfaf7;--surface:#ffffff;--text:#1f2328;--muted:#5b6270;--border:#e3e0d8;--accent:#2f5fb3;
+  --code-bg:#f4f2ec;--code-text:#24292f;--inline-code:#efece4;
+  --t-com:#6a737d;--t-str:#0a7a3e;--t-kw:#8250df;--t-num:#b35900;
+  --b-corso:#2f5fb3;--b-corso-bg:#eef3fc;
+  --b-approf:#6b5bb5;--b-approf-bg:#f3f1fb;
+  --b-corr:#b4471c;--b-corr-bg:#fdf1ec;
+  --b-fonti:#8a6d00;--b-fonti-bg:#fbf6e3;
+  --b-gen:#5b6270;--b-gen-bg:#f1f2f4;
+  --shadow:0 1px 2px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15171b;--surface:#1c1f24;--text:#e6e6e6;--muted:#a3a9b4;--border:#2e333b;--accent:#7fa7ff;
+    --code-bg:#20242b;--code-text:#e1e4e8;--inline-code:#2a2f37;
+    --t-com:#8b949e;--t-str:#7ee2a8;--t-kw:#d2a8ff;--t-num:#ffb86b;
+    --b-corso:#7fa7ff;--b-corso-bg:#1b2436;
+    --b-approf:#b4a6ff;--b-approf-bg:#221f33;
+    --b-corr:#ff9a73;--b-corr-bg:#33211b;
+    --b-fonti:#e6c35c;--b-fonti-bg:#2d2817;
+    --b-gen:#a3a9b4;--b-gen-bg:#24272c;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15171b;--surface:#1c1f24;--text:#e6e6e6;--muted:#a3a9b4;--border:#2e333b;--accent:#7fa7ff;
+  --code-bg:#20242b;--code-text:#e1e4e8;--inline-code:#2a2f37;
+  --t-com:#8b949e;--t-str:#7ee2a8;--t-kw:#d2a8ff;--t-num:#ffb86b;
+  --b-corso:#7fa7ff;--b-corso-bg:#1b2436;
+  --b-approf:#b4a6ff;--b-approf-bg:#221f33;
+  --b-corr:#ff9a73;--b-corr-bg:#33211b;
+  --b-fonti:#e6c35c;--b-fonti-bg:#2d2817;
+  --b-gen:#a3a9b4;--b-gen-bg:#24272c;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.65 Charter,"Iowan Old Style",Georgia,"Times New Roman",serif}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);max-width:1180px;margin:0 auto;gap:40px;padding:0 24px}
+nav.toc{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:28px 0;
+  font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+nav.toc .toc-title{font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-size:12px;margin:0 0 10px}
+nav.toc ol{list-style:none;margin:0;padding:0}
+nav.toc a{display:block;padding:5px 10px;border-left:2px solid transparent;color:var(--muted);text-decoration:none;border-radius:0 6px 6px 0}
+nav.toc a:hover{color:var(--text);background:var(--surface)}
+nav.toc a.active{color:var(--accent);border-left-color:var(--accent);background:var(--surface)}
+nav.toc code{font-size:.92em;background:none;padding:0}
+.toc-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.toc-tools button{font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:6px 10px;border-radius:6px;
+  border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+.toc-tools button:hover{border-color:var(--accent)}
+main{min-width:0;padding:28px 0 80px;max-width:780px}
+h1{font-size:2.1rem;line-height:1.2;margin:.3em 0 .4em}
+h2{font-size:1.55rem;line-height:1.25;margin:2.2em 0 .6em;padding-top:.4em;border-top:1px solid var(--border)}
+h3{font-size:1.2rem;margin:1.8em 0 .5em}
+h1,h2,h3,h4{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:-.01em}
+hr{border:0;border-top:1px solid var(--border);margin:2em 0}
+h2+hr,hr+h2{border-top:0}
+a{color:var(--accent)}
+p,li{hyphens:auto}
+ul,ol{padding-left:1.4em}
+li{margin:.25em 0}
+strong{font-weight:650}
+code{font:.86em/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--inline-code);padding:.1em .35em;border-radius:4px;hyphens:none;-webkit-hyphens:none}
+p code,li code,blockquote code,summary code,h1 code,h2 code,h3 code,h4 code{overflow-wrap:anywhere}
+.table-wrap{overflow-x:auto;margin:1em 0;border:1px solid var(--border);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+th,td{padding:8px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--border)}
+th{background:var(--code-bg);font-weight:600}
+tr:last-child td{border-bottom:0}
+figure.code{margin:1em 0;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--code-bg)}
+figure.code figcaption{display:flex;justify-content:space-between;align-items:center;padding:4px 10px;
+  font:12px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--muted);border-bottom:1px solid var(--border)}
+figure.code .copy{font:inherit;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:5px;padding:2px 8px;cursor:pointer}
+figure.code .copy:hover{color:var(--text)}
+pre{margin:0;padding:12px 0;overflow-x:auto;color:var(--code-text)}
+pre code{display:block;background:none;padding:0;font-size:14px;line-height:1.55;counter-reset:ln}
+pre .ln{display:block;padding:0 16px;white-space:pre}
+figure.numbered pre .ln{padding-left:0}
+figure.numbered pre .ln::before{counter-increment:ln;content:counter(ln);display:inline-block;width:3.2em;padding-right:1em;
+  margin-right:.2em;text-align:right;color:var(--t-com);opacity:.7;user-select:none;-webkit-user-select:none}
+.t-com{color:var(--t-com);font-style:italic}.t-str{color:var(--t-str)}.t-kw{color:var(--t-kw)}.t-num{color:var(--t-num)}
+.box,blockquote{margin:1.3em 0;padding:12px 18px;border-radius:8px;border-left:4px solid var(--border);background:var(--surface);box-shadow:var(--shadow)}
+.box>:last-child,blockquote>:last-child{margin-bottom:0}
+.box>p:first-of-type{margin-top:.3em}
+.box-label{font:600 12px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;text-transform:uppercase;letter-spacing:.07em;margin:4px 0 6px}
+.box-corso{border-left-color:var(--b-corso);background:var(--b-corso-bg)}.box-corso .box-label{color:var(--b-corso)}
+.box-approfondimento{border-left-color:var(--b-approf);background:var(--b-approf-bg)}.box-approfondimento .box-label{color:var(--b-approf)}
+.box-correzione{border-left-color:var(--b-corr);background:var(--b-corr-bg)}.box-correzione .box-label{color:var(--b-corr)}
+.box-fonti{border-left-color:var(--b-fonti);background:var(--b-fonti-bg)}.box-fonti .box-label{color:var(--b-fonti)}
+.box-generato{border-left-color:var(--b-gen);background:var(--b-gen-bg)}.box-generato .box-label{color:var(--b-gen)}
+.box figure.code{background:var(--surface)}
+details{margin:1em 0;border:1px solid var(--border);border-radius:8px;background:var(--surface);padding:0 16px}
+details>summary{cursor:pointer;padding:10px 0;font:600 15px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--accent)}
+details[open]>summary{border-bottom:1px solid var(--border);margin-bottom:.6em}
+details[open]{padding-bottom:8px}
+.doc-meta{color:var(--muted);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;border-top:1px solid var(--border);margin-top:4em;padding-top:1em}
+.toc-toggle{display:none;font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:6px 10px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+.nav-ui{font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.home-link{display:inline-block;margin:0 0 12px;color:var(--accent);text-decoration:none;font-weight:600}
+.home-link:hover{text-decoration:underline}
+.jump{display:block;width:100%;margin:0 0 18px;padding:6px 8px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.chap-top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;margin:0 0 18px;padding-bottom:10px;border-bottom:1px solid var(--border);color:var(--muted)}
+.chap-top a{color:var(--accent);text-decoration:none}.chap-top a:hover{text-decoration:underline}
+.chap-pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:3em 0 0}
+.chap-pager a{display:block;padding:14px 16px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);text-decoration:none}
+.chap-pager a:hover{border-color:var(--accent)}
+.chap-pager small{display:block;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-size:11.5px;margin-bottom:3px}
+.chap-pager .next{text-align:right;grid-column:2}
+.chap-pager .home{grid-column:1 / -1;text-align:center}
+.idx-part{margin:2.2em 0 .6em}
+.idx-list{list-style:none;margin:0;padding:0}
+.idx-list li{margin:0 0 10px}
+.idx-list a,.idx-list .todo{display:grid;grid-template-columns:3.2em 1fr;gap:4px 10px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);text-decoration:none}
+.idx-list a:hover{border-color:var(--accent)}
+.idx-list .num{font-weight:700;color:var(--accent);font-size:1.15em}
+.idx-list .t{font-weight:600}
+.idx-list .meta{grid-column:2;color:var(--muted);font-size:13px}
+.idx-list .todo{opacity:.65}
+.idx-tools{display:flex;gap:8px;margin:0 0 1em}
+.idx-tools button{font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:6px 10px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+@media (max-width:560px){.chap-pager{grid-template-columns:1fr}.chap-pager .next{grid-column:1}}
+@media (max-width:900px){
+  .layout{display:block;padding:0 16px}
+  nav.toc{position:static;max-height:none;padding:16px 0 0}
+  nav.toc ol{display:none}
+  nav.toc.open ol{display:block}
+  .toc-toggle{display:inline-block}
+  body{font-size:16.5px}
+  h1{font-size:1.7rem}
+}
+@media print{
+  nav.toc{display:none}.layout{display:block}
+  details{border:0;padding:0}details>summary{display:none}
+  figure.code .copy{display:none}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc" aria-label="Indice del capitolo">
+  <div class="nav-ui"><a class="home-link" href="index.html">← Indice del manuale</a>
+  <label class="toc-title" for="vai-capitolo">Vai al capitolo</label>
+  <select class="jump" id="vai-capitolo"><option value="01-web-e-ambiente-di-lavoro.html">1. Come funziona il web e l&#x27;ambiente di lavoro</option><option value="02-html-struttura-e-contenuti.html">2. HTML: struttura e contenuti</option><option value="03-git-e-github.html">3. Git e GitHub</option><option value="04-css-basi-e-box-model.html">4. Basi di CSS e box model</option><option value="05-css-proprieta-comuni-e-position.html">5. Proprietà comuni e position</option><option value="06-css-selettori-ereditarieta-specificita.html">6. Selettori avanzati, ereditarietà e specificità</option><option value="07-css-flexbox.html">7. Flexbox</option><option value="08-css-layout-container-e-colonne.html">8. Layout: container e incolonnamento</option><option value="09-css-media-query.html">9. Media query e responsive design</option><option value="10-css-grid.html">10. CSS Grid: la griglia</option><option value="11-css-grid-aree-e-responsive.html">11. CSS Grid: nomi, aree e responsive</option><option value="12-css-bootstrap-e-tailwind.html">12. Framework CSS: Bootstrap e Tailwind</option><option value="13-ai-concetti-e-uso-critico.html" selected>13. Intelligenza artificiale: concetti e uso critico</option><option value="14-prompt-design-e-vibe-coding.html">14. Prompt design e vibe coding</option><option value="15-ai-ide-mcp-e-skill.html">15. L&#x27;AI nell&#x27;IDE e nel design: agenti, MCP e skill</option><option value="16-js-variabili-e-tipi.html">16. Primi passi in JavaScript: come ragiona un computer, variabili e tipi</option><option value="17-js-condizioni-e-dati-utente.html">17. Condizioni, confronti e dati dall&#x27;utente</option><option value="18-js-cicli-for-e-while.html">18. I cicli: for, while e do / while</option><option value="19-js-array.html">19. Gli array</option><option value="20-js-funzioni.html">20. Le funzioni</option><option value="21-js-scope-e-arrow-function.html">21. Scope e arrow function</option><option value="22-js-metodi-degli-array.html">22. I metodi degli array</option><option value="23-js-dom-selezionare-e-modificare.html">23. Selezionare e modificare il DOM</option><option value="24-js-dom-liste-e-form.html">24. Liste e form nel DOM</option><option value="25-js-oggetti.html">25. Gli oggetti</option><option value="26-js-oggetti-scorciatoie.html">26. Oggetti parte 2: scorciatoie, destructuring, spread e rest</option><option value="27-js-localstorage.html">27. Il localStorage: la memoria del browser</option><option value="28-js-http-ajax-api.html">28. HTTP, chiamate AJAX e API</option><option value="29-js-timing-functions-e-async-await.html">29. Timing functions, try/catch e async/await</option><option value="30-ai-custom-agent-e-richiesta-llm.html">30. Custom Agent e prima richiesta a un LLM</option><option value="31-ai-boolzapp-e-gestione-errori.html">31. Boolzapp AI e la gestione degli errori</option><option value="32-node-pnpm-e-package-json.html">32. Node, pnpm e il package.json</option><option value="33-react-vite-componenti-e-jsx.html">33. React: Vite, i componenti e il JSX</option></select></div>
+  <p class="toc-title">Indice del capitolo</p>
+  <button type="button" class="toc-toggle toc-tools-btn" id="indice">Mostra/nascondi indice</button>
+  <ol><li><a href="#come-leggere-questo-capitolo">Come leggere questo capitolo</a></li><li><a href="#obiettivi-del-capitolo">Obiettivi del capitolo</a></li><li><a href="#131-cosè-lai-e-come-si-costruisce-un-modello">13.1 Cos'è l'AI e come si costruisce un modello</a></li><li><a href="#132-machine-learning-regressione-e-classificazione">13.2 Machine learning: regressione e classificazione</a></li><li><a href="#133-uso-etico-e-critico-dellai">13.3 Uso etico e critico dell'AI</a></li><li><a href="#134-esercizi">13.4 Esercizi</a></li><li><a href="#135-domande-di-verifica">13.5 Domande di verifica</a></li><li><a href="#136-riepilogo">13.6 Riepilogo</a></li><li><a href="#fonti-e-tracciabilità-del-capitolo">Fonti e tracciabilità del capitolo</a></li></ol>
+  <div class="toc-tools">
+    <button type="button" id="soluzioni" data-open="0">Apri le soluzioni</button>
+    <button type="button" id="tema">Chiaro/scuro</button>
+  </div>
+</nav>
+<main>
+<div class="chap-top nav-ui"><span>Capitolo 13 di 33</span><span><a href="12-css-bootstrap-e-tailwind.html" rel="prev">← Cap. 12</a> · <a href="index.html">Indice del manuale</a> · <a href="14-prompt-design-e-vibe-coding.html" rel="next">Cap. 14 →</a></span></div>
+<h1 id="capitolo-13-intelligenza-artificiale-concetti-e-uso-critico">Capitolo 13. Intelligenza artificiale: concetti e uso critico</h1>
+<p><strong>Parte III · AI nello sviluppo web</strong> · Lezione di giovedì 15/10/2026, "Intro AI &amp; AI nel Web Dev"</p>
+<hr>
+<aside class="box box-generato"><div class="box-label"><span aria-hidden="true">🤖</span> Generato</div><p><strong>Questo capitolo non si basa su materiali del corso.</strong> Per la lezione del 15/10 il sito del corso non ha pubblicato materiali. Il testo è costruito su:</p>
+<ul><li>i <strong>tre punti</strong> che <code>argomenti.md</code> elenca per questa lezione (l'unica traccia di cosa è stato fatto in aula);</li><li>la <strong>dispensa integrativa generata</strong> <code>_integrazioni/2026-10-15/dispensa__intro-ai.md</code>, scritta da Claude a partire da quei punti. <strong>Non è materiale del corso.</strong></li></ul>
+<p>Dove i materiali del corso delle lezioni successive (soprattutto quella del 12/11) dicono qualcosa sugli stessi argomenti, lo riporto in un riquadro 📘 DAL CORSO. <strong>Confronta il capitolo con i tuoi appunti del 15/10: dove dicono cose diverse, valgono i tuoi appunti.</strong></p></aside>
+<h2 id="come-leggere-questo-capitolo">Come leggere questo capitolo</h2>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Contenuto preso dai materiali del corso, con la fonte precisa.</p></aside>
+<aside class="box box-generato"><div class="box-label"><span aria-hidden="true">🤖</span> Generato</div><p>Contenuto della dispensa integrativa generata. In questo capitolo <strong>tutto il testo normale</strong> appartiene a questa categoria, anche fuori dai riquadri.</p></aside>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Informazioni aggiunte da chi ha scritto il manuale, oltre alla dispensa integrativa.</p></aside>
+<p><strong>Sigle delle fonti</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Sigla</th><th>File</th><th>Cos'è</th></tr></thead><tbody><tr><td><strong>A</strong></td><td><code>_sito/argomenti.md</code> (voce 15/10)</td><td>Argomenti della lezione (fonte secondaria)</td></tr><tr><td><strong>G</strong></td><td><code>_integrazioni/2026-10-15/dispensa__intro-ai.md</code></td><td>Dispensa integrativa <strong>generata</strong> (3 capitoli interni, G §1…G §3)</td></tr><tr><td><strong>D12</strong></td><td><code>2026-11-12/dispensa__ai-design-mcp.md</code></td><td>Dispensa del corso "AI per il design: MCP e skill"</td></tr><tr><td><strong>S</strong></td><td><code>_sito/pagina_sito__tutor.md</code></td><td>Pagina "Tutor AI" del sito</td></tr></tbody></table></div>
+<p><strong>Argomenti della lezione (A, 15/10):</strong> cos'è l'AI e come si costruisce un modello (a grandi linee); machine learning: regressione e classificazione, solo come idea; uso etico e critico dell'AI, impatto sul lavoro.</p>
+<hr>
+<h2 id="obiettivi-del-capitolo">Obiettivi del capitolo</h2>
+<p>Alla fine del capitolo sarai in grado di:</p>
+<ol><li>spiegare cos'è l'intelligenza artificiale e cos'è un <strong>modello</strong>;</li><li>descrivere a grandi linee come si costruisce un modello: dati, addestramento, valutazione, uso;</li><li>spiegare perché un modello è bravo solo in ciò che ha visto;</li><li>distinguere un problema di <strong>regressione</strong> da uno di <strong>classificazione</strong>;</li><li>spiegare cos'è un modello linguistico e cos'è un <strong>agente</strong>;</li><li>usare l'AI in modo <strong>critico</strong> (controllare) ed <strong>etico</strong> (privacy, pregiudizi, responsabilità).</li></ol>
+<p><strong>Cosa serve sapere prima:</strong> il capitolo 1 (sezione 1.5, "Usare l'AI con consapevolezza").</p>
+<hr>
+<h2 id="131-cosè-lai-e-come-si-costruisce-un-modello">13.1 Cos'è l'AI e come si costruisce un modello</h2>
+<p><strong>Fonti:</strong> A punto 1; G §1; D12 §1.</p>
+<aside class="box box-generato"><div class="box-label"><span aria-hidden="true">🤖</span> Generato</div><p>L'<strong>intelligenza artificiale</strong> (AI) è l'insieme delle tecniche che permettono a un computer di svolgere compiti che di solito richiedono intelligenza umana, come riconoscere un'immagine, tradurre un testo o rispondere a una domanda. Un <strong>modello</strong> è il "prodotto finito" di questo processo: un programma che, dato un ingresso, restituisce un'uscita (una previsione, un testo, una classificazione) <strong>senza che nessuno abbia scritto a mano tutte le regole</strong>. (G §1)</p></aside>
+<h3 id="regole-scritte-a-mano-contro-regole-imparate">Regole scritte a mano contro regole imparate</h3>
+<p>Nella programmazione classica sei tu a scrivere le regole: "se il voto è maggiore di 18, l'esame è superato". Con un modello l'idea si ribalta: <strong>non scrivi le regole</strong>, ma mostri al computer <strong>molti esempi</strong> e lasci che ricavi da solo le regole (G §1).</p>
+<div class="table-wrap"><table><thead><tr><th></th><th>Programmazione classica</th><th>Modello addestrato</th></tr></thead><tbody><tr><td>Chi decide le regole</td><td>Il programmatore</td><td>Il computer, dagli esempi</td></tr><tr><td>Cosa serve</td><td>Conoscere bene il problema</td><td>Molti esempi del problema</td></tr><tr><td>Esempio</td><td><code>if (voto &gt;= 18)</code> (capitolo 17)</td><td>Un filtro anti-spam</td></tr></tbody></table></div>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>La programmazione "classica" è quella che studierai nella Parte IV con JavaScript: istruzioni precise, eseguite una dopo l'altra (capitolo 16), e bivi SE/ALTRIMENTI scritti da te (capitolo 17). Nel capitolo 16 il computer "non indovina": esegue esattamente quello che scrivi. Un modello, invece, dà risposte <strong>probabili</strong>.</p></aside>
+<h3 id="i-quattro-passi">I quattro passi</h3>
+<p>A grandi linee, costruire un modello significa (G §1):</p>
+<ol><li><strong>Raccogliere dati.</strong> Esempi del problema: immagini di gatti e cani, frasi con la loro traduzione.</li><li><strong>Addestrare</strong> (<em>training</em>). Il computer prova a dare una risposta sugli esempi, vede di quanto sbaglia e si corregge, moltissime volte, fino a sbagliare poco.</li><li><strong>Valutare.</strong> Si prova il modello su esempi che <strong>non ha mai visto</strong>, per controllare che funzioni davvero e non abbia solo "imparato a memoria".</li><li><strong>Usarlo.</strong> Il modello addestrato riceve nuovi ingressi e produce risposte.</li></ol>
+<figure class="code numbered"><figcaption><span>Testo</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">Dati di partenza:   migliaia di email già segnate &quot;spam&quot; o &quot;non spam&quot;</span><span class="ln">Addestramento:      il computer cerca da solo cosa hanno in comune le email spam</span><span class="ln">Valutazione:        si prova il filtro su email nuove, mai viste</span><span class="ln">Uso:                ogni nuova email in arrivo riceve una classificazione</span></code></pre></figure>
+<p>Il filtro anti-spam come modello (G §1, esempio).</p>
+<aside class="box box-generato"><div class="box-label"><span aria-hidden="true">🤖</span> Generato</div><p>Una conseguenza importante: <strong>un modello è bravo solo in ciò che ha visto</strong>. Se i dati di partenza sono pochi, sbagliati o sbilanciati, anche le risposte lo saranno. (G §1)</p></aside>
+<h3 id="i-modelli-linguistici-e-gli-agenti">I modelli linguistici e gli agenti</h3>
+<aside class="box box-generato"><div class="box-label"><span aria-hidden="true">🤖</span> Generato</div><p><em>Approfondimento della dispensa integrativa.</em> Gli assistenti che scrivono testo si chiamano <strong>modelli linguistici</strong>: sono addestrati su enormi quantità di testo per prevedere, parola dopo parola, quale continuazione è più probabile. Per questo possono scrivere frasi molto convincenti anche quando il contenuto è sbagliato. (G §1)</p></aside>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>La lezione del 12/11 riprende e completa questo concetto (D12 §1): "Un modello linguistico (<strong>LLM</strong>) da solo produce testo. Un <strong>agente</strong> è un LLM che può usare degli <strong>strumenti</strong>: leggere un file, eseguire un comando, modificare un design." E fa un esempio: chiedendo a una chat "che colori usa il mio sito?", senza strumenti il modello "non vede niente: o lo dice, o <strong>inventa una risposta plausibile</strong>". Un agente con gli strumenti giusti va a leggere il file e risponde con i dati veri.</p></aside>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Sempre dal 12/11 (D12 §1): "Gli strumenti hanno un costo: ogni chiamata consuma <strong>token</strong>, e i piani gratuiti hanno un limite. Per leggere e descrivere basta un modello piccolo; per scrivere codice conviene un modello migliore." Lo approfondirai nel capitolo 15.</p></aside>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p><strong>LLM</strong> sta per <em>Large Language Model</em>, "grande modello linguistico". Un <strong>token</strong> è un pezzetto di testo (una parola corta, o un pezzo di parola) con cui il modello legge e scrive: i servizi di AI misurano l'uso, e i limiti dei piani gratuiti, in token.</p></aside>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>Intelligenza artificiale (AI)</strong>: tecniche che fanno svolgere a un computer compiti da intelligenza umana.</li><li><strong>Modello</strong>: un programma che dà risposte a partire dagli esempi su cui è stato addestrato, senza regole scritte a mano.</li><li><strong>Addestramento (training)</strong>: la fase in cui il modello si corregge sugli esempi.</li><li><strong>Valutazione</strong>: la prova del modello su esempi mai visti.</li><li><strong>Modello linguistico (LLM)</strong>: un modello che prevede la continuazione più probabile di un testo.</li><li><strong>Agente</strong>: un LLM che può usare strumenti (D12).</li><li><strong>Token</strong> (+): un pezzetto di testo; l'unità con cui si misura l'uso di un LLM.</li></ul>
+<hr>
+<h2 id="132-machine-learning-regressione-e-classificazione">13.2 Machine learning: regressione e classificazione</h2>
+<p><strong>Fonti:</strong> A punto 2; G §2.</p>
+<aside class="box box-generato"><div class="box-label"><span aria-hidden="true">🤖</span> Generato</div><p>Il <strong>machine learning</strong> (apprendimento automatico) è l'insieme dei metodi con cui un computer impara dai dati. In questa lezione ci basta l'idea dei due compiti più comuni (G §2):</p>
+<ul><li>la <strong>regressione</strong> prevede un <strong>numero</strong> (per esempio il prezzo di una casa);</li><li>la <strong>classificazione</strong> sceglie una <strong>categoria</strong> (per esempio "spam" o "non spam").</li></ul></aside>
+<p>La differenza si capisce <strong>dalla risposta che ci si aspetta</strong>: un valore su una scala (quanto costa, quanti gradi, quante vendite) è regressione; un'etichetta scelta tra poche possibili (gatto, cane, uccello) è classificazione. "Non serve sapere come funzionano dentro: qui conta saper <strong>riconoscere che tipo di problema</strong> hai davanti." (G §2)</p>
+<figure class="code numbered"><figcaption><span>Testo</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&quot;Quanto costerà questo appartamento tra un anno?&quot;        -&gt; regressione (un numero)</span><span class="ln">&quot;Questa foto mostra un gatto o un cane?&quot;                 -&gt; classificazione (una categoria)</span><span class="ln">&quot;Quanti utenti visiteranno il sito domani?&quot;              -&gt; regressione (un numero)</span><span class="ln">&quot;Questo messaggio è un tentativo di truffa?&quot;             -&gt; classificazione (sì/no)</span></code></pre></figure>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Un trucco: chiediti <strong>di che tipo è la risposta</strong>, con le parole del capitolo 16. Se è un <strong>Number</strong> su una scala continua, è regressione; se è una scelta tra poche etichette (anche solo <code>true</code>/<code>false</code>, cioè un <strong>Boolean</strong>), è classificazione.</p></aside>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>Machine learning</strong>: i metodi con cui un computer impara dai dati.</li><li><strong>Regressione</strong>: prevedere un numero.</li><li><strong>Classificazione</strong>: scegliere una categoria tra poche possibili.</li></ul>
+<hr>
+<h2 id="133-uso-etico-e-critico-dellai">13.3 Uso etico e critico dell'AI</h2>
+<p><strong>Fonti:</strong> A punto 3; G §3; D12 §6; S.</p>
+<aside class="box box-generato"><div class="box-label"><span aria-hidden="true">🤖</span> Generato</div><p>Usare l'AI in modo <strong>critico</strong> vuol dire non fidarsi ciecamente delle risposte: si controllano, si confrontano con altre fonti, si prova il codice. Usarla in modo <strong>etico</strong> vuol dire pensare alle conseguenze: privacy, correttezza, rispetto del lavoro altrui. (G §3)</p></aside>
+<div class="table-wrap"><table><thead><tr><th>Punto di attenzione</th><th>Cosa vuol dire (G §3)</th></tr></thead><tbody><tr><td><strong>Errori</strong></td><td>Un'AI può sbagliare, e può farlo con grande sicurezza. La responsabilità di ciò che consegni resta tua</td></tr><tr><td><strong>Pregiudizi</strong></td><td>Un modello impara dai dati che ha visto: se i dati contengono pregiudizi, le risposte possono contenerne</td></tr><tr><td><strong>Privacy</strong></td><td>Quello che scrivi a un servizio di AI lo stai inviando a un'azienda esterna. Non inserire dati personali tuoi o di altri</td></tr><tr><td><strong>Originalità e fonti</strong></td><td>Il testo o il codice generato può somigliare a materiale esistente: assicurati di capirlo e di poterlo difendere come tuo</td></tr></tbody></table></div>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>La regola del corso, ripetuta in più materiali: "<strong>valida il codice che ti dà un'AI</strong>, anche quello del tutor" (S); "Validate sempre il codice prodotto dall'LLM. <strong>L'AI scrive il CSS, chi sa il CSS decide se è giusto.</strong>" (D12 §6) La lezione del 12/11 elenca anche i difetti tipici del CSS generato: colori quasi uguali, misure inventate, classi duplicate, breakpoint non chiesti, <code>!important</code>, <code>float</code>, <code>alt</code> mancante (capitolo 15).</p></aside>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Per imparare davvero, nella parte JavaScript del corso "i suggerimenti AI di Antigravity restano spenti fino a React: le righe le scrivete voi" (laboratorio del 14/11, capitolo 16). E il Tutor AI del corso "<strong>ti guida</strong>: non fa l'esercizio al posto tuo" (S).</p></aside>
+<h3 id="limpatto-sul-lavoro">L'impatto sul lavoro</h3>
+<p>"Sul <strong>lavoro</strong> il discorso è aperto: l'AI automatizza una parte dei compiti ripetitivi, e cambia le competenze richieste. Per chi sviluppa siti questo significa che servono meno le attività meccaniche e più la capacità di <strong>capire un problema, scegliere una soluzione, controllare il risultato e spiegarlo</strong>." (G §3)</p>
+<aside class="box box-generato"><div class="box-label"><span aria-hidden="true">🤖</span> Generato</div><p><em>Approfondimento della dispensa integrativa.</em> "Usa l'AI come <strong>un collega esperto ma distratto</strong>. Ti dà idee e ti fa risparmiare tempo, ma tu verifichi, perché la responsabilità del risultato è tua." (G §3)</p></aside>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Il capitolo 12 dà un esempio concreto del perché "capire" conta anche usando l'AI: sapere i nomi dei componenti Bootstrap permette di chiedere "una navbar Bootstrap scura, con il logo a sinistra…" invece di "fammi un menu", e di <strong>leggere</strong> il codice che arriva. Più sai, più l'AI ti è utile.</p></aside>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>Uso critico</strong>: controllare le risposte dell'AI invece di fidarsi ciecamente.</li><li><strong>Uso etico</strong>: pensare alle conseguenze (privacy, pregiudizi, originalità, responsabilità).</li><li><strong>Pregiudizio (bias)</strong> (+): una distorsione presente nei dati, che il modello impara e ripete.</li></ul>
+<hr>
+<h2 id="134-esercizi">13.4 Esercizi</h2>
+<p>Gli esercizi <strong>(G)</strong> vengono dalla dispensa integrativa generata, <strong>(aggiunto)</strong> sono stati scritti per il manuale.</p>
+<h3 id="esercizio-1-regole-o-esempi-g">Esercizio 1 · Regole o esempi? (G)</h3>
+<p>Spiega con parole tue la differenza tra "scrivere le regole a mano" e "addestrare un modello". Poi di' perché un modello addestrato solo su foto di gatti bianchi potrebbe sbagliare con un gatto nero.</p>
+<details>
+<summary>Soluzione commentata</summary>
+<p>Scrivere le regole a mano significa che le decide il programmatore; addestrare un modello significa mostrare molti esempi e lasciare che il computer ricavi le regole da solo. Un modello addestrato solo su gatti bianchi potrebbe aver imparato che "gatto" vuol dire "pelo bianco": davanti a un gatto nero non ha mai visto esempi simili, e può sbagliare. "È il motivo per cui la qualità e la varietà dei dati contano così tanto." (G §1)</p>
+</details>
+<h3 id="esercizio-2-regressione-o-classificazione-g-aggiunto">Esercizio 2 · Regressione o classificazione? (G + aggiunto)</h3>
+<ol><li>Che temperatura ci sarà domani a mezzogiorno?</li><li>Questa recensione è positiva, negativa o neutra?</li><li>Quanti minuti servono per arrivare in ufficio?</li><li>Questa foto contiene un volto? <em>(aggiunta)</em></li><li>Quanti euro spenderà un cliente nel prossimo mese? <em>(aggiunta)</em></li></ol>
+<details>
+<summary>Soluzione commentata</summary>
+<ol><li><strong>Regressione</strong>: la risposta è un numero.</li><li><strong>Classificazione</strong>: una di tre categorie.</li><li><strong>Regressione</strong>: un numero.</li><li><strong>Classificazione</strong>: sì o no.</li><li><strong>Regressione</strong>: un numero (una cifra in euro).</li></ol>
+</details>
+<h3 id="esercizio-3-il-compagno-e-lesame-g">Esercizio 3 · Il compagno e l'esame (G)</h3>
+<p>Un compagno ti dice: "Ho chiesto all'AI di scrivermi il codice dell'esame e l'ho consegnato senza leggerlo". Elenca almeno due problemi di questo comportamento.</p>
+<details>
+<summary>Soluzione commentata</summary>
+<p>Per esempio (G §3): (1) il codice potrebbe contenere errori o non rispondere alla consegna, e il compagno non lo saprebbe; (2) non avrebbe imparato nulla, e al prossimo problema non saprebbe come procedere; (3) la responsabilità di ciò che consegna resta sua; (4) potrebbe aver incollato nella chat dati dell'esame che non doveva condividere.</p>
+</details>
+<h3 id="esercizio-4-modello-o-agente-aggiunto">Esercizio 4 · Modello o agente? (aggiunto)</h3>
+<p>Per ciascuna richiesta, di' se basta un modello linguistico "da solo" o se serve un agente con strumenti, e perché:</p>
+<ol><li>"Spiegami cos'è il box model."</li><li>"Quante card ci sono nel file <code>index.html</code> del mio progetto?"</li><li>"Scrivimi tre idee di titolo per il mio portfolio."</li><li>"Leggi i colori del mio file Penpot e scrivi le custom properties."</li></ol>
+<details>
+<summary>Soluzione commentata</summary>
+<ol><li><strong>Modello</strong>: è una spiegazione generale, non serve leggere niente.</li><li><strong>Agente</strong>: bisogna leggere un file; un modello senza strumenti "o lo dice, o inventa una risposta plausibile" (D12 §1).</li><li><strong>Modello</strong>: è testo creativo.</li><li><strong>Agente</strong> con l'MCP di Penpot: deve leggere i dati del file (capitolo 15).</li></ol>
+</details>
+<h3 id="esercizio-finale-il-mio-compito-con-lai-g">Esercizio finale · Il mio compito con l'AI (G)</h3>
+<p>Scegli un compito che fai spesso (per esempio, scrivere una mail o capire un errore nel codice). Descrivi in cinque righe: come potresti usare un'AI per farlo; quali controlli faresti sul risultato; quali informazioni non le daresti mai.</p>
+<details>
+<summary>Soluzione commentata</summary>
+<p>Una risposta possibile per "capire un errore nel codice" (G §3): (1) incollare il messaggio di errore e il pezzo di codice interessato e chiedere una spiegazione; (2) provare la correzione proposta, verificare che l'errore sparisca e leggere la spiegazione finché non la capisco; (3) non incollare password, chiavi di accesso, dati personali o file con informazioni riservate.</p>
+<p>Per il punto (1) puoi usare lo schema per chiedere aiuto della pagina del Tutor AI (capitolo 1, sezione 1.5): cosa sto facendo, cosa volevo, cosa ho provato, cosa vedo (S).</p>
+</details>
+<hr>
+<h2 id="135-domande-di-verifica">13.5 Domande di verifica</h2>
+<ol><li>Che cos'è un modello, in parole semplici?</li><li>Quali sono i quattro passi per costruire un modello?</li><li>Perché si valuta un modello su esempi che non ha mai visto?</li><li>Perché un modello linguistico può scrivere cose convincenti ma sbagliate?</li><li>Che differenza c'è tra un LLM e un agente?</li><li>Come distingui un problema di regressione da uno di classificazione?</li><li>Quali sono i quattro punti di attenzione per un uso etico e critico?</li><li>Qual è la regola del corso sul codice prodotto dall'AI?</li></ol>
+<details>
+<summary>Risposte</summary>
+<ol><li>Un programma che dà risposte a partire da esempi, senza che qualcuno abbia scritto tutte le regole.</li><li>Raccogliere dati, addestrare, valutare, usare.</li><li>Per controllare che funzioni davvero e non abbia solo "imparato a memoria" gli esempi.</li><li>Perché prevede la continuazione più probabile del testo, non la verità.</li><li>Un LLM da solo produce testo; un agente è un LLM che può usare strumenti (leggere file, eseguire comandi).</li><li>Dalla risposta attesa: un numero → regressione; una categoria → classificazione.</li><li>Errori, pregiudizi, privacy, originalità e fonti.</li><li>Validarlo sempre: l'AI scrive il codice, chi lo sa leggere decide se è giusto.</li></ol>
+</details>
+<hr>
+<h2 id="136-riepilogo">13.6 Riepilogo</h2>
+<ul><li>L'<strong>AI</strong> fa svolgere a un computer compiti "intelligenti"; un <strong>modello</strong> impara le regole dagli <strong>esempi</strong> invece di riceverle scritte.</li><li>Costruire un modello: <strong>dati → addestramento → valutazione → uso</strong>. Un modello è bravo solo in ciò che ha visto.</li><li><strong>Machine learning</strong>: <strong>regressione</strong> (un numero) e <strong>classificazione</strong> (una categoria).</li><li>Un <strong>LLM</strong> prevede il testo più probabile e può sbagliare con sicurezza; un <strong>agente</strong> è un LLM con strumenti (D12).</li><li>Uso <strong>critico</strong> ed <strong>etico</strong>: controllare, attenzione a pregiudizi, privacy e originalità. <strong>Valida sempre</strong> il codice dell'AI.</li></ul>
+<hr>
+<h2 id="fonti-e-tracciabilità-del-capitolo">Fonti e tracciabilità del capitolo</h2>
+<ul><li><strong>Base:</strong> A (15/10, 3 punti) e G (dispensa integrativa generata, 3 capitoli interni, esempi ed esercizi). Tutto il testo che deriva da G è contenuto generato, non del corso.</li><li><strong>Materiali del corso citati:</strong> D12 §1 (LLM, agente, token, modelli) e §6 (validare, difetti), S (Tutor AI: "valida il codice", "ti guida"), laboratorio del 14/11 (suggerimenti AI spenti).</li><li><strong>Codice:</strong> nessun codice da eseguire.</li><li>Il dettaglio è in <code>reports/manuale_log.md</code>.</li></ul>
+<nav class="chap-pager nav-ui" aria-label="Capitolo precedente e successivo"><a class="prev" href="12-css-bootstrap-e-tailwind.html" rel="prev"><small>← Capitolo precedente</small>12. Framework CSS: Bootstrap e Tailwind</a><a class="next" href="14-prompt-design-e-vibe-coding.html" rel="next"><small>Capitolo successivo →</small>14. Prompt design e vibe coding</a><a class="home" href="index.html"><small>Torna a</small>Indice del manuale</a></nav>
+<p class="doc-meta">Pagina generata il 17/12/2026 da <code>chapters/13-ai-concetti-e-uso-critico.md</code>
+con <code>manual/build_html.py</code>. Il testo di riferimento è il file Markdown.</p>
+</main>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='manuale-tema';
+  try{var t=localStorage.getItem(key); if(t) root.setAttribute('data-theme',t);}catch(e){}
+  var temaBtn=document.getElementById('tema');
+  if(temaBtn) temaBtn.addEventListener('click',function(){
+    var dark=root.getAttribute('data-theme')==='dark' ||
+      (!root.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches);
+    var next=dark?'light':'dark'; root.setAttribute('data-theme',next);
+    try{localStorage.setItem(key,next);}catch(e){}
+  });
+  var all=document.querySelectorAll('details'), btn=document.getElementById('soluzioni');
+  if(btn) btn.addEventListener('click',function(){
+    var open=btn.getAttribute('data-open')!=='1';
+    all.forEach(function(d){d.open=open;});
+    btn.setAttribute('data-open',open?'1':'0');
+    btn.textContent=open?'Chiudi le soluzioni':'Apri le soluzioni';
+  });
+  var sel=document.getElementById('vai-capitolo');
+  if(sel) sel.addEventListener('change',function(){ if(sel.value) location.href=sel.value; });
+  var idx=document.getElementById('indice');
+  if(idx) idx.addEventListener('click',function(){
+    document.querySelector('nav.toc').classList.toggle('open');
+  });
+  document.querySelectorAll('figure.code .copy').forEach(function(b){
+    b.addEventListener('click',function(){
+      var lines=b.closest('figure').querySelectorAll('.ln'), text=[];
+      lines.forEach(function(l){text.push(l.textContent);});
+      var done=function(){b.textContent='Copiato';setTimeout(function(){b.textContent='Copia';},1400);};
+      var pick=function(){  /* copia non permessa: seleziona il codice, poi Ctrl+C / Cmd+C */
+        try{var r=document.createRange();r.selectNodeContents(b.closest('figure').querySelector('pre')||b.closest('figure'));
+          var s=window.getSelection();s.removeAllRanges();s.addRange(r);
+          b.textContent='Selezionato: premi Ctrl+C';setTimeout(function(){b.textContent='Copia';},2500);}catch(e){}
+      };
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        try{navigator.clipboard.writeText(text.join('\n')).then(done,pick);}catch(e){pick();}
+      }else{pick();}
+    });
+  });
+  var links={}, heads=document.querySelectorAll('main h2[id]');
+  document.querySelectorAll('nav.toc a').forEach(function(a){links[a.getAttribute('href').slice(1)]=a;});
+  if('IntersectionObserver' in window){
+    var obs=new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){
+          Object.keys(links).forEach(function(k){links[k].classList.remove('active');});
+          var a=links[e.target.id]; if(a) a.classList.add('active');
+        }
+      });
+    },{rootMargin:'0px 0px -75% 0px'});
+    heads.forEach(function(h){obs.observe(h);});
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSS Grid: la griglia</title>
+<style>
+:root{
+  --bg:#fbfaf7;--surface:#ffffff;--text:#1f2328;--muted:#5b6270;--border:#e3e0d8;--accent:#2f5fb3;
+  --code-bg:#f4f2ec;--code-text:#24292f;--inline-code:#efece4;
+  --t-com:#6a737d;--t-str:#0a7a3e;--t-kw:#8250df;--t-num:#b35900;
+  --b-corso:#2f5fb3;--b-corso-bg:#eef3fc;
+  --b-approf:#6b5bb5;--b-approf-bg:#f3f1fb;
+  --b-corr:#b4471c;--b-corr-bg:#fdf1ec;
+  --b-fonti:#8a6d00;--b-fonti-bg:#fbf6e3;
+  --b-gen:#5b6270;--b-gen-bg:#f1f2f4;
+  --shadow:0 1px 2px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15171b;--surface:#1c1f24;--text:#e6e6e6;--muted:#a3a9b4;--border:#2e333b;--accent:#7fa7ff;
+    --code-bg:#20242b;--code-text:#e1e4e8;--inline-code:#2a2f37;
+    --t-com:#8b949e;--t-str:#7ee2a8;--t-kw:#d2a8ff;--t-num:#ffb86b;
+    --b-corso:#7fa7ff;--b-corso-bg:#1b2436;
+    --b-approf:#b4a6ff;--b-approf-bg:#221f33;
+    --b-corr:#ff9a73;--b-corr-bg:#33211b;
+    --b-fonti:#e6c35c;--b-fonti-bg:#2d2817;
+    --b-gen:#a3a9b4;--b-gen-bg:#24272c;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15171b;--surface:#1c1f24;--text:#e6e6e6;--muted:#a3a9b4;--border:#2e333b;--accent:#7fa7ff;
+  --code-bg:#20242b;--code-text:#e1e4e8;--inline-code:#2a2f37;
+  --t-com:#8b949e;--t-str:#7ee2a8;--t-kw:#d2a8ff;--t-num:#ffb86b;
+  --b-corso:#7fa7ff;--b-corso-bg:#1b2436;
+  --b-approf:#b4a6ff;--b-approf-bg:#221f33;
+  --b-corr:#ff9a73;--b-corr-bg:#33211b;
+  --b-fonti:#e6c35c;--b-fonti-bg:#2d2817;
+  --b-gen:#a3a9b4;--b-gen-bg:#24272c;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.65 Charter,"Iowan Old Style",Georgia,"Times New Roman",serif}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);max-width:1180px;margin:0 auto;gap:40px;padding:0 24px}
+nav.toc{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:28px 0;
+  font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+nav.toc .toc-title{font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-size:12px;margin:0 0 10px}
+nav.toc ol{list-style:none;margin:0;padding:0}
+nav.toc a{display:block;padding:5px 10px;border-left:2px solid transparent;color:var(--muted);text-decoration:none;border-radius:0 6px 6px 0}
+nav.toc a:hover{color:var(--text);background:var(--surface)}
+nav.toc a.active{color:var(--accent);border-left-color:var(--accent);background:var(--surface)}
+nav.toc code{font-size:.92em;background:none;padding:0}
+.toc-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.toc-tools button{font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:6px 10px;border-radius:6px;
+  border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+.toc-tools button:hover{border-color:var(--accent)}
+main{min-width:0;padding:28px 0 80px;max-width:780px}
+h1{font-size:2.1rem;line-height:1.2;margin:.3em 0 .4em}
+h2{font-size:1.55rem;line-height:1.25;margin:2.2em 0 .6em;padding-top:.4em;border-top:1px solid var(--border)}
+h3{font-size:1.2rem;margin:1.8em 0 .5em}
+h1,h2,h3,h4{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:-.01em}
+hr{border:0;border-top:1px solid var(--border);margin:2em 0}
+h2+hr,hr+h2{border-top:0}
+a{color:var(--accent)}
+p,li{hyphens:auto}
+ul,ol{padding-left:1.4em}
+li{margin:.25em 0}
+strong{font-weight:650}
+code{font:.86em/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--inline-code);padding:.1em .35em;border-radius:4px;hyphens:none;-webkit-hyphens:none}
+p code,li code,blockquote code,summary code,h1 code,h2 code,h3 code,h4 code{overflow-wrap:anywhere}
+.table-wrap{overflow-x:auto;margin:1em 0;border:1px solid var(--border);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+th,td{padding:8px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--border)}
+th{background:var(--code-bg);font-weight:600}
+tr:last-child td{border-bottom:0}
+figure.code{margin:1em 0;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--code-bg)}
+figure.code figcaption{display:flex;justify-content:space-between;align-items:center;padding:4px 10px;
+  font:12px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--muted);border-bottom:1px solid var(--border)}
+figure.code .copy{font:inherit;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:5px;padding:2px 8px;cursor:pointer}
+figure.code .copy:hover{color:var(--text)}
+pre{margin:0;padding:12px 0;overflow-x:auto;color:var(--code-text)}
+pre code{display:block;background:none;padding:0;font-size:14px;line-height:1.55;counter-reset:ln}
+pre .ln{display:block;padding:0 16px;white-space:pre}
+figure.numbered pre .ln{padding-left:0}
+figure.numbered pre .ln::before{counter-increment:ln;content:counter(ln);display:inline-block;width:3.2em;padding-right:1em;
+  margin-right:.2em;text-align:right;color:var(--t-com);opacity:.7;user-select:none;-webkit-user-select:none}
+.t-com{color:var(--t-com);font-style:italic}.t-str{color:var(--t-str)}.t-kw{color:var(--t-kw)}.t-num{color:var(--t-num)}
+.box,blockquote{margin:1.3em 0;padding:12px 18px;border-radius:8px;border-left:4px solid var(--border);background:var(--surface);box-shadow:var(--shadow)}
+.box>:last-child,blockquote>:last-child{margin-bottom:0}
+.box>p:first-of-type{margin-top:.3em}
+.box-label{font:600 12px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;text-transform:uppercase;letter-spacing:.07em;margin:4px 0 6px}
+.box-corso{border-left-color:var(--b-corso);background:var(--b-corso-bg)}.box-corso .box-label{color:var(--b-corso)}
+.box-approfondimento{border-left-color:var(--b-approf);background:var(--b-approf-bg)}.box-approfondimento .box-label{color:var(--b-approf)}
+.box-correzione{border-left-color:var(--b-corr);background:var(--b-corr-bg)}.box-correzione .box-label{color:var(--b-corr)}
+.box-fonti{border-left-color:var(--b-fonti);background:var(--b-fonti-bg)}.box-fonti .box-label{color:var(--b-fonti)}
+.box-generato{border-left-color:var(--b-gen);background:var(--b-gen-bg)}.box-generato .box-label{color:var(--b-gen)}
+.box figure.code{background:var(--surface)}
+details{margin:1em 0;border:1px solid var(--border);border-radius:8px;background:var(--surface);padding:0 16px}
+details>summary{cursor:pointer;padding:10px 0;font:600 15px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--accent)}
+details[open]>summary{border-bottom:1px solid var(--border);margin-bottom:.6em}
+details[open]{padding-bottom:8px}
+.doc-meta{color:var(--muted);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;border-top:1px solid var(--border);margin-top:4em;padding-top:1em}
+.toc-toggle{display:none;font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:6px 10px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+.nav-ui{font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.home-link{display:inline-block;margin:0 0 12px;color:var(--accent);text-decoration:none;font-weight:600}
+.home-link:hover{text-decoration:underline}
+.jump{display:block;width:100%;margin:0 0 18px;padding:6px 8px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.chap-top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;margin:0 0 18px;padding-bottom:10px;border-bottom:1px solid var(--border);color:var(--muted)}
+.chap-top a{color:var(--accent);text-decoration:none}.chap-top a:hover{text-decoration:underline}
+.chap-pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:3em 0 0}
+.chap-pager a{display:block;padding:14px 16px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);text-decoration:none}
+.chap-pager a:hover{border-color:var(--accent)}
+.chap-pager small{display:block;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-size:11.5px;margin-bottom:3px}
+.chap-pager .next{text-align:right;grid-column:2}
+.chap-pager .home{grid-column:1 / -1;text-align:center}
+.idx-part{margin:2.2em 0 .6em}
+.idx-list{list-style:none;margin:0;padding:0}
+.idx-list li{margin:0 0 10px}
+.idx-list a,.idx-list .todo{display:grid;grid-template-columns:3.2em 1fr;gap:4px 10px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);text-decoration:none}
+.idx-list a:hover{border-color:var(--accent)}
+.idx-list .num{font-weight:700;color:var(--accent);font-size:1.15em}
+.idx-list .t{font-weight:600}
+.idx-list .meta{grid-column:2;color:var(--muted);font-size:13px}
+.idx-list .todo{opacity:.65}
+.idx-tools{display:flex;gap:8px;margin:0 0 1em}
+.idx-tools button{font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:6px 10px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+@media (max-width:560px){.chap-pager{grid-template-columns:1fr}.chap-pager .next{grid-column:1}}
+@media (max-width:900px){
+  .layout{display:block;padding:0 16px}
+  nav.toc{position:static;max-height:none;padding:16px 0 0}
+  nav.toc ol{display:none}
+  nav.toc.open ol{display:block}
+  .toc-toggle{display:inline-block}
+  body{font-size:16.5px}
+  h1{font-size:1.7rem}
+}
+@media print{
+  nav.toc{display:none}.layout{display:block}
+  details{border:0;padding:0}details>summary{display:none}
+  figure.code .copy{display:none}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc" aria-label="Indice del capitolo">
+  <div class="nav-ui"><a class="home-link" href="index.html">← Indice del manuale</a>
+  <label class="toc-title" for="vai-capitolo">Vai al capitolo</label>
+  <select class="jump" id="vai-capitolo"><option value="01-web-e-ambiente-di-lavoro.html">1. Come funziona il web e l&#x27;ambiente di lavoro</option><option value="02-html-struttura-e-contenuti.html">2. HTML: struttura e contenuti</option><option value="03-git-e-github.html">3. Git e GitHub</option><option value="04-css-basi-e-box-model.html">4. Basi di CSS e box model</option><option value="05-css-proprieta-comuni-e-position.html">5. Proprietà comuni e position</option><option value="06-css-selettori-ereditarieta-specificita.html">6. Selettori avanzati, ereditarietà e specificità</option><option value="07-css-flexbox.html">7. Flexbox</option><option value="08-css-layout-container-e-colonne.html">8. Layout: container e incolonnamento</option><option value="09-css-media-query.html">9. Media query e responsive design</option><option value="10-css-grid.html" selected>10. CSS Grid: la griglia</option><option value="11-css-grid-aree-e-responsive.html">11. CSS Grid: nomi, aree e responsive</option><option value="12-css-bootstrap-e-tailwind.html">12. Framework CSS: Bootstrap e Tailwind</option><option value="13-ai-concetti-e-uso-critico.html">13. Intelligenza artificiale: concetti e uso critico</option><option value="14-prompt-design-e-vibe-coding.html">14. Prompt design e vibe coding</option><option value="15-ai-ide-mcp-e-skill.html">15. L&#x27;AI nell&#x27;IDE e nel design: agenti, MCP e skill</option><option value="16-js-variabili-e-tipi.html">16. Primi passi in JavaScript: come ragiona un computer, variabili e tipi</option><option value="17-js-condizioni-e-dati-utente.html">17. Condizioni, confronti e dati dall&#x27;utente</option><option value="18-js-cicli-for-e-while.html">18. I cicli: for, while e do / while</option><option value="19-js-array.html">19. Gli array</option><option value="20-js-funzioni.html">20. Le funzioni</option><option value="21-js-scope-e-arrow-function.html">21. Scope e arrow function</option><option value="22-js-metodi-degli-array.html">22. I metodi degli array</option><option value="23-js-dom-selezionare-e-modificare.html">23. Selezionare e modificare il DOM</option><option value="24-js-dom-liste-e-form.html">24. Liste e form nel DOM</option><option value="25-js-oggetti.html">25. Gli oggetti</option><option value="26-js-oggetti-scorciatoie.html">26. Oggetti parte 2: scorciatoie, destructuring, spread e rest</option><option value="27-js-localstorage.html">27. Il localStorage: la memoria del browser</option><option value="28-js-http-ajax-api.html">28. HTTP, chiamate AJAX e API</option><option value="29-js-timing-functions-e-async-await.html">29. Timing functions, try/catch e async/await</option><option value="30-ai-custom-agent-e-richiesta-llm.html">30. Custom Agent e prima richiesta a un LLM</option><option value="31-ai-boolzapp-e-gestione-errori.html">31. Boolzapp AI e la gestione degli errori</option><option value="32-node-pnpm-e-package-json.html">32. Node, pnpm e il package.json</option><option value="33-react-vite-componenti-e-jsx.html">33. React: Vite, i componenti e il JSX</option></select></div>
+  <p class="toc-title">Indice del capitolo</p>
+  <button type="button" class="toc-toggle toc-tools-btn" id="indice">Mostra/nascondi indice</button>
+  <ol><li><a href="#come-leggere-questo-capitolo">Come leggere questo capitolo</a></li><li><a href="#obiettivi-del-capitolo">Obiettivi del capitolo</a></li><li><a href="#101-perché-grid">10.1 Perché Grid</a></li><li><a href="#102-genitore-e-figli">10.2 Genitore e figli</a></li><li><a href="#103-anatomia-di-una-griglia">10.3 Anatomia di una griglia</a></li><li><a href="#104-definire-la-griglia">10.4 Definire la griglia</a></li><li><a href="#105-allineare">10.5 Allineare</a></li><li><a href="#106-posizionare-gli-item">10.6 Posizionare gli item</a></li><li><a href="#107-errori-comuni">10.7 Errori comuni</a></li><li><a href="#108-esercizi">10.8 Esercizi</a></li><li><a href="#109-domande-di-verifica">10.9 Domande di verifica</a></li><li><a href="#1010-riepilogo">10.10 Riepilogo</a></li><li><a href="#ripasso-a-colpo-docchio">Ripasso a colpo d'occhio</a></li><li><a href="#fonti-e-tracciabilità-del-capitolo">Fonti e tracciabilità del capitolo</a></li></ol>
+  <div class="toc-tools">
+    <button type="button" id="soluzioni" data-open="0">Apri le soluzioni</button>
+    <button type="button" id="tema">Chiaro/scuro</button>
+  </div>
+</nav>
+<main>
+<div class="chap-top nav-ui"><span>Capitolo 10 di 33</span><span><a href="09-css-media-query.html" rel="prev">← Cap. 9</a> · <a href="index.html">Indice del manuale</a> · <a href="11-css-grid-aree-e-responsive.html" rel="next">Cap. 11 →</a></span></div>
+<h1 id="capitolo-10-css-grid-la-griglia">Capitolo 10. CSS Grid: la griglia</h1>
+<p><strong>Parte II · CSS</strong> · Lezione di sabato 07/11/2026, blocco 1 (9:00), "CSS Grid"</p>
+<hr>
+<h2 id="come-leggere-questo-capitolo">Come leggere questo capitolo</h2>
+<p>Il testo normale <strong>spiega i contenuti dei materiali del corso</strong> della lezione; la riga <strong>Fonti</strong> di ogni sezione dice da dove vengono. Il resto sta nei riquadri:</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Una regola o una definizione importante, riportata come la danno i materiali del corso.</p></aside>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Informazioni aggiunte da chi ha scritto il manuale: non sono nei materiali del corso.</p></aside>
+<aside class="box box-correzione"><div class="box-label"><span aria-hidden="true">⚠️</span> Correzione alla slide</div><p>Un errore in una slide, verificato nel browser.</p></aside>
+<aside class="box box-fonti"><div class="box-label"><span aria-hidden="true">⚖️</span> Fonti diverse</div><p>Due materiali dicono cose diverse: il riquadro riporta tutte e due le versioni.</p></aside>
+<p>La lezione del 7/11 ha due blocchi: questo capitolo copre il primo ("CSS Grid"), il capitolo 11 il secondo ("CSS Grid Responsive"). La dispensa è una sola per i due blocchi: "I capitoli da 1 a 7 sono la lezione CSS Grid, dall'8 in poi c'è CSS Grid Responsive" (D). Qui uso i capitoli 1-6 della dispensa; il 7 ("Dare i nomi") è nel capitolo 11, perché le slide lo trattano nel secondo blocco.</p>
+<p><strong>Sigle delle fonti</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Sigla</th><th>File</th><th>Cos'è</th></tr></thead><tbody><tr><td><strong>D</strong></td><td><code>extracted-content/2026-11-07/dispensa__css-grid.md</code></td><td>Dispensa "CSS Grid" (13 capitoli interni; qui D §1…D §6, D §11-§12)</td></tr><tr><td><strong>PG</strong></td><td><code>extracted-content/_slides/08-css-flexbox-26-8f2135.md</code></td><td>Presentazione "CSS Grid" (35 slide). Il nome del file contiene "flexbox", ma il titolo e il contenuto sono su Grid</td></tr><tr><td><strong>L</strong></td><td><code>extracted-content/2026-11-07/laboratorio__grid-in-pratica.md</code> (+ <code>.rendered.md</code>)</td><td>Laboratorio "CSS Grid"</td></tr><tr><td><strong>A</strong></td><td><code>_sito/argomenti.md</code>, <code>2026-11-07/pagina_giorno__2026-11-07.md</code></td><td>Argomenti della lezione</td></tr><tr><td><strong>C</strong></td><td><code>extracted-content/2026-11-07/colpo_d_occhio__grid-a-colpo-d-occhio.md</code> (+ <code>.scripts.txt</code>)</td><td>Pagina "CSS Grid, a colpo d'occhio": ripasso interattivo della lezione, usato nella sezione "Ripasso a colpo d'occhio"</td></tr></tbody></table></div>
+<p><strong>Riferimenti "Slide N" del laboratorio.</strong> Il laboratorio indica "Slide 3-8", "Slide 10-14", "Slide 15-20", "Slide 22-30", "Slide 31-33" e dichiara che la presentazione "CSS Grid" copre il "primo blocco: griglia, allineamenti, posizionamento". Controllati sul testo: corrispondono a PG.</p>
+<p><strong>Come sono stati verificati gli esempi.</strong> Le misure del capitolo sono state ottenute in un browser Chromium, con pagine di prova misurate con JavaScript. Le slide con codice sbagliato sono state provate così come sono scritte.</p>
+<p><strong>Argomenti della lezione (A, blocco 1):</strong> <code>display: grid</code> sul genitore (i figli diretti diventano grid item, i nipoti no); grid line, grid track, grid cell e grid area (con 3 colonne ci sono 4 linee); <code>grid-template-columns</code> e <code>grid-template-rows</code> con px, %, auto e l'unità <code>fr</code>; <code>repeat()</code> e <code>gap</code> (con <code>fr</code> non serve la formula del gap); <code>justify-content</code> e <code>align-content</code> per tutta la griglia, <code>justify-items</code> e <code>align-items</code> dentro la cella, <code>justify-self</code> e <code>align-self</code> per un item; <code>grid-column</code> e <code>grid-row</code> con i numeri delle linee e <code>span</code>; Grid per la struttura della pagina, Flexbox dentro i pezzi.</p>
+<hr>
+<h2 id="obiettivi-del-capitolo">Obiettivi del capitolo</h2>
+<p>Alla fine del capitolo sarai in grado di:</p>
+<ol><li>spiegare la differenza tra Grid (due direzioni) e Flexbox (una direzione) e quando usare l'uno o l'altro;</li><li>creare una griglia e sapere chi diventa grid item;</li><li>usare le quattro parole di Grid: <strong>line</strong>, <strong>track</strong>, <strong>cell</strong>, <strong>area</strong>, e contare le linee;</li><li>definire colonne e righe con px, %, <code>auto</code> e <strong><code>fr</code></strong>, e calcolare quanto misura ogni colonna;</li><li>usare <code>repeat()</code> e <code>gap</code>;</li><li>allineare la griglia, tutti gli item o un item solo, con le sei proprietà <code>justify-</code>/<code>align-</code>;</li><li>posizionare un item da una linea a un'altra con <code>grid-column</code>, <code>grid-row</code>, <code>span</code> e <code>-1</code>;</li><li>prevedere dove finiscono gli item senza posizione.</li></ol>
+<p><strong>Cosa serve sapere prima:</strong> il capitolo 7 (Flexbox: container e item, allineamenti) e il capitolo 8 (la formula del gap).</p>
+<hr>
+<h2 id="101-perché-grid">10.1 Perché Grid</h2>
+<p><strong>Fonti:</strong> D §1; PG 2-9; L ("Perché Grid", Slide 3-8).</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p><strong>Flexbox lavora su una direzione</strong>: una riga o una colonna alla volta. <strong>Grid lavora su due direzioni</strong>: righe e colonne insieme. Grid non sostituisce Flexbox. Si usa <strong>Grid per la struttura della pagina</strong> e <strong>Flexbox dentro i pezzi</strong>, come un menu o il contenuto di una card. (D §1)</p></aside>
+<p>Le slide presentano Grid come "il sistema definitivo per i layout bidimensionali" (PG 2), supportato massicciamente dai browser "a partire dal 2017" (PG 3), e insistono: "Grid non sostituisce Flexbox, bensì lo affianca! … Alleati, non nemici" (PG 4). Grid è per la <strong>macro-struttura</strong> della pagina; Flexbox per "l'allineamento interno di un menù di navigazione o il contenuto di una card" (PG 4).</p>
+<h3 id="cosa-cambia-rispetto-a-flexbox">Cosa cambia rispetto a Flexbox</h3>
+<p>Con Flexbox e <code>flex-wrap</code> <strong>ogni riga va per conto suo</strong>: sei tu a far tornare i conti con <code>flex-basis</code> e <code>calc()</code>, card per card, e nessuna riga sa cosa succede in quella sopra. Con Grid <strong>disegni prima la griglia sul contenitore</strong>: quante colonne, quanto larghe, quanto spazio tra loro. Gli elementi entrano nelle celle da soli, e le colonne restano allineate in tutte le righe (D §1).</p>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">/* Flexbox: la larghezza si scrive sui figli, con la formula */</span><span class="ln">.cards {</span><span class="ln">    display: flex;</span><span class="ln">    flex-wrap: wrap;</span><span class="ln">    gap: 24px;</span><span class="ln">}</span><span class="ln">.card {</span><span class="ln">    flex-basis: calc(50% - 12px);</span><span class="ln">}</span><span class="ln"> </span><span class="ln">/* Grid: la struttura si scrive una volta, sul contenitore */</span><span class="ln">.cards {</span><span class="ln">    display: grid;</span><span class="ln">    grid-template-columns: repeat(2, 1fr);</span><span class="ln">    gap: 24px;</span><span class="ln">}</span></code></pre></figure>
+<p>Le due versioni danno lo stesso risultato (D §1): due colonne con 24px in mezzo. Nella seconda <strong>la card non ha nessuna regola</strong>: tutto è sul contenitore.</p>
+<p>Le slide elencano tre novità di Grid (PG 9): controllo simultaneo delle due direzioni; possibilità di <strong>sovrapporre</strong> elementi nelle celle senza <code>position: absolute</code>; indipendenza tra l'ordine nell'HTML e la posizione visiva.</p>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>Grid (CSS Grid)</strong>: il modulo CSS per disporre elementi su righe e colonne insieme.</li><li><strong>Bidimensionale</strong>: che lavora su due direzioni (righe e colonne).</li></ul>
+<hr>
+<h2 id="102-genitore-e-figli">10.2 Genitore e figli</h2>
+<p><strong>Fonti:</strong> D §2; PG 6-8; L.</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Scrivi <code>display: grid</code> sul genitore: diventa il <strong>grid container</strong>. I suoi <strong>figli diretti</strong> diventano i <strong>grid item</strong>. Solo loro: i figli dei figli restano elementi normali. (D §2; PG 7: "Display: grid è una proprietà del genitore!!!")</p></aside>
+<figure class="code numbered"><figcaption><span>HTML</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&lt;<span class="t-kw">div</span> class=&quot;griglia&quot;&gt;            <span class="t-com">&lt;<span class="t-kw">!--</span> grid container --&gt;</span></span><span class="ln">    &lt;<span class="t-kw">div</span> class=&quot;card&quot;&gt;           <span class="t-com">&lt;<span class="t-kw">!--</span> grid item --&gt;</span></span><span class="ln">        &lt;<span class="t-kw">h3</span>&gt;Titolo&lt;/<span class="t-kw">h3</span>&gt;          <span class="t-com">&lt;<span class="t-kw">!--</span> NON è un grid item --&gt;</span></span><span class="ln">    &lt;/<span class="t-kw">div</span>&gt;</span><span class="ln">    &lt;<span class="t-kw">div</span> class=&quot;card&quot;&gt;Due&lt;/<span class="t-kw">div</span>&gt;  <span class="t-com">&lt;<span class="t-kw">!--</span> grid item --&gt;</span></span><span class="ln">&lt;/<span class="t-kw">div</span>&gt;</span></code></pre></figure>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">.griglia {</span><span class="ln">    display: grid;</span><span class="ln">}</span></code></pre></figure>
+<p>"È la stessa regola di Flexbox, e non serve altro. Se però provi solo con questa riga, a schermo non cambia quasi niente: senza colonne definite la griglia ne ha <strong>una sola</strong>, e gli item stanno uno sotto l'altro." (D §2)</p>
+<p>Se vuoi fare di un item anche un container, scrivi <code>display: grid</code> oppure <code>display: flex</code> anche su di lui (D §2). Le slide citano anche <code>display: subgrid</code>, "per estendere la griglia ai livelli successivi", come nota avanzata (PG 8).</p>
+<aside class="box box-correzione"><div class="box-label"><span aria-hidden="true">⚠️</span> Correzione alla slide</div><p><em>PG 8, "CSS Grid".</em> L'esempio HTML della slide sui figli diretti è commentato così: <code>&lt;!-- genitore Flex --&gt;</code>, <code>&lt;!-- Flex-item --&gt;</code>. È un residuo copiato dalla presentazione su Flexbox: in una slide su Grid vanno letti come <strong>grid container</strong> e <strong>grid item</strong>. Anche le etichette "flex container" accanto a <code>grid-template-columns</code>, <code>gap</code> e <code>fr</code> nelle slide 16-20 vanno lette come "grid container". (Lo stesso fa pensare il nome del file della presentazione, <code>08-css-flexbox-…</code>: è una copia della presentazione su Flexbox, riscritta per Grid.)</p></aside>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p><code>subgrid</code> permette a un item di "riusare" le linee della griglia del genitore per i propri figli. La dispensa e il laboratorio non lo trattano e negli esercizi del corso non serve.</p></aside>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>Grid container</strong>: l'elemento con <code>display: grid</code>.</li><li><strong>Grid item</strong>: ciascun figlio diretto del container.</li></ul>
+<hr>
+<h2 id="103-anatomia-di-una-griglia">10.3 Anatomia di una griglia</h2>
+<p><strong>Fonti:</strong> D §3; PG 10-14; L ("Le parti della griglia", Slide 10-14, laboratorio "Trova la parte").</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Bastano quattro parole, e tutte le altre proprietà le usano. <strong>Grid line</strong>: la linea che divide. <strong>Grid track</strong>: una colonna o una riga intera. <strong>Grid cell</strong>: la casella. <strong>Grid area</strong>: un rettangolo fatto di una o più caselle. (D §3)</p></aside>
+<div class="table-wrap"><table><thead><tr><th>Nome</th><th>Cos'è (D §3)</th></tr></thead><tbody><tr><td><strong>Grid line</strong></td><td>La linea tra due track. Si numera partendo da 1. Le linee delle colonne sono <strong>verticali</strong>, quelle delle righe orizzontali</td></tr><tr><td><strong>Grid track</strong></td><td>Lo spazio tra due linee vicine: una colonna oppure una riga</td></tr><tr><td><strong>Grid cell</strong></td><td>L'incrocio tra una colonna e una riga. È la parte più piccola della griglia</td></tr><tr><td><strong>Grid area</strong></td><td>Un rettangolo che comprende una o più celle vicine</td></tr></tbody></table></div>
+<figure class="code numbered"><figcaption><span>Testo</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">     linea 1   linea 2   linea 3   linea 4</span><span class="ln">       │         │         │         │</span><span class="ln">  ─────┼─────────┼─────────┼─────────┼───── linea 1 (riga)</span><span class="ln">       │  cella  │         │         │</span><span class="ln">       │         │  track (colonna 2)│</span><span class="ln">  ─────┼─────────┼─────────┼─────────┼───── linea 2 (riga)</span><span class="ln">       │ ┌─────────────────┐         │</span><span class="ln">       │ │  area (2 celle) │         │</span><span class="ln">  ─────┼─┴─────────────────┴─────────┼───── linea 3 (riga)</span></code></pre></figure>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"Il conto da ricordare è questo: <strong>con 3 colonne ci sono 4 linee</strong>. Una a sinistra, una a destra e due in mezzo. Le linee sono sempre una in più dei track." (D §3) Il laboratorio: "La più importante è la linea: quando scrivi le posizioni, i numeri sono linee, non celle." (L)</p></aside>
+<p>Nell'inspector, accanto al container compare l'etichetta <strong><code>grid</code></strong>: cliccandola il browser disegna linee e numeri direttamente sulla pagina (D §3; L).</p>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>Grid line</strong>: linea divisoria, numerata da 1; le colonne hanno linee verticali.</li><li><strong>Grid track</strong>: una colonna o una riga.</li><li><strong>Grid cell</strong>: una casella.</li><li><strong>Grid area</strong>: un rettangolo di una o più celle.</li></ul>
+<hr>
+<h2 id="104-definire-la-griglia">10.4 Definire la griglia</h2>
+<p><strong>Fonti:</strong> D §4; PG 15-20; L ("Definire la griglia", Slide 15-20, laboratorio "Scrivi le colonne").</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Le colonne si scrivono con <code>grid-template-columns</code>, le righe con <code>grid-template-rows</code>. <strong>Ogni valore è un track</strong>: tre valori, tre colonne. Lo spazio tra i track lo decide <code>gap</code>. (D §4)</p></aside>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">.griglia {</span><span class="ln">    display: grid;</span><span class="ln">    grid-template-columns: 200px 50% auto;</span><span class="ln">    grid-template-rows: 100px 60px;</span><span class="ln">}</span></code></pre></figure>
+<ul><li><code>200px</code>: misura fissa.</li><li><code>50%</code>: la metà della larghezza del container.</li><li><code>auto</code>: largo quanto serve al contenuto. Se avanza spazio e non ci sono <code>fr</code>, si allarga a prenderlo.</li></ul>
+<p>(D §4) Le righe funzionano allo stesso modo in verticale: qui due righe, alte 100 e 60px.</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"Se gli item sono più delle celle che hai definito, il browser <strong>aggiunge da solo le righe</strong> che servono, alte quanto il contenuto. Per questo spesso <code>grid-template-rows</code> non si scrive proprio." (D §4)</p></aside>
+<h3 id="gap-row-gap-e-column-gap"><code>gap</code>, <code>row-gap</code> e <code>column-gap</code></h3>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">.griglia {</span><span class="ln">    gap: 24px;            /* uguale tra righe e tra colonne */</span><span class="ln">    row-gap: 24px;        /* solo tra le righe */</span><span class="ln">    column-gap: 16px;     /* solo tra le colonne */</span><span class="ln">}</span></code></pre></figure>
+<p>Con due valori, <code>gap: 40px 8px</code> vuol dire "prima lo spazio tra le righe, poi tra le colonne" (L). Il <code>gap</code> c'è <strong>solo tra i track</strong>, non sui bordi esterni (D §4).</p>
+<aside class="box box-correzione"><div class="box-label"><span aria-hidden="true">⚠️</span> Correzione alla slide</div><p><em>PG 18.</em> La slide dice che <code>gap</code> "è una nuova <strong>unità di misura</strong> introdotta per Grid". Non è un'unità di misura: è una <strong>proprietà</strong> (come <code>margin</code> o <code>padding</code>), il cui valore si scrive con un'unità di misura (<code>15px</code>). La dispensa e il laboratorio la trattano correttamente come proprietà. Il resto della slide è giusto: <code>gap</code> è nato con Grid ed è poi stato esteso a Flexbox, e si scompone in <code>row-gap</code> e <code>column-gap</code>.</p></aside>
+<h3 id="lunità-fr">L'unità <code>fr</code></h3>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p><code>fr</code> sta per <strong>frazione</strong>, ed esiste solo in Grid. <strong>Divide lo spazio che resta</strong> dopo aver tolto px, %, <code>auto</code> e gap. (D §4; PG 19)</p></aside>
+<p>Il conto, in tre passi, per un container da 900px (D §4):</p>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">.griglia {</span><span class="ln">    width: 900px;</span><span class="ln">    display: grid;</span><span class="ln">    grid-template-columns: 200px 1fr 1fr;</span><span class="ln">    gap: 20px;</span><span class="ln">}</span><span class="ln">/* 1. Spazio fisso: 200px della prima colonna</span><span class="ln">   2. Gap: 2 spazi da 20px = 40px</span><span class="ln">   3. Resta: 900 - 200 - 40 = 660px</span><span class="ln">      Parti: 1fr + 1fr = 2, quindi 1fr = 330px */</span></code></pre></figure>
+<p><em>Verificato nel browser:</em> 200, 330, 330.</p>
+<p>"I numeri sono <strong>parti, non misure</strong>: <code>1fr 2fr</code> vuol dire che la seconda colonna prende il doppio della prima. Su 900px senza gap fanno 300px e 600px." (D §4) <em>Verificato nel browser.</em></p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>In Grid <strong>non serve nessuna formula</strong> per il gap se usi <code>fr</code>: "il browser toglie il gap prima di dividere" (D §4). È la grande differenza con il capitolo 8 (A: "con fr non serve la formula del gap").</p></aside>
+<h3 id="fr-non-è-una-percentuale"><code>fr</code> non è una percentuale</h3>
+<p><code>1fr 1fr</code> non è 50% e 50%. Su 700px con gap da 24px, <code>1fr 1fr</code> fa <strong>338px</strong> a colonna; invece <code>50% 50%</code> fa <strong>350px</strong> a colonna, e con il gap la griglia <strong>sfora di 24px</strong> (D §11). <em>Verificato nel browser:</em> 338 e 338; con <code>50% 50%</code> le colonne sono di 350px e la griglia occupa 724px su 700.</p>
+<h3 id="repeat"><code>repeat()</code></h3>
+<p><code>repeat()</code> evita di scrivere più volte lo stesso valore. Il primo numero dice <strong>quante volte</strong>, il secondo <strong>cosa ripetere</strong> (D §4).</p>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">grid-template-columns: 1fr 1fr 1fr;</span><span class="ln">grid-template-columns: repeat(3, 1fr);       /* uguale alla riga sopra */</span><span class="ln">grid-template-columns: 200px repeat(2, 1fr); /* si può mescolare */</span></code></pre></figure>
+<aside class="box box-correzione"><div class="box-label"><span aria-hidden="true">⚠️</span> Correzione alla slide</div><p><em>PG 20.</em> La slide su <code>repeat()</code> contiene una frase copiata dalla slide precedente: "Rappresenta una frazione dello spazio disponibile rimasto libero nel grid container". Quella è la definizione di <strong><code>fr</code></strong>, non di <code>repeat()</code>. <code>repeat()</code> è una <strong>funzione</strong> che ripete un valore: <code>repeat(3, 1fr)</code> = <code>1fr 1fr 1fr</code> (D §4).</p></aside>
+<h3 id="il-laboratorio-scrivi-le-colonne">Il laboratorio "Scrivi le colonne"</h3>
+<p>Il laboratorio ha un contenitore largo 800px, una casella per scrivere <code>grid-template-columns</code> e alcuni valori pronti (<code>200px 200px 200px</code>, <code>40% 50% 10%</code>, <code>1fr 2fr 1fr</code>, <code>200px 1fr</code>, <code>repeat(3, 1fr)</code>, <code>repeat(4, 1fr)</code>). Chiede: "Prima di premere Invio, calcola quanto sarà larga la prima colonna" (L). Nello stato iniziale, con <code>1fr 2fr 1fr</code> e gap 0, mostra "colonne <strong>3</strong>, linee <strong>4</strong>".</p>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong><code>grid-template-columns</code> / <code>grid-template-rows</code></strong>: la misura di ogni colonna / riga; un valore = un track.</li><li><strong><code>fr</code></strong>: una frazione dello spazio che resta dopo px, %, <code>auto</code> e gap.</li><li><strong><code>repeat(n, valore)</code></strong>: ripete un valore n volte.</li><li><strong><code>gap</code> / <code>row-gap</code> / <code>column-gap</code></strong>: spazio tra i track.</li><li><strong>Righe implicite</strong> (+): le righe che il browser aggiunge da solo quando gli item non entrano nelle celle definite.</li></ul>
+<hr>
+<h2 id="105-allineare">10.5 Allineare</h2>
+<p><strong>Fonti:</strong> D §5; PG 22-30; L ("Allineare", Slide 22-30, laboratorio "Chi si muove?").</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Sei proprietà, ma la regola è una: <strong><code>justify-</code> è orizzontale, <code>align-</code> è verticale</strong>. La seconda parola dice cosa sposti: <code>-content</code> l'intera griglia, <code>-items</code> tutti gli item dentro le loro celle, <code>-self</code> un solo item. (D §5)</p></aside>
+<div class="table-wrap"><table><thead><tr><th>Cosa sposti</th><th>Orizzontale</th><th>Verticale</th><th>Dove si scrive</th></tr></thead><tbody><tr><td>L'intera griglia nel container</td><td><code>justify-content</code></td><td><code>align-content</code></td><td>Container</td></tr><tr><td>Tutti gli item nelle loro celle</td><td><code>justify-items</code></td><td><code>align-items</code></td><td>Container</td></tr><tr><td>Un solo item nella sua cella</td><td><code>justify-self</code></td><td><code>align-self</code></td><td>Item</td></tr></tbody></table></div>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Attenzione alla differenza con Flexbox (capitolo 7): lì <code>justify-</code> lavorava sul main axis, che poteva anche essere verticale. In Grid non ci sono assi che girano: <code>justify-</code> è <strong>sempre</strong> orizzontale e <code>align-</code> <strong>sempre</strong> verticale (con la scrittura da sinistra a destra che usiamo in italiano).</p></aside>
+<h3 id="lintera-griglia-justify-content-e-align-content">L'intera griglia: <code>justify-content</code> e <code>align-content</code></h3>
+<p>Funzionano <strong>solo se la griglia è più piccola del container</strong>: serve spazio libero da distribuire. "Con colonne in <code>fr</code> lo spazio libero è zero, quindi <code>justify-content</code> non ha niente da spostare." Lo stesso vale in verticale, se il container non ha un'altezza più grande delle righe. I valori sono quelli di Flexbox: <code>start</code>, <code>center</code>, <code>end</code>, <code>space-between</code>, <code>space-around</code>, <code>space-evenly</code> (D §5; PG 22-25).</p>
+<p><em>Verificato nel browser:</em> in un container da 600px con <code>repeat(3, 1fr)</code>, <code>justify-content: center</code> non sposta niente (la prima colonna resta a 0px); con <code>repeat(3, 100px)</code> la griglia si sposta di 150px ((600 − 300) / 2).</p>
+<h3 id="dentro-la-cella-justify-items-e-align-items">Dentro la cella: <code>justify-items</code> e <code>align-items</code></h3>
+<p>Spostano <strong>ogni item dentro la sua cella</strong>. Valori: <code>start</code>, <code>center</code>, <code>end</code> e <code>stretch</code>. "<strong><code>stretch</code> è il valore di default</strong>: per questo gli item riempiono la cella senza che tu scriva niente. Con un altro valore l'item si stringe alla misura del suo contenuto." (D §5; PG 27, 29)</p>
+<h3 id="un-solo-item-justify-self-e-align-self">Un solo item: <code>justify-self</code> e <code>align-self</code></h3>
+<p>Si scrivono sull'<strong>item</strong>, accettano gli stessi valori e vincono su <code>-items</code> solo per quell'item (D §5; PG 28, 30).</p>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">.griglia {</span><span class="ln">    display: grid;</span><span class="ln">    grid-template-columns: repeat(3, 100px);</span><span class="ln">    height: 400px;</span><span class="ln">    justify-content: center;   /* griglia al centro, in orizzontale */</span><span class="ln">    align-items: start;        /* item in alto nelle celle */</span><span class="ln">}</span><span class="ln"> </span><span class="ln">.speciale {</span><span class="ln">    justify-self: end;         /* solo lui a destra nella sua cella */</span><span class="ln">}</span></code></pre></figure>
+<ul><li><strong>riga 3</strong>: tre colonne da 100px: la griglia è larga 300px, quindi c'è spazio per <code>justify-content</code>.</li><li><strong>riga 4</strong>: un'altezza, per avere spazio anche in verticale.</li><li><strong>righe 5-6</strong>: la griglia al centro; gli item in alto nelle loro celle.</li><li><strong>righe 9-11</strong>: un item spostato a destra nella sua cella.</li></ul>
+<p>Il laboratorio "Chi si muove?" ha una griglia 2 × 2 (<code>130px 130px</code> di colonne e <code>90px 90px</code> di righe) e bottoni per tutti i valori delle sei proprietà, con <code>-self</code> applicato all'item 2: "Cambia un valore alla volta e guarda se si muove la griglia intera o l'item dentro la cella." (L)</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Errore tipico: "<code>justify-content</code> non fa niente. Con <code>fr</code> la griglia riempie già il contenitore: non c'è spazio da distribuire. Per spostare gli item dentro la cella serve <code>justify-items</code>." (L, errori comuni)</p></aside>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong><code>justify-</code>/<code>align-</code></strong>: orizzontale / verticale.</li><li><strong><code>-content</code> / <code>-items</code> / <code>-self</code></strong>: tutta la griglia / tutti gli item nelle celle / un solo item.</li></ul>
+<hr>
+<h2 id="106-posizionare-gli-item">10.6 Posizionare gli item</h2>
+<p><strong>Fonti:</strong> D §6; PG 31-33; L ("Posizionare gli item", Slide 31-33, laboratorio "Sposta l'item giallo").</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Di base ogni item occupa una cella, in ordine. Con <code>grid-column</code> e <code>grid-row</code> scegli tu <strong>da quale linea a quale linea</strong> va. Si scrive sull'item. (D §6)</p></aside>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">.griglia {</span><span class="ln">    display: grid;</span><span class="ln">    grid-template-columns: repeat(4, 1fr);</span><span class="ln">    gap: 8px;</span><span class="ln">}</span><span class="ln"> </span><span class="ln">.titolo {</span><span class="ln">    grid-column: 1 / 3;     /* dalla linea 1 alla linea 3: 2 colonne */</span><span class="ln">    grid-row: 1 / 3;        /* dalla linea 1 alla linea 3: 2 righe */</span><span class="ln">}</span></code></pre></figure>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>I numeri sono <strong>linee, non colonne</strong>. <code>1 / 3</code> vuol dire: parti dalla linea 1, fermati alla linea 3. Quindi occupa <strong>2 colonne</strong>. "Per fare il conto basta la sottrazione: 3 meno 1 fa 2." (D §6)</p></aside>
+<aside class="box box-correzione"><div class="box-label"><span aria-hidden="true">⚠️</span> Correzione alla slide</div><p><em>PG 31-32.</em> I commenti degli esempi delle slide <strong>scambiano orizzontale e verticale</strong>:</p>
+<ul><li>per <code>grid-column: 1 / 3</code> la slide scrive "Parte dalla linea 1 <strong>orizzontale</strong> e finisce alla linea 3 orizzontale";</li><li>per <code>grid-row: 1 / 2</code> scrive "Parte dalla linea <strong>verticale</strong> 1 e finisce alla linea verticale 2".</li></ul>
+<p>È il contrario: <code>grid-column</code> usa le linee delle <strong>colonne</strong>, che sono <strong>verticali</strong>; <code>grid-row</code> usa le linee delle <strong>righe</strong>, che sono <strong>orizzontali</strong>. Lo dice la dispensa ("Le linee delle colonne sono verticali, quelle delle righe orizzontali", D §3). Il codice delle slide è giusto: sono sbagliati solo i commenti.</p></aside>
+<h3 id="le-versioni-lunghe">Le versioni lunghe</h3>
+<p><code>grid-column</code> e <code>grid-row</code> sono scorciatoie di due proprietà ciascuna (PG 33):</p>
+<div class="table-wrap"><table><thead><tr><th>Scorciatoia</th><th>Versione lunga</th></tr></thead><tbody><tr><td><code>grid-row: 1 / 3;</code></td><td><code>grid-row-start: 1; grid-row-end: 3;</code></td></tr><tr><td><code>grid-column: 2 / 5;</code></td><td><code>grid-column-start: 2; grid-column-end: 5;</code></td></tr></tbody></table></div>
+<aside class="box box-correzione"><div class="box-label"><span aria-hidden="true">⚠️</span> Correzione alla slide</div><p><em>PG 33.</em> Nell'esempio della slide manca il punto e virgola dopo <code>grid-template-rows</code>:</p>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">.grid-container{</span><span class="ln">  display:grid;</span><span class="ln">  grid-template-rows: 25% 100px  auto</span><span class="ln">  grid-template-columns: 40px 50px auto 50px 40px;</span><span class="ln">}</span></code></pre></figure>
+<p>Senza <code>;</code> il browser legge le due righe come <strong>un'unica dichiarazione</strong> di <code>grid-template-rows</code>, con un valore assurdo, e la scarta: si perdono <strong>sia le righe sia le colonne</strong>. <em>Verificato nel browser:</em> con questo codice <code>grid-template-rows</code> e <code>grid-template-columns</code> calcolati valgono entrambi <code>none</code>. Basta aggiungere il <code>;</code> dopo <code>auto</code>.</p></aside>
+<h3 id="span"><code>span</code></h3>
+<p>Con <code>span</code> dici <strong>quante</strong> colonne o righe occupare, invece della linea d'arrivo (D §6; PG 31: "es. <code>grid-column: 1 / span 2</code>").</p>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">.a {</span><span class="ln">    grid-column: 2 / span 2;   /* parte dalla linea 2 e occupa 2 colonne */</span><span class="ln">}</span><span class="ln"> </span><span class="ln">.b {</span><span class="ln">    grid-column: span 3;       /* 3 colonne, parte dove capita */</span><span class="ln">}</span></code></pre></figure>
+<h3 id="tutta-la-riga-con--1">Tutta la riga con <code>-1</code></h3>
+<p>I numeri negativi contano da destra: <strong><code>-1</code> è l'ultima linea</strong> della griglia. <code>grid-column: 1 / -1</code> vuol dire dalla prima all'ultima, <strong>qualunque sia il numero di colonne</strong> (D §6).</p>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">.banner {</span><span class="ln">    grid-column: 1 / -1;</span><span class="ln">}</span></code></pre></figure>
+<p>"Vale per le linee che hai definito con <code>grid-template-columns</code>. Le colonne aggiunte dal browser non contano." (D §6)</p>
+<h3 id="dove-finiscono-gli-altri-item">Dove finiscono gli altri item</h3>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Gli item senza posizione si mettono nella prima cella libera <strong>andando avanti</strong>, riga per riga, e <strong>non tornano indietro</strong>. Se dai a un item solo <code>grid-column: 3 / 5</code> e lui è il primo dell'HTML, le celle 1 e 2 restano vuote: il secondo item riparte dalla riga dopo. Se invece gli dai <strong>anche <code>grid-row</code></strong>, il browser lo piazza per primo e gli altri riempiono tutto il resto, comprese le celle prima di lui. (D §6)</p></aside>
+<p><em>Verificato nel browser</em> (4 colonne): con solo <code>grid-column: 3 / 5</code> sul primo item, il secondo va nella <strong>seconda riga</strong>; aggiungendo <code>grid-row: 1</code>, il secondo item va nella <strong>prima cella della prima riga</strong>, a sinistra del primo.</p>
+<p>Il laboratorio "Sposta l'item giallo" ha l'item A e altri cinque, con caselle per <code>grid-column</code> e <code>grid-row</code> e valori pronti (<code>1 / 3 · auto</code>, <code>span 2 · auto</code>, <code>2 / 4 · auto</code>, <code>1 / -1 · auto</code>, <code>1 / 3 · 1 / 3</code>, <code>3 · span 3</code>). Stato iniziale: "A occupa <strong>2 colonne</strong> e <strong>1 riga</strong>, righe della griglia <strong>2</strong>" (L).</p>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong><code>grid-column</code> / <code>grid-row</code></strong>: da quale linea a quale linea va un item (colonne / righe).</li><li><strong><code>span n</code></strong>: occupa n track.</li><li><strong><code>-1</code></strong>: l'ultima linea definita; <code>1 / -1</code> = tutta la riga.</li><li><strong>Posizionamento automatico</strong> (+): il modo in cui il browser mette gli item senza posizione nella prima cella libera, andando avanti.</li></ul>
+<hr>
+<h2 id="107-errori-comuni">10.7 Errori comuni</h2>
+<p><strong>Fonti:</strong> D §11; L ("Errori comuni").</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"Anche qui il browser non segnala niente. Apri l'inspector: la proprietà sbagliata è barrata, con un triangolo giallo. Clicca l'etichetta <code>grid</code> accanto al container per vedere dove stanno davvero le linee." (D §11)</p></aside>
+<div class="table-wrap"><table><thead><tr><th>Errore (D §11, L)</th><th>Cosa succede</th><th>Correzione</th></tr></thead><tbody><tr><td><code>display: grid</code> sul figlio</td><td>La griglia è dentro ogni card e le card restano una sotto l'altra</td><td>Sul genitore</td></tr><tr><td><code>grid-template-column</code> senza la s</td><td>La proprietà non esiste e viene ignorata</td><td><code>grid-template-columns</code>, <code>grid-template-rows</code></td></tr><tr><td><code>grid-column: 1 / 3</code> scambiato per 3 colonne</td><td>Occupa <strong>2</strong> colonne (sono linee)</td><td><code>1 / 4</code> oppure <code>span 3</code></td></tr><tr><td>Nipoti che non diventano item</td><td>Un <code>grid-column</code> dentro una card non fa niente</td><td>Solo i figli diretti sono item</td></tr><tr><td><code>fr</code> scambiato per percentuale</td><td><code>50% 50%</code> con il gap sfora</td><td><code>1fr 1fr</code></td></tr><tr><td><code>justify-content</code> senza effetto</td><td>Con <code>fr</code> non avanza spazio</td><td><code>justify-items</code> per spostare dentro la cella</td></tr><tr><td>Punto e virgola mancante</td><td>La dichiarazione si fonde con la successiva e si perdono entrambe</td><td>Vedi PG 33</td></tr></tbody></table></div>
+<hr>
+<h2 id="108-esercizi">10.8 Esercizi</h2>
+<p>Gli esercizi <strong>(D)</strong> vengono dalla dispensa, <strong>(aggiunto)</strong> sono stati scritti per il manuale.</p>
+<h3 id="esercizio-1-la-prima-griglia-d">Esercizio 1 · La prima griglia (D)</h3>
+<p>Crea un <code>div</code> di classe <code>griglia</code> con dentro sei <code>div</code> di classe <code>box</code>. Falli stare su 3 colonne uguali, con 16px di spazio tra righe e colonne.</p>
+<details>
+<summary>Soluzione commentata</summary>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">.griglia {</span><span class="ln">    display: grid;</span><span class="ln">    grid-template-columns: repeat(3, 1fr);</span><span class="ln">    gap: 16px;</span><span class="ln">}</span></code></pre></figure>
+<p>"Tutto si scrive sul container. Sui <code>.box</code> non serve nessuna regola, e con <code>gap</code> non c'è nessuna formula da fare." (D §12) Sei item su tre colonne: il browser crea da solo due righe.</p>
+</details>
+<h3 id="esercizio-2-fai-il-conto-dei-fr-d">Esercizio 2 · Fai il conto dei fr (D)</h3>
+<p>Un container è largo 1000px e ha <code>gap: 20px</code>. Quanto misurano le colonne con <code>200px 1fr 1fr</code>? E con <code>25% 1fr 1fr</code>? Fai il conto a mano, poi controlla nell'inspector.</p>
+<details>
+<summary>Soluzione commentata</summary>
+<p>Ci sono 3 colonne, quindi 2 gap: 40px in tutto (D §12).</p>
+<ul><li><code>200px 1fr 1fr</code>: restano 1000 − 200 − 40 = 760px, quindi 380px a colonna. Misure: <strong>200, 380, 380</strong>.</li><li><code>25% 1fr 1fr</code>: il 25% di 1000 è 250px. Restano 1000 − 250 − 40 = 710px, quindi 355px a colonna. Misure: <strong>250, 355, 355</strong>.</li></ul>
+<p><em>Verificato nel browser:</em> 200/380/380 e 250/355/355.</p>
+</details>
+<h3 id="esercizio-3-tutta-la-riga-d">Esercizio 3 · Tutta la riga (D)</h3>
+<p>Una griglia ha 4 colonne uguali. Un <code>.titolo</code> occupa tutta la prima riga, una <code>.foto</code> le prime 2 colonne della seconda riga. Gli altri <code>div</code> si mettono da soli. Quanti ne servono per riempire la seconda riga?</p>
+<details>
+<summary>Soluzione commentata</summary>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">.griglia {</span><span class="ln">    display: grid;</span><span class="ln">    grid-template-columns: repeat(4, 1fr);</span><span class="ln">    gap: 16px;</span><span class="ln">}</span><span class="ln"> </span><span class="ln">.titolo {</span><span class="ln">    grid-column: 1 / -1;</span><span class="ln">}</span><span class="ln"> </span><span class="ln">.foto {</span><span class="ln">    grid-column: 1 / 3;</span><span class="ln">}</span></code></pre></figure>
+<p>"Ne servono <strong>2</strong>: la foto occupa due celle su quattro. <code>grid-row</code> non serve, se nell'HTML il titolo è il primo e la foto la seconda. Al posto di <code>1 / 3</code> va bene anche <code>span 2</code>." (D §12)</p>
+</details>
+<h3 id="esercizio-4-linee-o-colonne-aggiunto">Esercizio 4 · Linee o colonne? (aggiunto)</h3>
+<p>In una griglia a 5 colonne, quante colonne occupa ciascun item?</p>
+<ol><li><code>grid-column: 2 / 4</code></li><li><code>grid-column: 1 / -1</code></li><li><code>grid-column: 3 / span 2</code></li><li><code>grid-column: span 5</code></li><li><code>grid-column: 4 / -1</code></li></ol>
+<details>
+<summary>Soluzione commentata</summary>
+<ol><li><strong>2</strong> (4 − 2).</li><li><strong>5</strong>: dalla prima all'ultima linea (la 6).</li><li><strong>2</strong>, dalla linea 3 alla 5.</li><li><strong>5</strong>, tutta la riga.</li><li><strong>2</strong>: <code>-1</code> è la linea 6, quindi da 4 a 6.</li></ol>
+<p>Con 5 colonne le linee sono 6: è il conto "linee = colonne + 1".</p>
+</details>
+<h3 id="esercizio-5-allinea-aggiunto">Esercizio 5 · Allinea (aggiunto)</h3>
+<p>Hai una griglia <code>grid-template-columns: repeat(3, 1fr)</code> larga quanto il container. Vuoi che il testo di <strong>ogni</strong> item sia al centro della sua cella, in orizzontale e in verticale, e che il terzo item stia in alto a destra nella sua cella. Scrivi il CSS. Perché <code>justify-content: center</code> qui non servirebbe?</p>
+<details>
+<summary>Soluzione commentata</summary>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">.griglia {</span><span class="ln">    display: grid;</span><span class="ln">    grid-template-columns: repeat(3, 1fr);</span><span class="ln">    justify-items: center;</span><span class="ln">    align-items: center;</span><span class="ln">}</span><span class="ln"> </span><span class="ln">.griglia &gt; :nth-child(3) {</span><span class="ln">    justify-self: end;</span><span class="ln">    align-self: start;</span><span class="ln">}</span></code></pre></figure>
+<ul><li><code>-items</code> sposta ogni item nella sua cella; <code>-self</code> vince per il terzo.</li><li><code>:nth-child(3)</code> è la pseudo-classe del capitolo 6 (si poteva anche dare una classe al terzo item).</li><li><code>justify-content: center</code> non servirebbe: con <code>fr</code> la griglia occupa già tutto il container, e non c'è spazio libero da distribuire (D §5).</li></ul>
+</details>
+<hr>
+<h2 id="109-domande-di-verifica">10.9 Domande di verifica</h2>
+<ol><li>Che differenza c'è tra Flexbox e Grid?</li><li>Chi diventa grid item?</li><li>Quali sono le quattro parole di Grid?</li><li>Quante linee ha una griglia con 4 colonne?</li><li>Cosa vuol dire <code>1fr</code>? Come si calcola?</li><li>Quanto misurano le colonne <code>1fr 2fr</code> in un container da 600px senza gap?</li><li>Perché con <code>fr</code> non serve la formula del gap?</li><li>Perché <code>1fr 1fr</code> e <code>50% 50%</code> non sono la stessa cosa?</li><li>Cosa fanno <code>justify-content</code>, <code>justify-items</code> e <code>justify-self</code>?</li><li>Perché <code>justify-content</code> a volte non fa niente?</li><li>Quante colonne occupa <code>grid-column: 1 / 3</code>?</li><li>Cosa vuol dire <code>grid-column: 1 / -1</code>?</li><li>Cosa succede agli altri item se il primo ha solo <code>grid-column: 3 / 5</code>?</li></ol>
+<details>
+<summary>Risposte</summary>
+<ol><li>Flexbox lavora su una direzione alla volta, Grid su righe e colonne insieme. Grid per la struttura, Flexbox dentro i pezzi.</li><li>I figli diretti del grid container.</li><li>Grid line, grid track, grid cell, grid area.</li><li>5.</li><li>Una frazione dello spazio che resta dopo px, %, <code>auto</code> e gap; lo spazio che resta si divide per la somma delle frazioni.</li><li>200px e 400px.</li><li>Perché il browser toglie il gap prima di dividere lo spazio tra le frazioni.</li><li>Le percentuali non tengono conto del gap: <code>50% 50%</code> più il gap supera il 100%; <code>1fr 1fr</code> divide lo spazio dopo il gap.</li><li>Spostano in orizzontale: tutta la griglia / tutti gli item nelle celle / un solo item.</li><li>Perché la griglia occupa già tutto il container (per esempio con <code>fr</code>): non c'è spazio da distribuire.</li><li>Due.</li><li>Dalla prima all'ultima linea: tutta la riga, qualunque sia il numero di colonne.</li><li>Le celle 1 e 2 restano vuote e gli altri item ripartono dalla riga dopo, perché il posizionamento automatico va solo avanti.</li></ol>
+</details>
+<hr>
+<h2 id="1010-riepilogo">10.10 Riepilogo</h2>
+<ul><li><strong>Grid</strong> lavora su righe e colonne insieme; <strong>Flexbox</strong> su una direzione. Grid per la struttura, Flexbox dentro i pezzi.</li><li><code>display: grid</code> sul <strong>genitore</strong>; item = <strong>figli diretti</strong>.</li><li>Quattro parole: <strong>line</strong> (numerate da 1; con n colonne ci sono n + 1 linee), <strong>track</strong>, <strong>cell</strong>, <strong>area</strong>.</li><li><code>grid-template-columns</code>/<code>-rows</code>: un valore = un track; px, %, <code>auto</code>, <strong><code>fr</code></strong> (divide lo spazio che resta dopo px, % e gap). <code>repeat(3, 1fr)</code>. Con <code>fr</code> <strong>niente formula</strong> del gap.</li><li><strong>Allineare</strong>: <code>justify-</code> orizzontale, <code>align-</code> verticale; <code>-content</code> griglia, <code>-items</code> item nelle celle (default <code>stretch</code>), <code>-self</code> un item.</li><li><strong>Posizionare</strong>: <code>grid-column</code>/<code>grid-row</code> da linea a linea; <code>span</code>; <code>1 / -1</code> tutta la riga; gli item automatici vanno solo avanti.</li></ul>
+<hr>
+<h2 id="ripasso-a-colpo-docchio">Ripasso a colpo d'occhio</h2>
+<p>Tra i materiali della lezione del 7/11 c'è anche la pagina <strong>"CSS Grid, a colpo d'occhio"</strong> (<strong>C</strong> nelle sigle): un ripasso interattivo della lezione, ambientato nel <strong>bar di Pinco Pallo</strong>. Ogni sezione spiega un'idea in una o due frasi e chiede una <strong>prova</strong> (un pulsante, un cursore, un clic sul disegno); ogni prova vale un timbro sulla "Tessera del bar di Pinco Pallo". Alla fine c'è un esempio completo da far avanzare con "Passo avanti" e un riepilogo in poche mosse.</p>
+<p>La pagina copre tutta la lezione: qui trovi le sezioni che riguardano questo capitolo (genitore e figli, parti della griglia, colonne, allineamento e celle unite); il resto (le zone con un nome, la media query e l'esempio "Tutto insieme" della pagina del blog) è nel ripasso del capitolo 11.</p>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p><em>Come leggere questo ripasso.</em> Il testo estratto della pagina mostra lo <strong>stato iniziale</strong>: i risultati delle prove e il codice degli esempi "Tutto insieme" compaiono solo usando la pagina (sono negli script, file <code>.scripts.txt</code>) e qui non li riporto. Le frasi tra virgolette sono copiate dal testo della pagina; il rimando tra parentesi dice dove l'argomento è spiegato per intero in questo manuale.</p></aside>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p><em>La metafora della pagina.</em> "Una griglia è la sala del bar con il pavimento a piastrelle: righe e colonne insieme. Tu disegni le piastrelle sulla sala, i tavoli ci si sistemano da soli."</p>
+<p>Legenda dei colori del disegno: la sala (il contenitore), i tavoli (gli item), le fughe (le linee). (C)</p></aside>
+<p><strong>Le sezioni della pagina, una frase ciascuna</strong></p>
+<ul><li><strong>La regola va sulla sala</strong> (§10.2): "<code>display: grid</code> va sul genitore. Entrano nella griglia solo i figli diretti: i tavoli. Le sedie sono nipoti e restano al loro tavolo."</li><li><strong>Le parti del pavimento</strong> (§10.3): Quattro parole: "La più importante è la linea: la fuga tra le piastrelle. Le linee hanno un numero, da 1."</li><li><strong>Quanto è larga ogni colonna</strong> (§10.4): "<code>grid-template-columns</code> scrive le colonne, una misura per colonna. <code>fr</code> è una fetta di quello che avanza."</li><li><strong>Chi si muove?</strong> (§10.5): "<code>justify-</code> sposta in orizzontale, <code>align-</code> in verticale. La seconda parte dice chi si muove": <code>-content</code> tutta la griglia nella sala, <code>-items</code> ogni tavolo nella sua piastrella, <code>-self</code> un tavolo solo.</li><li><strong>Il tavolo grande</strong> (§10.6): "I numeri sono linee, non piastrelle: <code>1 / 3</code> va dalla linea 1 alla linea 3, quindi due piastrelle."</li></ul>
+<p><strong>Tutto in sei mosse (le prime quattro)</strong> (il riepilogo finale della pagina, C)</p>
+<ul><li><strong>Accendo</strong>: <code>.sala { display: grid; }</code></li><li><strong>Disegno le colonne</strong>: <code>grid-template-columns: repeat(3, 1fr);</code> e <code>gap: 16px;</code></li><li><strong>Allineo</strong>: <code>justify-items: center;</code> e <code>align-items: center;</code></li><li><strong>Allargo un tavolo</strong>: <code>grid-column: 1 / 3;</code> · <code>grid-column: span 2;</code> · <code>grid-column: 1 / -1;</code></li></ul>
+<hr>
+<h2 id="fonti-e-tracciabilità-del-capitolo">Fonti e tracciabilità del capitolo</h2>
+<ul><li><strong>C</strong> <code>2026-11-07/colpo_d_occhio__grid-a-colpo-d-occhio.md</code> (+ <code>.scripts.txt</code>): la pagina "CSS Grid, a colpo d'occhio", usata solo nella sezione "Ripasso a colpo d'occhio" (stato iniziale della pagina; risultati delle prove ed esempi "Tutto insieme" non riportati).</li><li><strong>D</strong> <code>2026-11-07/dispensa__css-grid.md</code>: capitoli interni 1-6, 11 (errori) e 12 (esercizi 1-3), riportati fedelmente. I capitoli 7-10 e gli esercizi 4-7 sono nel capitolo 11.</li><li><strong>PG</strong> "CSS Grid" (slide 2-35). Gli esempi "vai alla demo" e il live coding non sono tra i materiali.</li><li><strong>L</strong> <code>2026-11-07/laboratorio__grid-in-pratica</code>: sezioni del primo blocco, laboratori "Trova la parte", "Scrivi le colonne", "Chi si muove?", "Sposta l'item giallo" (stato iniziale), errori comuni.</li><li><strong>Verifiche:</strong> pagine di prova in un browser Chromium. Dettagli in <code>reports/manuale_log.md</code>.</li></ul>
+<nav class="chap-pager nav-ui" aria-label="Capitolo precedente e successivo"><a class="prev" href="09-css-media-query.html" rel="prev"><small>← Capitolo precedente</small>9. Media query e responsive design</a><a class="next" href="11-css-grid-aree-e-responsive.html" rel="next"><small>Capitolo successivo →</small>11. CSS Grid: nomi, aree e responsive</a><a class="home" href="index.html"><small>Torna a</small>Indice del manuale</a></nav>
+<p class="doc-meta">Pagina generata il 17/12/2026 da <code>chapters/10-css-grid.md</code>
+con <code>manual/build_html.py</code>. Il testo di riferimento è il file Markdown.</p>
+</main>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='manuale-tema';
+  try{var t=localStorage.getItem(key); if(t) root.setAttribute('data-theme',t);}catch(e){}
+  var temaBtn=document.getElementById('tema');
+  if(temaBtn) temaBtn.addEventListener('click',function(){
+    var dark=root.getAttribute('data-theme')==='dark' ||
+      (!root.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches);
+    var next=dark?'light':'dark'; root.setAttribute('data-theme',next);
+    try{localStorage.setItem(key,next);}catch(e){}
+  });
+  var all=document.querySelectorAll('details'), btn=document.getElementById('soluzioni');
+  if(btn) btn.addEventListener('click',function(){
+    var open=btn.getAttribute('data-open')!=='1';
+    all.forEach(function(d){d.open=open;});
+    btn.setAttribute('data-open',open?'1':'0');
+    btn.textContent=open?'Chiudi le soluzioni':'Apri le soluzioni';
+  });
+  var sel=document.getElementById('vai-capitolo');
+  if(sel) sel.addEventListener('change',function(){ if(sel.value) location.href=sel.value; });
+  var idx=document.getElementById('indice');
+  if(idx) idx.addEventListener('click',function(){
+    document.querySelector('nav.toc').classList.toggle('open');
+  });
+  document.querySelectorAll('figure.code .copy').forEach(function(b){
+    b.addEventListener('click',function(){
+      var lines=b.closest('figure').querySelectorAll('.ln'), text=[];
+      lines.forEach(function(l){text.push(l.textContent);});
+      var done=function(){b.textContent='Copiato';setTimeout(function(){b.textContent='Copia';},1400);};
+      var pick=function(){  /* copia non permessa: seleziona il codice, poi Ctrl+C / Cmd+C */
+        try{var r=document.createRange();r.selectNodeContents(b.closest('figure').querySelector('pre')||b.closest('figure'));
+          var s=window.getSelection();s.removeAllRanges();s.addRange(r);
+          b.textContent='Selezionato: premi Ctrl+C';setTimeout(function(){b.textContent='Copia';},2500);}catch(e){}
+      };
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        try{navigator.clipboard.writeText(text.join('\n')).then(done,pick);}catch(e){pick();}
+      }else{pick();}
+    });
+  });
+  var links={}, heads=document.querySelectorAll('main h2[id]');
+  document.querySelectorAll('nav.toc a').forEach(function(a){links[a.getAttribute('href').slice(1)]=a;});
+  if('IntersectionObserver' in window){
+    var obs=new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){
+          Object.keys(links).forEach(function(k){links[k].classList.remove('active');});
+          var a=links[e.target.id]; if(a) a.classList.add('active');
+        }
+      });
+    },{rootMargin:'0px 0px -75% 0px'});
+    heads.forEach(function(h){obs.observe(h);});
+  }
+})();
+</script>
+</body>
+</html>

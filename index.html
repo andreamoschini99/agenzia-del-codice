@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agenzia del Codice</title>
+<link rel="stylesheet" href="stile.css">
+<link rel="stylesheet" href="mondo/mondo.css">
+</head>
+<body data-mondo="3d">
+<canvas id="mondo" tabindex="0" aria-label="L'isola del web in 3D. Muoviti con le frecce o WASD, interagisci con E. La Mappa permette di raggiungere ogni luogo senza camminare."></canvas>
+
+<div id="hud" hidden>
+  <div class="alto">
+    <p id="obiettivo" role="status"></p>
+    <div id="partita" hidden><p id="domanda" role="status"></p><p id="nota" role="status"></p><p class="riga"><span id="orologio"></span><button type="button" id="abbandona">Esci<span> dal gioco</span></button></p></div>
+    <div class="destra">
+      <canvas id="mini" width="320" height="320" aria-hidden="true"></canvas>
+      <p id="ora" aria-label="Ora della città"></p>
+      <div class="pulsanti"><button type="button" id="apri-casi">Livelli</button><button type="button" id="apri-mappa">Mappa</button><button type="button" id="apri-taccuino">Taccuino</button><button type="button" id="apri-ripasso">Ripasso</button><button type="button" id="apri-audio">Opzioni</button><button type="button" id="apri-menu">Menu</button></div>
+    </div>
+  </div>
+  <p id="zona" aria-hidden="true"></p>
+  <p id="avviso" role="status"></p>
+  <button type="button" id="azione" class="primario" hidden></button>
+  <p id="tasti"><kbd>Spazio</kbd> salta <kbd>Maiusc</kbd> corre <kbd>B</kbd> bici <kbd>E</kbd> interagisce <kbd>L</kbd> livelli</p>
+  <section id="dialogo" hidden aria-live="polite"><h2 id="dialogo-nome"></h2><p id="dialogo-testo"></p><div id="dialogo-scelte"></div></section>
+  <div id="tocchi"><button type="button" id="bici" aria-pressed="false">Bici</button><button type="button" id="corri" aria-pressed="false">Corri</button><button type="button" id="salta">Salta</button></div>
+  <div id="leva" aria-hidden="true"><i></i></div>
+</div>
+
+<div id="cinema" hidden><p id="cinema-testo" role="status"></p><div id="cinema-stelle" role="img" hidden></div><button type="button" id="cinema-salta">Salta</button></div>
+
+<section id="inizio">
+  <h1>Agenzia del Codice</h1>
+  <div id="inizio-corpo"></div>
+  <p class="comandi-aiuto"><span class="tasti"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> o frecce per camminare, <kbd>Maiusc</kbd> per correre, <kbd>Spazio</kbd> per saltare, <kbd>B</kbd> per la bici, trascina per guardarti intorno, <kbd>E</kbd> per interagire.</span>
+  <span class="dita">Tocca e trascina per camminare: più lontano spingi, più corri. Con un secondo dito ti guardi intorno.</span></p>
+</section>
+
+<dialog id="pannello" aria-label="Indagine">
+  <button type="button" id="chiudi-pannello">Torna in città <kbd>Esc</kbd></button>
+  <div id="schermata"></div>
+</dialog>
+
+<dialog id="scheda" aria-labelledby="scheda-titolo"><h2 id="scheda-titolo"></h2><div id="scheda-testo"></div><div class="comandi"><button type="button" class="primario" id="scheda-si"></button><button type="button" id="scheda-manuale">Ripassa nel manuale</button><button type="button" id="scheda-no">Torna in città</button></div></dialog>
+
+<dialog id="mappa" aria-labelledby="mappa-titolo">
+  <header><h2 id="mappa-titolo">Mappa dell'isola</h2><button type="button" id="chiudi-mappa">Chiudi</button></header>
+  <div class="mappa-corpo">
+    <canvas id="mappa-tela" width="900" height="790" role="img" aria-label="L'isola vista dall'alto"></canvas>
+    <div><p>Scegli un posto per arrivarci subito.</p><div id="mete"></div></div>
+  </div>
+</dialog>
+
+<dialog id="casi" aria-labelledby="casi-titolo">
+  <header><div><h2 id="casi-titolo">Livelli</h2><p id="casi-conto"></p></div><button type="button" id="chiudi-casi">Chiudi</button></header>
+  <p>Dal più facile al più difficile. Si lavora a un caso alla volta, e ogni livello completato apre il successivo.</p>
+  <div id="casi-elenco"></div>
+</dialog>
+
+<dialog id="audio" aria-labelledby="audio-titolo"><h2 id="audio-titolo">Opzioni</h2>
+  <label for="vol-musica">Musica</label><input type="range" id="vol-musica" min="0" max="1" step="0.05">
+  <label for="vol-suoni">Suoni e mare</label><input type="range" id="vol-suoni" min="0" max="1" step="0.05">
+  <label class="riga-muto"><input type="checkbox" id="vol-muto"> Silenzio</label>
+  <fieldset id="scelta-grafica"><legend>Grafica</legend>
+    <label><input type="radio" name="grafica" value="auto"> Automatica</label><label><input type="radio" name="grafica" value="alta"> Alta</label><label><input type="radio" name="grafica" value="media"> Media</label><label><input type="radio" name="grafica" value="leggera"> Leggera</label>
+    <p id="grafica-nota" role="status"></p></fieldset>
+  <fieldset id="scelta-tempo"><legend>Giorno e notte</legend>
+    <label><input type="radio" name="tempo" value="scorre"> Scorrono</label><label><input type="radio" name="tempo" value="12"> Sempre giorno</label><label><input type="radio" name="tempo" value="18.5"> Sempre tramonto</label><label><input type="radio" name="tempo" value="23"> Sempre notte</label></fieldset>
+  <button type="button" class="primario" id="chiudi-audio">Fatto</button>
+</dialog>
+
+<dialog id="archivio" aria-labelledby="archivio-titolo">
+  <header>
+    <h2 id="archivio-titolo"></h2>
+    <a id="archivio-apri" target="_blank" rel="noopener">Apri in una scheda</a>
+    <button type="button" id="archivio-chiudi">Chiudi</button>
+  </header>
+  <iframe id="archivio-pagina" title="Pagina del manuale"></iframe>
+</dialog>
+
+<script src="capitoli.js"></script>
+<script src="casi/00-modello.js"></script>
+<script src="casi/01-menu-fantasma.js"></script>
+<script src="casi/02-web-html-git.js"></script>
+<script src="casi/03-css.js"></script>
+<script src="casi/04-javascript.js"></script>
+<script src="casi/05-ai.js"></script>
+<script src="casi/06-versioni.js"></script>
+<script src="casi/07-versioni-js.js"></script>
+<script src="casi/08-lezioni-nuove.js"></script>
+<script src="casi/09-sfide.js"></script>
+<script src="casi/10-progetti.js"></script>
+<script src="casi/11-domande.js"></script>
+<script src="sezioni.js"></script>
+<script src="salvataggi.js"></script>
+<script src="livelli.js"></script>
+<script src="jsx.js"></script>
+<script src="esecutore.js"></script>
+<script src="ripasso.js"></script>
+<script src="motore.js"></script>
+<script src="menu.js"></script>
+<script src="tutorial.js"></script>
+<script src="mondo/suono.js"></script>
+<script src="mondo/persone.js"></script>
+<script src="mondo/giorno.js"></script>
+<script src="mondo/grafica.js"></script>
+<script src="mondo/citta.js"></script>
+<script src="mondo/minigiochi.js"></script>
+<script src="mondo/minigiochi2.js"></script>
+<script src="mondo/segreti.js"></script>
+<script src="mondo/bici.js"></script>
+<script src="mondo/scene.js"></script>
+<script src="mondo/gioco3d.js"></script>
+</body>
+</html>

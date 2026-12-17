@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompt design e vibe coding</title>
+<style>
+:root{
+  --bg:#fbfaf7;--surface:#ffffff;--text:#1f2328;--muted:#5b6270;--border:#e3e0d8;--accent:#2f5fb3;
+  --code-bg:#f4f2ec;--code-text:#24292f;--inline-code:#efece4;
+  --t-com:#6a737d;--t-str:#0a7a3e;--t-kw:#8250df;--t-num:#b35900;
+  --b-corso:#2f5fb3;--b-corso-bg:#eef3fc;
+  --b-approf:#6b5bb5;--b-approf-bg:#f3f1fb;
+  --b-corr:#b4471c;--b-corr-bg:#fdf1ec;
+  --b-fonti:#8a6d00;--b-fonti-bg:#fbf6e3;
+  --b-gen:#5b6270;--b-gen-bg:#f1f2f4;
+  --shadow:0 1px 2px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15171b;--surface:#1c1f24;--text:#e6e6e6;--muted:#a3a9b4;--border:#2e333b;--accent:#7fa7ff;
+    --code-bg:#20242b;--code-text:#e1e4e8;--inline-code:#2a2f37;
+    --t-com:#8b949e;--t-str:#7ee2a8;--t-kw:#d2a8ff;--t-num:#ffb86b;
+    --b-corso:#7fa7ff;--b-corso-bg:#1b2436;
+    --b-approf:#b4a6ff;--b-approf-bg:#221f33;
+    --b-corr:#ff9a73;--b-corr-bg:#33211b;
+    --b-fonti:#e6c35c;--b-fonti-bg:#2d2817;
+    --b-gen:#a3a9b4;--b-gen-bg:#24272c;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15171b;--surface:#1c1f24;--text:#e6e6e6;--muted:#a3a9b4;--border:#2e333b;--accent:#7fa7ff;
+  --code-bg:#20242b;--code-text:#e1e4e8;--inline-code:#2a2f37;
+  --t-com:#8b949e;--t-str:#7ee2a8;--t-kw:#d2a8ff;--t-num:#ffb86b;
+  --b-corso:#7fa7ff;--b-corso-bg:#1b2436;
+  --b-approf:#b4a6ff;--b-approf-bg:#221f33;
+  --b-corr:#ff9a73;--b-corr-bg:#33211b;
+  --b-fonti:#e6c35c;--b-fonti-bg:#2d2817;
+  --b-gen:#a3a9b4;--b-gen-bg:#24272c;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.65 Charter,"Iowan Old Style",Georgia,"Times New Roman",serif}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);max-width:1180px;margin:0 auto;gap:40px;padding:0 24px}
+nav.toc{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:28px 0;
+  font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+nav.toc .toc-title{font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-size:12px;margin:0 0 10px}
+nav.toc ol{list-style:none;margin:0;padding:0}
+nav.toc a{display:block;padding:5px 10px;border-left:2px solid transparent;color:var(--muted);text-decoration:none;border-radius:0 6px 6px 0}
+nav.toc a:hover{color:var(--text);background:var(--surface)}
+nav.toc a.active{color:var(--accent);border-left-color:var(--accent);background:var(--surface)}
+nav.toc code{font-size:.92em;background:none;padding:0}
+.toc-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.toc-tools button{font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:6px 10px;border-radius:6px;
+  border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+.toc-tools button:hover{border-color:var(--accent)}
+main{min-width:0;padding:28px 0 80px;max-width:780px}
+h1{font-size:2.1rem;line-height:1.2;margin:.3em 0 .4em}
+h2{font-size:1.55rem;line-height:1.25;margin:2.2em 0 .6em;padding-top:.4em;border-top:1px solid var(--border)}
+h3{font-size:1.2rem;margin:1.8em 0 .5em}
+h1,h2,h3,h4{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:-.01em}
+hr{border:0;border-top:1px solid var(--border);margin:2em 0}
+h2+hr,hr+h2{border-top:0}
+a{color:var(--accent)}
+p,li{hyphens:auto}
+ul,ol{padding-left:1.4em}
+li{margin:.25em 0}
+strong{font-weight:650}
+code{font:.86em/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--inline-code);padding:.1em .35em;border-radius:4px;hyphens:none;-webkit-hyphens:none}
+p code,li code,blockquote code,summary code,h1 code,h2 code,h3 code,h4 code{overflow-wrap:anywhere}
+.table-wrap{overflow-x:auto;margin:1em 0;border:1px solid var(--border);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+th,td{padding:8px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--border)}
+th{background:var(--code-bg);font-weight:600}
+tr:last-child td{border-bottom:0}
+figure.code{margin:1em 0;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--code-bg)}
+figure.code figcaption{display:flex;justify-content:space-between;align-items:center;padding:4px 10px;
+  font:12px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--muted);border-bottom:1px solid var(--border)}
+figure.code .copy{font:inherit;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:5px;padding:2px 8px;cursor:pointer}
+figure.code .copy:hover{color:var(--text)}
+pre{margin:0;padding:12px 0;overflow-x:auto;color:var(--code-text)}
+pre code{display:block;background:none;padding:0;font-size:14px;line-height:1.55;counter-reset:ln}
+pre .ln{display:block;padding:0 16px;white-space:pre}
+figure.numbered pre .ln{padding-left:0}
+figure.numbered pre .ln::before{counter-increment:ln;content:counter(ln);display:inline-block;width:3.2em;padding-right:1em;
+  margin-right:.2em;text-align:right;color:var(--t-com);opacity:.7;user-select:none;-webkit-user-select:none}
+.t-com{color:var(--t-com);font-style:italic}.t-str{color:var(--t-str)}.t-kw{color:var(--t-kw)}.t-num{color:var(--t-num)}
+.box,blockquote{margin:1.3em 0;padding:12px 18px;border-radius:8px;border-left:4px solid var(--border);background:var(--surface);box-shadow:var(--shadow)}
+.box>:last-child,blockquote>:last-child{margin-bottom:0}
+.box>p:first-of-type{margin-top:.3em}
+.box-label{font:600 12px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;text-transform:uppercase;letter-spacing:.07em;margin:4px 0 6px}
+.box-corso{border-left-color:var(--b-corso);background:var(--b-corso-bg)}.box-corso .box-label{color:var(--b-corso)}
+.box-approfondimento{border-left-color:var(--b-approf);background:var(--b-approf-bg)}.box-approfondimento .box-label{color:var(--b-approf)}
+.box-correzione{border-left-color:var(--b-corr);background:var(--b-corr-bg)}.box-correzione .box-label{color:var(--b-corr)}
+.box-fonti{border-left-color:var(--b-fonti);background:var(--b-fonti-bg)}.box-fonti .box-label{color:var(--b-fonti)}
+.box-generato{border-left-color:var(--b-gen);background:var(--b-gen-bg)}.box-generato .box-label{color:var(--b-gen)}
+.box figure.code{background:var(--surface)}
+details{margin:1em 0;border:1px solid var(--border);border-radius:8px;background:var(--surface);padding:0 16px}
+details>summary{cursor:pointer;padding:10px 0;font:600 15px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--accent)}
+details[open]>summary{border-bottom:1px solid var(--border);margin-bottom:.6em}
+details[open]{padding-bottom:8px}
+.doc-meta{color:var(--muted);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;border-top:1px solid var(--border);margin-top:4em;padding-top:1em}
+.toc-toggle{display:none;font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:6px 10px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+.nav-ui{font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.home-link{display:inline-block;margin:0 0 12px;color:var(--accent);text-decoration:none;font-weight:600}
+.home-link:hover{text-decoration:underline}
+.jump{display:block;width:100%;margin:0 0 18px;padding:6px 8px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.chap-top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;margin:0 0 18px;padding-bottom:10px;border-bottom:1px solid var(--border);color:var(--muted)}
+.chap-top a{color:var(--accent);text-decoration:none}.chap-top a:hover{text-decoration:underline}
+.chap-pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:3em 0 0}
+.chap-pager a{display:block;padding:14px 16px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);text-decoration:none}
+.chap-pager a:hover{border-color:var(--accent)}
+.chap-pager small{display:block;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-size:11.5px;margin-bottom:3px}
+.chap-pager .next{text-align:right;grid-column:2}
+.chap-pager .home{grid-column:1 / -1;text-align:center}
+.idx-part{margin:2.2em 0 .6em}
+.idx-list{list-style:none;margin:0;padding:0}
+.idx-list li{margin:0 0 10px}
+.idx-list a,.idx-list .todo{display:grid;grid-template-columns:3.2em 1fr;gap:4px 10px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);text-decoration:none}
+.idx-list a:hover{border-color:var(--accent)}
+.idx-list .num{font-weight:700;color:var(--accent);font-size:1.15em}
+.idx-list .t{font-weight:600}
+.idx-list .meta{grid-column:2;color:var(--muted);font-size:13px}
+.idx-list .todo{opacity:.65}
+.idx-tools{display:flex;gap:8px;margin:0 0 1em}
+.idx-tools button{font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:6px 10px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+@media (max-width:560px){.chap-pager{grid-template-columns:1fr}.chap-pager .next{grid-column:1}}
+@media (max-width:900px){
+  .layout{display:block;padding:0 16px}
+  nav.toc{position:static;max-height:none;padding:16px 0 0}
+  nav.toc ol{display:none}
+  nav.toc.open ol{display:block}
+  .toc-toggle{display:inline-block}
+  body{font-size:16.5px}
+  h1{font-size:1.7rem}
+}
+@media print{
+  nav.toc{display:none}.layout{display:block}
+  details{border:0;padding:0}details>summary{display:none}
+  figure.code .copy{display:none}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc" aria-label="Indice del capitolo">
+  <div class="nav-ui"><a class="home-link" href="index.html">← Indice del manuale</a>
+  <label class="toc-title" for="vai-capitolo">Vai al capitolo</label>
+  <select class="jump" id="vai-capitolo"><option value="01-web-e-ambiente-di-lavoro.html">1. Come funziona il web e l&#x27;ambiente di lavoro</option><option value="02-html-struttura-e-contenuti.html">2. HTML: struttura e contenuti</option><option value="03-git-e-github.html">3. Git e GitHub</option><option value="04-css-basi-e-box-model.html">4. Basi di CSS e box model</option><option value="05-css-proprieta-comuni-e-position.html">5. Proprietà comuni e position</option><option value="06-css-selettori-ereditarieta-specificita.html">6. Selettori avanzati, ereditarietà e specificità</option><option value="07-css-flexbox.html">7. Flexbox</option><option value="08-css-layout-container-e-colonne.html">8. Layout: container e incolonnamento</option><option value="09-css-media-query.html">9. Media query e responsive design</option><option value="10-css-grid.html">10. CSS Grid: la griglia</option><option value="11-css-grid-aree-e-responsive.html">11. CSS Grid: nomi, aree e responsive</option><option value="12-css-bootstrap-e-tailwind.html">12. Framework CSS: Bootstrap e Tailwind</option><option value="13-ai-concetti-e-uso-critico.html">13. Intelligenza artificiale: concetti e uso critico</option><option value="14-prompt-design-e-vibe-coding.html" selected>14. Prompt design e vibe coding</option><option value="15-ai-ide-mcp-e-skill.html">15. L&#x27;AI nell&#x27;IDE e nel design: agenti, MCP e skill</option><option value="16-js-variabili-e-tipi.html">16. Primi passi in JavaScript: come ragiona un computer, variabili e tipi</option><option value="17-js-condizioni-e-dati-utente.html">17. Condizioni, confronti e dati dall&#x27;utente</option><option value="18-js-cicli-for-e-while.html">18. I cicli: for, while e do / while</option><option value="19-js-array.html">19. Gli array</option><option value="20-js-funzioni.html">20. Le funzioni</option><option value="21-js-scope-e-arrow-function.html">21. Scope e arrow function</option><option value="22-js-metodi-degli-array.html">22. I metodi degli array</option><option value="23-js-dom-selezionare-e-modificare.html">23. Selezionare e modificare il DOM</option><option value="24-js-dom-liste-e-form.html">24. Liste e form nel DOM</option><option value="25-js-oggetti.html">25. Gli oggetti</option><option value="26-js-oggetti-scorciatoie.html">26. Oggetti parte 2: scorciatoie, destructuring, spread e rest</option><option value="27-js-localstorage.html">27. Il localStorage: la memoria del browser</option><option value="28-js-http-ajax-api.html">28. HTTP, chiamate AJAX e API</option><option value="29-js-timing-functions-e-async-await.html">29. Timing functions, try/catch e async/await</option><option value="30-ai-custom-agent-e-richiesta-llm.html">30. Custom Agent e prima richiesta a un LLM</option><option value="31-ai-boolzapp-e-gestione-errori.html">31. Boolzapp AI e la gestione degli errori</option><option value="32-node-pnpm-e-package-json.html">32. Node, pnpm e il package.json</option><option value="33-react-vite-componenti-e-jsx.html">33. React: Vite, i componenti e il JSX</option></select></div>
+  <p class="toc-title">Indice del capitolo</p>
+  <button type="button" class="toc-toggle toc-tools-btn" id="indice">Mostra/nascondi indice</button>
+  <ol><li><a href="#come-leggere-questo-capitolo">Come leggere questo capitolo</a></li><li><a href="#obiettivi-del-capitolo">Obiettivi del capitolo</a></li><li><a href="#141-cosè-un-prompt-e-perché-conta-come-lo-scrivi">14.1 Cos'è un prompt e perché conta come lo scrivi</a></li><li><a href="#142-quattro-schemi-race-craft-tag-ape">14.2 Quattro schemi: RACE, CRAFT, TAG, APE</a></li><li><a href="#143-assistenti-personalizzati-le-gems-di-gemini">14.3 Assistenti personalizzati: le Gems di Gemini</a></li><li><a href="#144-primo-sguardo-ad-antigravity-e-a-stitch">14.4 Primo sguardo ad Antigravity e a Stitch</a></li><li><a href="#145-vibe-coding-dal-wireframe-alla-grafica-al-codice">14.5 Vibe coding: dal wireframe alla grafica al codice</a></li><li><a href="#146-riconoscere-html-css-e-javascript-nel-codice-generato">14.6 Riconoscere HTML, CSS e JavaScript nel codice generato</a></li><li><a href="#147-una-modifica-alla-volta-e-validare-il-codice">14.7 Una modifica alla volta, e validare il codice</a></li><li><a href="#148-esercizi">14.8 Esercizi</a></li><li><a href="#149-domande-di-verifica">14.9 Domande di verifica</a></li><li><a href="#1410-riepilogo">14.10 Riepilogo</a></li><li><a href="#fonti-e-tracciabilità-del-capitolo">Fonti e tracciabilità del capitolo</a></li></ol>
+  <div class="toc-tools">
+    <button type="button" id="soluzioni" data-open="0">Apri le soluzioni</button>
+    <button type="button" id="tema">Chiaro/scuro</button>
+  </div>
+</nav>
+<main>
+<div class="chap-top nav-ui"><span>Capitolo 14 di 33</span><span><a href="13-ai-concetti-e-uso-critico.html" rel="prev">← Cap. 13</a> · <a href="index.html">Indice del manuale</a> · <a href="15-ai-ide-mcp-e-skill.html" rel="next">Cap. 15 →</a></span></div>
+<h1 id="capitolo-14-prompt-design-e-vibe-coding">Capitolo 14. Prompt design e vibe coding</h1>
+<p><strong>Parte III · AI nello sviluppo web</strong> · Lezioni di sabato 17/10/2026, "Prompt Design" e "Vibe Coding"</p>
+<hr>
+<aside class="box box-generato"><div class="box-label"><span aria-hidden="true">🤖</span> Generato</div><p><strong>Questo capitolo non si basa su materiali del corso.</strong> Per le due lezioni del 17/10 il sito del corso non ha pubblicato materiali. Il testo è costruito su:</p>
+<ul><li>i punti che <code>argomenti.md</code> elenca per le due lezioni (quattro per "Prompt Design", tre per "Vibe Coding");</li><li>le <strong>dispense integrative generate</strong> <code>_integrazioni/2026-10-17/dispensa__prompt-design.md</code> e <code>dispensa__vibe-coding.md</code>, scritte da Claude a partire da quei punti. <strong>Non sono materiale del corso.</strong></li></ul>
+<p>Dove i materiali del corso successivi (Tutor AI, lezione del 12/11, laboratori) toccano gli stessi argomenti, lo riporto in un riquadro 📘 DAL CORSO. <strong>Confronta il capitolo con i tuoi appunti del 17/10: dove dicono cose diverse, valgono i tuoi appunti.</strong></p></aside>
+<h2 id="come-leggere-questo-capitolo">Come leggere questo capitolo</h2>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Contenuto preso dai materiali del corso, con la fonte precisa.</p></aside>
+<aside class="box box-generato"><div class="box-label"><span aria-hidden="true">🤖</span> Generato</div><p>Contenuto delle dispense integrative generate. In questo capitolo <strong>tutto il testo normale</strong> appartiene a questa categoria, anche fuori dai riquadri.</p></aside>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Informazioni aggiunte da chi ha scritto il manuale, oltre alle dispense integrative.</p></aside>
+<aside class="box box-fonti"><div class="box-label"><span aria-hidden="true">⚖️</span> Fonti diverse</div><p>Fonti che dicono cose diverse.</p></aside>
+<p><strong>Sigle delle fonti</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Sigla</th><th>File</th><th>Cos'è</th></tr></thead><tbody><tr><td><strong>A</strong></td><td><code>_sito/argomenti.md</code> (voci 17/10)</td><td>Argomenti delle due lezioni (fonte secondaria)</td></tr><tr><td><strong>GP</strong></td><td><code>_integrazioni/2026-10-17/dispensa__prompt-design.md</code></td><td>Dispensa integrativa <strong>generata</strong> "Prompt Design" (4 capitoli interni)</td></tr><tr><td><strong>GV</strong></td><td><code>_integrazioni/2026-10-17/dispensa__vibe-coding.md</code></td><td>Dispensa integrativa <strong>generata</strong> "Vibe Coding" (3 capitoli interni)</td></tr><tr><td><strong>S</strong></td><td><code>_sito/pagina_sito__tutor.md</code></td><td>Pagina "Tutor AI" del sito</td></tr><tr><td><strong>D12</strong></td><td><code>2026-11-12/dispensa__ai-design-mcp.md</code></td><td>Dispensa del corso del 12/11</td></tr><tr><td><strong>D14</strong></td><td><code>2026-11-14/dispensa__js-variabili.md</code></td><td>Dispensa del corso del 14/11</td></tr></tbody></table></div>
+<p><strong>Argomenti delle lezioni (A, 17/10).</strong> <em>Prompt Design:</em> framework di prompt RACE, CRAFT, TAG, APE; assistenti personalizzati (Gems di Gemini); primo sguardo ad Antigravity: interfaccia, modelli e crediti (rules, workflow e planning si vedono il 12/11); Stitch per generare interfacce. <em>Vibe Coding:</em> dal wireframe alla grafica al codice con l'AI; riconoscere HTML, CSS e JavaScript nel codice generato dall'AI e separarli in file diversi (solo riconoscerli, non scriverli); una modifica alla volta e validare il codice prodotto dall'AI.</p>
+<hr>
+<h2 id="obiettivi-del-capitolo">Obiettivi del capitolo</h2>
+<p>Alla fine del capitolo sarai in grado di:</p>
+<ol><li>spiegare cos'è un prompt e cosa rende una richiesta efficace;</li><li>usare gli schemi <strong>RACE</strong>, <strong>CRAFT</strong>, <strong>TAG</strong> e <strong>APE</strong> per non dimenticare niente;</li><li>spiegare cos'è un <strong>assistente personalizzato</strong> (le Gems di Gemini) e scriverne le istruzioni;</li><li>dire a cosa servono <strong>Antigravity</strong> e <strong>Stitch</strong>;</li><li>descrivere il percorso <strong>wireframe → grafica → codice</strong>;</li><li><strong>riconoscere</strong> HTML, CSS e JavaScript in un file generato dall'AI e <strong>separarli</strong> in tre file;</li><li>lavorare <strong>una modifica alla volta</strong> e <strong>validare</strong> il codice prodotto dall'AI.</li></ol>
+<p><strong>Cosa serve sapere prima:</strong> il capitolo 1 (ruoli di HTML, CSS e JavaScript; uso consapevole dell'AI) e il capitolo 13. Per la parte sui file separati aiutano i capitoli 2, 4 e 16 (i tag <code>&lt;link&gt;</code> e <code>&lt;script&gt;</code>).</p>
+<hr>
+<h2 id="141-cosè-un-prompt-e-perché-conta-come-lo-scrivi">14.1 Cos'è un prompt e perché conta come lo scrivi</h2>
+<p><strong>Fonti:</strong> A; GP §1; D12 §5.</p>
+<aside class="box box-generato"><div class="box-label"><span aria-hidden="true">🤖</span> Generato</div><p>Un <strong>prompt</strong> è la richiesta che scrivi a un'AI. La qualità della risposta dipende molto dalla qualità del prompt: se la richiesta è vaga, la risposta sarà generica. (GP §1)</p></aside>
+<figure class="code numbered"><figcaption><span>Testo</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">Vago:       &quot;Scrivimi una pagina per il mio sito.&quot;</span><span class="ln">Preciso:    &quot;Sono uno studente di sviluppo web. Scrivi la struttura HTML di una pagina</span><span class="ln">             &#x27;Chi sono&#x27; con un titolo, due paragrafi e una foto. Usa solo HTML, senza</span><span class="ln">             CSS, e spiega in due righe cosa fa ogni parte.&quot;</span></code></pre></figure>
+<p>Nel secondo prompt l'AI sa <strong>chi sei</strong>, <strong>cosa vuoi</strong>, <strong>in che forma</strong> e <strong>quanto deve spiegare</strong> (GP §1). Un buon prompt contiene quasi sempre: chi risponde, che compito deve svolgere, il contesto, il formato della risposta.</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>La lezione del 12/11 mostra lo stesso fenomeno nel codice: "Con un prompt vago, per esempio 'fammi l'HTML e il CSS di questa pagina', l'agente <strong>fa la media di quello che ha visto in giro</strong>: colori quasi giusti scritti a mano, breakpoint a caso, a volte <code>float</code> o Bootstrap." (D12 §5) E il 10/11: "'Fammi un menu' è vago; 'una navbar Bootstrap scura, con il logo a sinistra, tre link a destra e l'hamburger sotto i 992px' dice esattamente cosa vuoi" (capitolo 12).</p></aside>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>Prompt</strong>: la richiesta scritta a un'AI.</li></ul>
+<hr>
+<h2 id="142-quattro-schemi-race-craft-tag-ape">14.2 Quattro schemi: RACE, CRAFT, TAG, APE</h2>
+<p><strong>Fonti:</strong> A; GP §2.</p>
+<aside class="box box-generato"><div class="box-label"><span aria-hidden="true">🤖</span> Generato</div><p>Un <strong>framework di prompt</strong> è una sigla le cui lettere ricordano cosa includere nella richiesta. Non c'è uno schema giusto in assoluto: si sceglie quello che si adatta al compito. (GP §2)</p></aside>
+<div class="table-wrap"><table><thead><tr><th>Sigla</th><th>Significato delle lettere (GP §2)</th><th>Quando è comodo</th></tr></thead><tbody><tr><td><strong>RACE</strong></td><td><strong>R</strong>uolo, <strong>A</strong>zione, <strong>C</strong>ontesto, <strong>E</strong>spettativa (cosa ti aspetti come risultato)</td><td>Richieste complete e bilanciate</td></tr><tr><td><strong>CRAFT</strong></td><td><strong>C</strong>ontesto, <strong>R</strong>uolo, <strong>A</strong>zione, <strong>F</strong>ormato, <strong>T</strong>arget (a chi è rivolto il risultato)</td><td>Quando conta molto la forma e il pubblico</td></tr><tr><td><strong>TAG</strong></td><td><strong>T</strong>ask (compito), <strong>A</strong>zione, <strong>G</strong>oal (obiettivo)</td><td>Richieste brevi e dirette</td></tr><tr><td><strong>APE</strong></td><td><strong>A</strong>zione, <strong>P</strong>urpose (scopo), <strong>E</strong>spettativa</td><td>Richieste rapide, con lo scopo ben chiaro</td></tr></tbody></table></div>
+<aside class="box box-fonti"><div class="box-label"><span aria-hidden="true">⚖️</span> Fonti diverse</div><p>La dispensa integrativa avverte: "I framework RACE, CRAFT, TAG e APE esistono in più versioni, con lettere interpretate in modo diverso: quelle qui sopra sono le più diffuse e <strong>possono differire da quelle spiegate a lezione</strong>." Per esempio la "E" di RACE si trova anche come <em>Example</em> o <em>Execute</em> (GP §2). <strong>Usa il significato spiegato in aula.</strong> (Nella tabella ho scritto "Espettativa" invece di "Esaspettativa", che nella dispensa generata è un refuso.)</p></aside>
+<h3 id="lo-stesso-compito-con-due-schemi">Lo stesso compito con due schemi</h3>
+<figure class="code numbered"><figcaption><span>Testo</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">Ruolo:        Sei un tutor paziente di sviluppo web.</span><span class="ln">Azione:       Spiegami la differenza tra margin e padding.</span><span class="ln">Contesto:     Sono un principiante e ho appena visto il box model.</span><span class="ln">Aspettativa:  Una spiegazione di massimo dieci righe, con un esempio di codice commentato.</span></code></pre></figure>
+<figure class="code numbered"><figcaption><span>Testo</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">Task:    Spiegare margin e padding.</span><span class="ln">Azione:  Fai un esempio con due box.</span><span class="ln">Goal:    Che io capisca quando usare l&#x27;uno o l&#x27;altro.</span></code></pre></figure>
+<p>Il primo è RACE, completo; il secondo TAG, più breve (GP §2).</p>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Gli schemi sono una <strong>lista di controllo</strong>, non una formula magica: servono a non dimenticare pezzi importanti (soprattutto il <strong>contesto</strong>: "sono un principiante", "uso solo Flexbox", "siamo al capitolo 7"). La richiesta può anche essere una frase normale, purché contenga quelle informazioni.</p></aside>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>Framework di prompt</strong>: una sigla che ricorda cosa mettere in una richiesta.</li><li><strong>RACE / CRAFT / TAG / APE</strong>: quattro di questi schemi (vedi la tabella).</li></ul>
+<hr>
+<h2 id="143-assistenti-personalizzati-le-gems-di-gemini">14.3 Assistenti personalizzati: le Gems di Gemini</h2>
+<p><strong>Fonti:</strong> A; GP §3; S.</p>
+<aside class="box box-generato"><div class="box-label"><span aria-hidden="true">🤖</span> Generato</div><p>Un <strong>assistente personalizzato</strong> è un'AI a cui hai dato <strong>istruzioni fisse</strong>, così non devi ripeterle a ogni conversazione. Le <strong>Gems</strong> sono gli assistenti personalizzati di Gemini. (GP §3)</p></aside>
+<p>Il vantaggio è la <strong>coerenza</strong>: scrivi una volta il ruolo, il tono e le regole ("rispondi in italiano, spiega passo passo, non darmi la soluzione completa subito"), e l'assistente le applica a ogni richiesta. "Un buon uso è creare un <strong>tutor</strong> per lo studio, che ti spiega e ti fa domande invece di risolvere al posto tuo." (GP §3)</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>È esattamente quello che fa il <strong>Tutor AI</strong> del corso. La pagina del sito spiega come installarlo in una chat nel browser (S, caso C):</p>
+<ul><li><strong>Gemini</strong>: una nuova <strong>Gem</strong>, nel campo delle istruzioni;</li><li><strong>Claude</strong>: un nuovo <strong>Progetto</strong>, nelle istruzioni del progetto;</li><li><strong>ChatGPT</strong>: un <strong>Progetto</strong> con istruzioni, oppure un <strong>GPT personalizzato</strong>.</li></ul>
+<p>"Chiamalo per esempio 'Tutor AIWD' e usa sempre quello per gli esercizi." Prima domanda di prova: <em>Quali argomenti abbiamo fatto finora?</em> "I nomi dei menu cambiano spesso: se non trovi una voce, cercala con parole simili. Alcune di queste funzioni possono richiedere un piano a pagamento." (S)</p></aside>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Il comportamento del Tutor AI è un buon modello di "istruzioni fisse": aiuta <strong>per gradi</strong> (prima una domanda, poi il concetto con il link alla dispensa, poi un esempio diverso di al massimo 5 righe); non crea né modifica i file del progetto; non lancia comandi nel terminale; dà la soluzione solo per errori di scrittura, domande fuori dall'esercizio o dopo due tentativi documentati (S).</p></aside>
+<aside class="box box-generato"><div class="box-label"><span aria-hidden="true">🤖</span> Generato</div><p><strong>Da completare con i tuoi appunti</strong> (GP §3): dove si crea una Gem, quali campi vanno compilati e quale Gem hai creato in aula.</p>
+<p><em>I miei appunti:</em> …</p></aside>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>Assistente personalizzato</strong>: un'AI con istruzioni fisse, applicate a ogni conversazione.</li><li><strong>Gem</strong>: un assistente personalizzato di Gemini.</li><li><strong>Tutor AI</strong> (del corso): un file di istruzioni che fa dell'AI una guida agli esercizi (S).</li></ul>
+<hr>
+<h2 id="144-primo-sguardo-ad-antigravity-e-a-stitch">14.4 Primo sguardo ad Antigravity e a Stitch</h2>
+<p><strong>Fonti:</strong> A; GP §4; D12 §3; L12.</p>
+<aside class="box box-generato"><div class="box-label"><span aria-hidden="true">🤖</span> Generato</div><p><strong>Google Antigravity</strong> è l'editor di codice usato nel corso, con un assistente AI integrato. <strong>Stitch</strong> è uno strumento per generare interfacce (la grafica di una pagina o di un'app) partendo da una descrizione. (GP §4)</p></aside>
+<p>Nella lezione si guardano tre aspetti di Antigravity: <strong>l'interfaccia</strong>, i <strong>modelli</strong> che si possono scegliere e i <strong>crediti</strong>, cioè il fatto che l'uso dei modelli ha un limite e consuma risorse (A; GP §4). "Alcune funzioni più avanzate (<em>rules</em>, <em>workflow</em> e <em>planning</em>) vengono rimandate alla lezione del 12/11." (A)</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Dalla lezione del 12/11 (D12 §3; L12): nel pannello dell'agente di Antigravity "scegli il <strong>modello</strong> e la <strong>modalità</strong>: <strong>Planning</strong> fa un piano e aspetta, <strong>Fast</strong> esegue subito. Il piano gratuito ha una <strong>quota settimanale</strong>". Le <strong>rule</strong> di Antigravity sono parenti delle skill (capitolo 15).</p></aside>
+<p>Stitch "serve nella fase in cui hai un'idea ma non ancora un disegno: descrivi la pagina che vuoi e ottieni una proposta grafica, da cui partire" (GP §4).</p>
+<aside class="box box-generato"><div class="box-label"><span aria-hidden="true">🤖</span> Generato</div><p><strong>Da completare con i tuoi appunti</strong> (GP §4): come si presenta l'interfaccia di Antigravity, quali modelli puoi scegliere, come funzionano i crediti, come hai usato Stitch in aula. "Questi strumenti cambiano spesso nome, aspetto e limiti."</p>
+<p><em>I miei appunti:</em> …</p></aside>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>Crediti / quota</strong>: il limite d'uso dei modelli di AI.</li><li><strong>Stitch</strong>: strumento che genera una proposta grafica da una descrizione.</li><li><strong>Planning / Fast</strong> (D12): le due modalità dell'agente di Antigravity (pianifica e aspetta / esegue subito).</li></ul>
+<hr>
+<h2 id="145-vibe-coding-dal-wireframe-alla-grafica-al-codice">14.5 Vibe coding: dal wireframe alla grafica al codice</h2>
+<p><strong>Fonti:</strong> A; GV §1.</p>
+<aside class="box box-generato"><div class="box-label"><span aria-hidden="true">🤖</span> Generato</div><p>Il <strong>vibe coding</strong> è lavorare con un'AI che scrive il codice a partire da ciò che descrivi, guidandola a parole invece di scrivere ogni riga a mano. <strong>Tu decidi cosa costruire e controlli il risultato</strong>; l'AI produce una prima versione. (GV §1)</p></aside>
+<p>Il percorso dall'idea al sito ha tre tappe, e ognuna prepara la successiva (GV §1):</p>
+<div class="table-wrap"><table><thead><tr><th>Tappa</th><th>Cos'è</th><th>Decide</th></tr></thead><tbody><tr><td>1. <strong>Wireframe</strong></td><td>Un disegno semplice, anche a mano, che mostra dove stanno le parti della pagina. Niente colori né dettagli</td><td>La <strong>struttura</strong></td></tr><tr><td>2. <strong>Grafica</strong></td><td>Il disegno rifinito, con colori, caratteri e immagini</td><td>L'<strong>aspetto</strong></td></tr><tr><td>3. <strong>Codice</strong></td><td>La pagina vera, in HTML, CSS e JavaScript</td><td>—</td></tr></tbody></table></div>
+<p>"Partire dal wireframe ti obbliga a decidere <strong>prima</strong> cosa vuoi, e ti permette di descriverlo con precisione." (GV §1)</p>
+<figure class="code numbered"><figcaption><span>Testo</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">Pagina &quot;Chi sono&quot;:</span><span class="ln">- in alto: logo a sinistra e menu a destra (Home, Chi sono, Contatti)</span><span class="ln">- sotto: titolo grande al centro</span><span class="ln">- poi: foto a sinistra e due paragrafi a destra</span><span class="ln">- in fondo: footer con l&#x27;indirizzo email</span></code></pre></figure>
+<p>Un wireframe descritto a parole, da usare in un prompt (GV §1).</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Hai già incontrato un wireframe nel corso: l'esercitazione del 24/10 chiedeva di riprodurre in CSS un wireframe in bianco e nero (capitolo 4). E il 12/11 si parte "anche da uno <strong>schizzo</strong> a mano: allegi la foto nel pannello di Antigravity e chiedi all'agente di costruire il layout in Penpot" (D12 §5, capitolo 15).</p></aside>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Le parole del wireframe qui sopra sono già quelle dei capitoli CSS: "logo a sinistra e menu a destra" è <code>display: flex; justify-content: space-between</code> (capitolo 7); "foto a sinistra e due paragrafi a destra" è un layout a colonne (capitoli 7-11). Più conosci il CSS, più precisi diventano i tuoi wireframe e i tuoi prompt.</p></aside>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>Vibe coding</strong>: far scrivere il codice a un'AI guidandola a parole, controllando il risultato.</li><li><strong>Wireframe</strong>: disegno schematico della struttura di una pagina, senza colori né dettagli.</li><li><strong>Grafica (mockup)</strong>: il disegno rifinito, con colori, caratteri e immagini.</li></ul>
+<hr>
+<h2 id="146-riconoscere-html-css-e-javascript-nel-codice-generato">14.6 Riconoscere HTML, CSS e JavaScript nel codice generato</h2>
+<p><strong>Fonti:</strong> A; GV §2; D14 §3.</p>
+<aside class="box box-generato"><div class="box-label"><span aria-hidden="true">🤖</span> Generato</div><p>Quando l'AI ti restituisce del codice, spesso è tutto in <strong>un unico blocco</strong>. Prima di usarlo devi saper <strong>riconoscere</strong> le tre parti, per capire cosa fa ognuna e salvarle in file separati. "In questa lezione non devi ancora saper <strong>scrivere</strong> i tre linguaggi: basta saperli <strong>riconoscere</strong>." (GV §2; A: "solo riconoscerli, non scriverli")</p></aside>
+<div class="table-wrap"><table><thead><tr><th>Linguaggio</th><th>Come si riconosce (GV §2)</th><th>Dove sta nel codice generato</th></tr></thead><tbody><tr><td><strong>HTML</strong></td><td><em>Tag</em> tra parentesi angolari: <code>&lt;h1&gt;</code>, <code>&lt;p&gt;</code>, <code>&lt;img&gt;</code></td><td>È la pagina stessa</td></tr><tr><td><strong>CSS</strong></td><td><em>Regole</em> con graffe: <code>h1 { color: red; }</code></td><td>Spesso dentro un tag <code>&lt;style&gt;</code></td></tr><tr><td><strong>JavaScript</strong></td><td>Istruzioni con parole come <code>function</code>, <code>const</code>, <code>let</code>, <code>alert</code></td><td>Spesso dentro un tag <code>&lt;script&gt;</code></td></tr></tbody></table></div>
+<h3 id="esempio-un-file-con-tutto-dentro">Esempio: un file con tutto dentro</h3>
+<figure class="code numbered"><figcaption><span>HTML</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&lt;<span class="t-kw">!DOCTYPE</span> html&gt;</span><span class="ln">&lt;<span class="t-kw">html</span> lang=&quot;it&quot;&gt;</span><span class="ln">&lt;<span class="t-kw">head</span>&gt;</span><span class="ln">    &lt;<span class="t-kw">meta</span> charset=&quot;UTF-8&quot;&gt;</span><span class="ln">    &lt;<span class="t-kw">title</span>&gt;Saluto&lt;/<span class="t-kw">title</span>&gt;</span><span class="ln">    <span class="t-com">&lt;<span class="t-kw">!--</span> CSS: l&#x27;aspetto --&gt;</span></span><span class="ln">    &lt;<span class="t-kw">style</span>&gt;</span><span class="ln">        h1 { color: blue; }</span><span class="ln">    &lt;/<span class="t-kw">style</span>&gt;</span><span class="ln">&lt;/<span class="t-kw">head</span>&gt;</span><span class="ln">&lt;<span class="t-kw">body</span>&gt;</span><span class="ln">    <span class="t-com">&lt;<span class="t-kw">!--</span> HTML: la struttura --&gt;</span></span><span class="ln">    &lt;<span class="t-kw">h1</span>&gt;Ciao!&lt;/<span class="t-kw">h1</span>&gt;</span><span class="ln">    &lt;<span class="t-kw">button</span> id=&quot;saluta&quot;&gt;Premi&lt;/<span class="t-kw">button</span>&gt;</span><span class="ln"> </span><span class="ln">    <span class="t-com">&lt;<span class="t-kw">!--</span> JavaScript: il comportamento --&gt;</span></span><span class="ln">    &lt;<span class="t-kw">script</span>&gt;</span><span class="ln">        document.getElementById(&quot;saluta&quot;).addEventListener(&quot;click&quot;, function () {</span><span class="ln">            alert(&quot;Benvenuto!&quot;);</span><span class="ln">        });</span><span class="ln">    &lt;/<span class="t-kw">script</span>&gt;</span><span class="ln">&lt;/<span class="t-kw">body</span>&gt;</span><span class="ln">&lt;/<span class="t-kw">html</span>&gt;</span></code></pre></figure>
+<ul><li><strong>righe 7-9</strong>: il <strong>CSS</strong>, nel tag <code>&lt;style&gt;</code>: i titoli <code>h1</code> blu.</li><li><strong>righe 13-14</strong>: l'<strong>HTML</strong> visibile: un titolo e un bottone con <code>id="saluta"</code>.</li><li><strong>righe 17-21</strong>: il <strong>JavaScript</strong>, nel tag <code>&lt;script&gt;</code>: "quando si clicca il bottone <code>saluta</code>, mostra un alert". Non serve capire ogni parola: <code>document.getElementById</code>, <code>addEventListener</code> e <code>function</code> appartengono al DOM, che il corso tratterà più avanti (capitolo 16).</li></ul>
+<h3 id="separare-in-tre-file">Separare in tre file</h3>
+<p>"Il contenuto del tag <code>&lt;style&gt;</code> va in un file <code>style.css</code>, quello del tag <code>&lt;script&gt;</code> in un file <code>script.js</code>, e nella pagina restano solo i collegamenti" (GV §2):</p>
+<figure class="code numbered"><figcaption><span>HTML</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&lt;<span class="t-kw">link</span> rel=&quot;stylesheet&quot; href=&quot;style.css&quot;&gt;</span><span class="ln">&lt;<span class="t-kw">script</span> src=&quot;script.js&quot;&gt;&lt;/<span class="t-kw">script</span>&gt;</span></code></pre></figure>
+<p>"Il tag <code>&lt;link&gt;</code> va nell'<code>&lt;head&gt;</code>; il tag <code>&lt;script&gt;</code> si mette di solito in fondo al <code>&lt;body&gt;</code>." (GV §2)</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>È la stessa regola delle dispense del corso: il CSS esterno "il modo da usare" (capitolo 4, D24); lo script "in fondo al <code>body</code>, subito prima di <code>&lt;/body&gt;</code>, e di solito in un file esterno" (D14 §3, capitolo 16).</p></aside>
+<p><em>Verificato nel browser:</em> separato in <code>index.html</code>, <code>style.css</code> e <code>script.js</code> come descritto, il titolo resta blu e il clic sul bottone apre l'alert "Benvenuto!".</p>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Perché <code>script.js</code> funziona in fondo al <code>body</code>? Perché quando il browser lo esegue, il bottone <code>#saluta</code> è già stato letto (capitolo 16, sezione 16.3). Se lo mettessi nell'<code>&lt;head&gt;</code> senza accorgimenti, lo script cercherebbe un bottone che ancora non esiste.</p></aside>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>Separare i file</strong> (+): spostare il CSS in <code>style.css</code> e il JavaScript in <code>script.js</code>, lasciando nell'HTML solo <code>&lt;link&gt;</code> e <code>&lt;script src&gt;</code>.</li></ul>
+<hr>
+<h2 id="147-una-modifica-alla-volta-e-validare-il-codice">14.7 Una modifica alla volta, e validare il codice</h2>
+<p><strong>Fonti:</strong> A; GV §3; S; D12 §6.</p>
+<aside class="box box-generato"><div class="box-label"><span aria-hidden="true">🤖</span> Generato</div><p>Quando l'AI scrive codice, il rischio più grande è <strong>chiedere troppo in una volta sola</strong>. Se cambia dieci cose insieme e qualcosa si rompe, non sai quale sia la causa. La regola è <strong>una modifica alla volta</strong>: chiedi una cosa, provala, e solo se funziona passi alla successiva. Poi <strong>validi</strong> il codice, cioè controlli che sia corretto e faccia ciò che volevi. (GV §3)</p></aside>
+<p>Il ciclo di lavoro (GV §3):</p>
+<ol><li>Chiedi <strong>una</strong> modifica piccola e precisa.</li><li><strong>Leggi</strong> il codice che l'AI ha prodotto e cerca di capire cosa è cambiato.</li><li><strong>Provalo</strong> nel browser.</li><li>Se funziona, salva e passa alla modifica successiva. Se non funziona, descrivi all'AI <strong>cosa vedi</strong> (e incolla l'eventuale messaggio di errore).</li></ol>
+<p>Per validare (GV §3):</p>
+<ul><li>guarda la pagina nel browser: è come ti aspettavi?</li><li>apri gli strumenti per sviluppatori (<code>F12</code>) e controlla se compaiono errori;</li><li><strong>non fidarti che sia giusto solo perché l'AI è sicura</strong>.</li></ul>
+<aside class="box box-generato"><div class="box-label"><span aria-hidden="true">🤖</span> Generato</div><p><em>Approfondimento della dispensa integrativa.</em> "Quando una modifica funziona, conviene salvarla prima di provare la successiva. Con Git puoi tornare indietro se un passo successivo rovina la pagina." (GV §3; capitolo 3)</p></aside>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>I materiali del corso danno strumenti concreti per validare:</p>
+<ul><li>la <strong>checklist</strong> del 12/11: "finestra a 512px e inspector aperto, poi allarga piano. Controlla colori, media query, classi, <code>!important</code>, misure e <code>alt</code>. <strong>Chiedi all'agente cosa ha deciso da solo</strong>: sono i punti da guardare per primi" (D12 §6);</li><li>il <strong>plan mode</strong>: "prima 'descrivi' o 'proponi, non modificare', poi si applica" (D12 §1);</li><li>lo <strong>schema per chiedere aiuto</strong>: cosa sto facendo, cosa volevo, cosa ho provato, cosa vedo nell'inspector (S).</li></ul></aside>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>Validare il codice</strong>: controllare che sia corretto e faccia quello che si voleva.</li><li><strong>Una modifica alla volta</strong>: chiedere un cambiamento solo, provarlo, e poi passare al successivo.</li></ul>
+<hr>
+<h2 id="148-esercizi">14.8 Esercizi</h2>
+<p>Gli esercizi <strong>(GP)</strong> e <strong>(GV)</strong> vengono dalle dispense integrative generate, <strong>(aggiunto)</strong> sono stati scritti per il manuale.</p>
+<h3 id="esercizio-1-dal-vago-al-preciso-gp">Esercizio 1 · Dal vago al preciso (GP)</h3>
+<p>Riscrivi questo prompt vago in modo più preciso: "Aiutami con il CSS."</p>
+<details>
+<summary>Soluzione commentata</summary>
+<p>Una versione migliore (GP §1): "Sono un principiante e ho una pagina HTML con tre card. Voglio che le card stiano affiancate e abbiano uno spazio tra loro. Spiegami come fare con il CSS, usando solo <code>display: flex</code> e <code>gap</code>, e commenta ogni riga di codice."</p>
+<p>Contiene chi sei (principiante), il contesto (tre card), cosa vuoi (affiancate, con spazio), i vincoli (solo flex e gap) e il formato (codice commentato).</p>
+</details>
+<h3 id="esercizio-2-craft-per-il-portfolio-gp">Esercizio 2 · CRAFT per il portfolio (GP)</h3>
+<p>Scrivi un prompt con lo schema CRAFT per chiedere a un'AI di aiutarti a scrivere un testo di presentazione per il tuo portfolio.</p>
+<details>
+<summary>Soluzione commentata</summary>
+<figure class="code numbered"><figcaption><span>Testo</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">Contesto:  Sto finendo un master in sviluppo web e sto creando il mio primo portfolio.</span><span class="ln">Ruolo:     Sei un copywriter esperto di presentazioni professionali.</span><span class="ln">Azione:    Scrivi un testo di presentazione.</span><span class="ln">Formato:   Tre paragrafi brevi, tono semplice e diretto.</span><span class="ln">Target:    Aziende che cercano uno sviluppatore junior.</span></code></pre></figure>
+<p>(GP §2) Ricordati di non inserire dati personali che non vuoi condividere (capitolo 1).</p>
+</details>
+<h3 id="esercizio-3-il-tutor-di-html-gp">Esercizio 3 · Il tutor di HTML (GP)</h3>
+<p>Scrivi le istruzioni (in quattro o cinque righe) per un assistente che ti aiuti a studiare HTML senza darti subito la soluzione degli esercizi.</p>
+<details>
+<summary>Soluzione commentata</summary>
+<figure class="code numbered"><figcaption><span>Testo</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">Sei un tutor di HTML per principianti. Rispondi sempre in italiano e con un tono incoraggiante.</span><span class="ln">Non darmi mai subito la soluzione di un esercizio: prima fammi una domanda per capire cosa ho provato.</span><span class="ln">Dammi un indizio alla volta e aspetta che io risponda.</span><span class="ln">Se ti mostro del codice, dimmi cosa è corretto prima di segnalare gli errori.</span><span class="ln">Spiega ogni termine tecnico la prima volta che lo usi.</span></code></pre></figure>
+<p>(GP §3) Confronta con i "tre gradi di aiuto" del Tutor AI del corso (S): domanda, concetto, esempio diverso.</p>
+</details>
+<h3 id="esercizio-4-il-wireframe-dei-contatti-gv">Esercizio 4 · Il wireframe dei contatti (GV)</h3>
+<p>Descrivi a parole il wireframe di una pagina "Contatti" con un titolo, un modulo con tre campi e un pulsante.</p>
+<details>
+<summary>Soluzione commentata</summary>
+<figure class="code numbered"><figcaption><span>Testo</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">Pagina &quot;Contatti&quot;:</span><span class="ln">- in alto: menu di navigazione</span><span class="ln">- sotto: titolo &quot;Contattami&quot;</span><span class="ln">- al centro: modulo con tre campi (nome, email, messaggio) uno sotto l&#x27;altro</span><span class="ln">- sotto il modulo: pulsante &quot;Invia&quot;</span><span class="ln">- in fondo: footer</span></code></pre></figure>
+<p>(GV §1)</p>
+</details>
+<h3 id="esercizio-5-trova-i-tre-linguaggi-gv">Esercizio 5 · Trova i tre linguaggi (GV)</h3>
+<p>Nel codice dell'esempio della sezione 14.6, indica quali righe sono HTML, quali CSS e quali JavaScript.</p>
+<details>
+<summary>Soluzione commentata</summary>
+<p>"CSS: la riga <code>h1 { color: blue; }</code>, dentro il tag <code>&lt;style&gt;</code>. HTML: i tag <code>&lt;h1&gt;</code>, <code>&lt;button&gt;</code> e la struttura della pagina. JavaScript: il codice dentro il tag <code>&lt;script&gt;</code>, cioè la riga con <code>document.getElementById(...)</code> e <code>alert("Benvenuto!")</code>." (GV §2)</p>
+</details>
+<h3 id="esercizio-6-quattro-richieste-in-una-gv">Esercizio 6 · Quattro richieste in una (GV)</h3>
+<p>Un compagno ha chiesto all'AI: "Cambia i colori, aggiungi un menu, rendi la pagina responsive e aggiungi un modulo." La pagina ora non funziona più. Cosa gli consigli di fare?</p>
+<details>
+<summary>Soluzione commentata</summary>
+<p>"Gli consiglio di tornare alla versione precedente e di rifare le quattro modifiche <strong>una alla volta</strong>: prima i colori, poi il menu, poi il layout responsive, poi il modulo. Dopo ciascuna, apre la pagina e controlla. Così, se qualcosa si rompe, sa subito quale modifica è la causa." (GV §3) Con Git (capitolo 3) "tornare alla versione precedente" è un comando.</p>
+</details>
+<h3 id="esercizio-7-prompt-per-le-card-aggiunto">Esercizio 7 · Prompt per le card (aggiunto)</h3>
+<p>Con quello che sai dal capitolo 11, scrivi un prompt con lo schema RACE per chiedere a un'AI il CSS di una griglia di card: una colonna sul telefono, due da 676px, tre da 876px, gap 24px, mobile first, senza framework e senza <code>!important</code>.</p>
+<details>
+<summary>Soluzione commentata</summary>
+<figure class="code numbered"><figcaption><span>Testo</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">Ruolo:        Sei un tutor di CSS per principianti.</span><span class="ln">Azione:       Scrivi il CSS di una griglia di card con CSS Grid.</span><span class="ln">Contesto:     Ho un div .cards con sei div .card. Lavoro mobile first, senza framework.</span><span class="ln">Aspettativa:  Una colonna di base, repeat(2, 1fr) da 676px e repeat(3, 1fr) da 876px con</span><span class="ln">              media query min-width, gap 24px. Niente !important. Commenta ogni riga.</span></code></pre></figure>
+<p>Più il prompt è preciso, più il risultato è facile da <strong>validare</strong>: puoi controllare punto per punto se le richieste sono state rispettate (è il principio delle regole "precise e verificabili" della skill, capitolo 15).</p>
+</details>
+<h3 id="esercizio-finale-il-ristorante-gp">Esercizio finale · Il ristorante (GP)</h3>
+<p>Scegli una pagina che vorresti costruire (un portfolio, una pagina di ristorante) e scrivi per essa: un prompt con lo schema RACE per chiedere la struttura della pagina; un prompt per Stitch che descrive come deve apparire.</p>
+<details>
+<summary>Soluzione commentata</summary>
+<figure class="code numbered"><figcaption><span>Testo</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">RACE</span><span class="ln">Ruolo:        Sei un web designer esperto di siti per ristoranti.</span><span class="ln">Azione:       Proponi la struttura di una pagina iniziale.</span><span class="ln">Contesto:     Ristorante di cucina tradizionale, per un pubblico locale; sono un principiante.</span><span class="ln">Aspettativa:  Un elenco delle sezioni in ordine (intestazione, menu, contatti), con una riga per sezione.</span><span class="ln"> </span><span class="ln">Stitch</span><span class="ln">Pagina iniziale di un ristorante di cucina tradizionale. Colori caldi, una grande foto in alto,</span><span class="ln">il nome del locale, i piatti principali in tre card e in fondo gli orari e l&#x27;indirizzo.</span></code></pre></figure>
+<p>(GP §4)</p>
+</details>
+<h3 id="esercizio-finale-separa-e-modifica-gv">Esercizio finale · Separa e modifica (GV)</h3>
+<p>Chiedi a un'AI una pagina semplice con un titolo e un pulsante. Poi: individua nel codice le parti HTML, CSS e JavaScript; separale in tre file (<code>index.html</code>, <code>style.css</code>, <code>script.js</code>) e collegali; chiedi all'AI <strong>una sola</strong> modifica (per esempio cambiare il colore del pulsante) e prova il risultato.</p>
+<details>
+<summary>Soluzione commentata</summary>
+<p>"Dopo la separazione, la cartella deve contenere tre file. In <code>index.html</code> resta la struttura con un tag <code>&lt;link rel="stylesheet" href="style.css"&gt;</code> nell'<code>&lt;head&gt;</code> e un tag <code>&lt;script src="script.js"&gt;&lt;/script&gt;</code> in fondo al <code>&lt;body&gt;</code>. Il contenuto del vecchio tag <code>&lt;style&gt;</code> va in <code>style.css</code> e quello del vecchio tag <code>&lt;script&gt;</code> in <code>script.js</code>. Se la pagina non cambia dopo aver spostato il codice, controlla che i nomi dei file siano scritti identici nei collegamenti." (GV §3)</p>
+</details>
+<hr>
+<h2 id="149-domande-di-verifica">14.9 Domande di verifica</h2>
+<ol><li>Cos'è un prompt? Cosa contiene quasi sempre un buon prompt?</li><li>Cosa ricordano le lettere di RACE?</li><li>Perché la dispensa avverte di usare il significato degli schemi spiegato in aula?</li><li>Cos'è un assistente personalizzato? Come si chiama in Gemini?</li><li>A cosa servono Antigravity e Stitch?</li><li>Quali sono le tre tappe del vibe coding, e cosa decide ciascuna?</li><li>Come riconosci HTML, CSS e JavaScript in un file generato?</li><li>Dove vanno <code>&lt;link&gt;</code> e <code>&lt;script src&gt;</code> dopo aver separato i file?</li><li>Perché "una modifica alla volta"?</li><li>Come si valida il codice prodotto dall'AI?</li></ol>
+<details>
+<summary>Risposte</summary>
+<ol><li>La richiesta scritta a un'AI; chi risponde, il compito, il contesto, il formato della risposta.</li><li>Ruolo, Azione, Contesto, Espettativa (nella versione della dispensa integrativa).</li><li>Perché gli schemi esistono in più versioni, con lettere interpretate in modo diverso.</li><li>Un'AI con istruzioni fisse; in Gemini si chiama Gem.</li><li>Antigravity è l'editor del corso con un assistente AI; Stitch genera proposte grafiche da una descrizione.</li><li>Wireframe (struttura), grafica (aspetto), codice.</li><li>HTML: tag tra parentesi angolari; CSS: regole con graffe (spesso in <code>&lt;style&gt;</code>); JavaScript: istruzioni (spesso in <code>&lt;script&gt;</code>).</li><li><code>&lt;link&gt;</code> nell'<code>&lt;head&gt;</code>; <code>&lt;script src&gt;</code> in fondo al <code>&lt;body&gt;</code>.</li><li>Perché se l'AI cambia molte cose insieme e qualcosa si rompe, non sai quale modifica è la causa.</li><li>Guardando la pagina, aprendo F12 per gli errori, leggendo il codice e controllandolo con una checklist; senza fidarsi della sicurezza dell'AI.</li></ol>
+</details>
+<hr>
+<h2 id="1410-riepilogo">14.10 Riepilogo</h2>
+<ul><li>Un <strong>prompt</strong> preciso dice chi sei, cosa vuoi, in che forma e quanto spiegare. Gli schemi <strong>RACE, CRAFT, TAG, APE</strong> aiutano a non dimenticare pezzi (le lettere variano: valgono gli appunti dell'aula).</li><li>Un <strong>assistente personalizzato</strong> (una <strong>Gem</strong> di Gemini) ha istruzioni fisse; il <strong>Tutor AI</strong> del corso è un esempio.</li><li><strong>Antigravity</strong>: l'editor del corso, con modelli e crediti; <strong>Stitch</strong>: proposte grafiche da una descrizione.</li><li><strong>Vibe coding</strong>: wireframe → grafica → codice; tu decidi e controlli.</li><li>Nel codice generato <strong>riconosci</strong> HTML, CSS (in <code>&lt;style&gt;</code>) e JavaScript (in <code>&lt;script&gt;</code>) e li <strong>separi</strong> in tre file.</li><li><strong>Una modifica alla volta</strong>, poi <strong>valida</strong>: browser, F12, checklist, Git per tornare indietro.</li></ul>
+<hr>
+<h2 id="fonti-e-tracciabilità-del-capitolo">Fonti e tracciabilità del capitolo</h2>
+<ul><li><strong>Base:</strong> A (17/10, due voci) e GP, GV (dispense integrative generate: tutti i capitoli interni, esempi ed esercizi). Tutto il testo che deriva da GP e GV è contenuto generato, non del corso.</li><li><strong>Materiali del corso citati:</strong> S (Tutor AI: Gem/Progetti/GPT, tre gradi di aiuto, schema per chiedere aiuto), D12 §1, §3, §5, §6 (prompt vago, Planning/Fast, plan mode, checklist), D14 §3 (script in fondo al body), D24 (CSS esterno), esercitazione wireframe del 24/10.</li><li><strong>Codice:</strong> l'esempio HTML/CSS/JavaScript di GV, separato in tre file, è stato provato in un browser Chromium.</li><li>Il dettaglio è in <code>reports/manuale_log.md</code>.</li></ul>
+<nav class="chap-pager nav-ui" aria-label="Capitolo precedente e successivo"><a class="prev" href="13-ai-concetti-e-uso-critico.html" rel="prev"><small>← Capitolo precedente</small>13. Intelligenza artificiale: concetti e uso critico</a><a class="next" href="15-ai-ide-mcp-e-skill.html" rel="next"><small>Capitolo successivo →</small>15. L&#x27;AI nell&#x27;IDE e nel design: agenti, MCP e skill</a><a class="home" href="index.html"><small>Torna a</small>Indice del manuale</a></nav>
+<p class="doc-meta">Pagina generata il 17/12/2026 da <code>chapters/14-prompt-design-e-vibe-coding.md</code>
+con <code>manual/build_html.py</code>. Il testo di riferimento è il file Markdown.</p>
+</main>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='manuale-tema';
+  try{var t=localStorage.getItem(key); if(t) root.setAttribute('data-theme',t);}catch(e){}
+  var temaBtn=document.getElementById('tema');
+  if(temaBtn) temaBtn.addEventListener('click',function(){
+    var dark=root.getAttribute('data-theme')==='dark' ||
+      (!root.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches);
+    var next=dark?'light':'dark'; root.setAttribute('data-theme',next);
+    try{localStorage.setItem(key,next);}catch(e){}
+  });
+  var all=document.querySelectorAll('details'), btn=document.getElementById('soluzioni');
+  if(btn) btn.addEventListener('click',function(){
+    var open=btn.getAttribute('data-open')!=='1';
+    all.forEach(function(d){d.open=open;});
+    btn.setAttribute('data-open',open?'1':'0');
+    btn.textContent=open?'Chiudi le soluzioni':'Apri le soluzioni';
+  });
+  var sel=document.getElementById('vai-capitolo');
+  if(sel) sel.addEventListener('change',function(){ if(sel.value) location.href=sel.value; });
+  var idx=document.getElementById('indice');
+  if(idx) idx.addEventListener('click',function(){
+    document.querySelector('nav.toc').classList.toggle('open');
+  });
+  document.querySelectorAll('figure.code .copy').forEach(function(b){
+    b.addEventListener('click',function(){
+      var lines=b.closest('figure').querySelectorAll('.ln'), text=[];
+      lines.forEach(function(l){text.push(l.textContent);});
+      var done=function(){b.textContent='Copiato';setTimeout(function(){b.textContent='Copia';},1400);};
+      var pick=function(){  /* copia non permessa: seleziona il codice, poi Ctrl+C / Cmd+C */
+        try{var r=document.createRange();r.selectNodeContents(b.closest('figure').querySelector('pre')||b.closest('figure'));
+          var s=window.getSelection();s.removeAllRanges();s.addRange(r);
+          b.textContent='Selezionato: premi Ctrl+C';setTimeout(function(){b.textContent='Copia';},2500);}catch(e){}
+      };
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        try{navigator.clipboard.writeText(text.join('\n')).then(done,pick);}catch(e){pick();}
+      }else{pick();}
+    });
+  });
+  var links={}, heads=document.querySelectorAll('main h2[id]');
+  document.querySelectorAll('nav.toc a').forEach(function(a){links[a.getAttribute('href').slice(1)]=a;});
+  if('IntersectionObserver' in window){
+    var obs=new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){
+          Object.keys(links).forEach(function(k){links[k].classList.remove('active');});
+          var a=links[e.target.id]; if(a) a.classList.add('active');
+        }
+      });
+    },{rootMargin:'0px 0px -75% 0px'});
+    heads.forEach(function(h){obs.observe(h);});
+  }
+})();
+</script>
+</body>
+</html>

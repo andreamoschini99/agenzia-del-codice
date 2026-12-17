@@ -1,0 +1,42 @@
+# Agenzia del Codice
+
+Un gioco investigativo in 3D per ripassare lo sviluppo web, dalle basi di HTML a React.
+Zero, detective dell'isola, è sparito e la città è in rovina. Ogni palazzo è un caso da risolvere: ascolti il cliente,
+raccogli gli indizi, scopri quale errore ha rotto il codice e lo ripari.
+
+## Come si gioca
+
+Scarica il progetto (**Code → Download ZIP**), apri la cartella e fai doppio clic su `index.html`.
+Non serve installare niente e non serve internet.
+
+- `index.html`: il gioco nella città 3D. Serve un browser con WebGL2.
+- `semplice.html`: la stessa indagine senza 3D, con gli stessi salvataggi.
+
+| Comando | Azione |
+| --- | --- |
+| WASD o frecce | camminare |
+| Maiusc | correre |
+| Spazio | saltare |
+| B | salire e scendere dalla bici |
+| trascina con il mouse, rotella | guardarsi intorno, zoom |
+| E | interagire |
+| M, T, R, L | mappa, taccuino, ripasso, livelli |
+
+Sul telefono: il primo dito muove il personaggio, il secondo guarda intorno.
+
+Le partite restano salvate nel browser. Si possono esportare in un file e importare altrove.
+
+## Che cosa c'è dentro
+
+- 33 livelli più un tutorial, uno per ogni capitolo del manuale, con allenamenti, sfide, progetti e ripasso
+- `manual/`: il manuale che si consulta durante il gioco
+- `casi/`: livelli, allenamenti, sfide e domande
+- `mondo/`: la città, la grafica, i personaggi, i suoni e i minigiochi
+
+È scritto in HTML, CSS e JavaScript, senza librerie esterne.
+
+## Da dove vengono i contenuti
+
+Il manuale rielabora, a scopo di studio, le lezioni di un corso di sviluppo web. Nelle pagine, i riquadri distinguono
+ciò che viene dal corso, gli approfondimenti aggiunti, le correzioni e i contenuti generati con l'AI.
+Le storie e il codice dei casi sono generati con l'AI; gli errori da trovare vengono dal manuale.

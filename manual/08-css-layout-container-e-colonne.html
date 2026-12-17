@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layout: container e incolonnamento</title>
+<style>
+:root{
+  --bg:#fbfaf7;--surface:#ffffff;--text:#1f2328;--muted:#5b6270;--border:#e3e0d8;--accent:#2f5fb3;
+  --code-bg:#f4f2ec;--code-text:#24292f;--inline-code:#efece4;
+  --t-com:#6a737d;--t-str:#0a7a3e;--t-kw:#8250df;--t-num:#b35900;
+  --b-corso:#2f5fb3;--b-corso-bg:#eef3fc;
+  --b-approf:#6b5bb5;--b-approf-bg:#f3f1fb;
+  --b-corr:#b4471c;--b-corr-bg:#fdf1ec;
+  --b-fonti:#8a6d00;--b-fonti-bg:#fbf6e3;
+  --b-gen:#5b6270;--b-gen-bg:#f1f2f4;
+  --shadow:0 1px 2px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15171b;--surface:#1c1f24;--text:#e6e6e6;--muted:#a3a9b4;--border:#2e333b;--accent:#7fa7ff;
+    --code-bg:#20242b;--code-text:#e1e4e8;--inline-code:#2a2f37;
+    --t-com:#8b949e;--t-str:#7ee2a8;--t-kw:#d2a8ff;--t-num:#ffb86b;
+    --b-corso:#7fa7ff;--b-corso-bg:#1b2436;
+    --b-approf:#b4a6ff;--b-approf-bg:#221f33;
+    --b-corr:#ff9a73;--b-corr-bg:#33211b;
+    --b-fonti:#e6c35c;--b-fonti-bg:#2d2817;
+    --b-gen:#a3a9b4;--b-gen-bg:#24272c;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15171b;--surface:#1c1f24;--text:#e6e6e6;--muted:#a3a9b4;--border:#2e333b;--accent:#7fa7ff;
+  --code-bg:#20242b;--code-text:#e1e4e8;--inline-code:#2a2f37;
+  --t-com:#8b949e;--t-str:#7ee2a8;--t-kw:#d2a8ff;--t-num:#ffb86b;
+  --b-corso:#7fa7ff;--b-corso-bg:#1b2436;
+  --b-approf:#b4a6ff;--b-approf-bg:#221f33;
+  --b-corr:#ff9a73;--b-corr-bg:#33211b;
+  --b-fonti:#e6c35c;--b-fonti-bg:#2d2817;
+  --b-gen:#a3a9b4;--b-gen-bg:#24272c;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.65 Charter,"Iowan Old Style",Georgia,"Times New Roman",serif}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);max-width:1180px;margin:0 auto;gap:40px;padding:0 24px}
+nav.toc{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:28px 0;
+  font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+nav.toc .toc-title{font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-size:12px;margin:0 0 10px}
+nav.toc ol{list-style:none;margin:0;padding:0}
+nav.toc a{display:block;padding:5px 10px;border-left:2px solid transparent;color:var(--muted);text-decoration:none;border-radius:0 6px 6px 0}
+nav.toc a:hover{color:var(--text);background:var(--surface)}
+nav.toc a.active{color:var(--accent);border-left-color:var(--accent);background:var(--surface)}
+nav.toc code{font-size:.92em;background:none;padding:0}
+.toc-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.toc-tools button{font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:6px 10px;border-radius:6px;
+  border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+.toc-tools button:hover{border-color:var(--accent)}
+main{min-width:0;padding:28px 0 80px;max-width:780px}
+h1{font-size:2.1rem;line-height:1.2;margin:.3em 0 .4em}
+h2{font-size:1.55rem;line-height:1.25;margin:2.2em 0 .6em;padding-top:.4em;border-top:1px solid var(--border)}
+h3{font-size:1.2rem;margin:1.8em 0 .5em}
+h1,h2,h3,h4{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:-.01em}
+hr{border:0;border-top:1px solid var(--border);margin:2em 0}
+h2+hr,hr+h2{border-top:0}
+a{color:var(--accent)}
+p,li{hyphens:auto}
+ul,ol{padding-left:1.4em}
+li{margin:.25em 0}
+strong{font-weight:650}
+code{font:.86em/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--inline-code);padding:.1em .35em;border-radius:4px;hyphens:none;-webkit-hyphens:none}
+p code,li code,blockquote code,summary code,h1 code,h2 code,h3 code,h4 code{overflow-wrap:anywhere}
+.table-wrap{overflow-x:auto;margin:1em 0;border:1px solid var(--border);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+th,td{padding:8px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--border)}
+th{background:var(--code-bg);font-weight:600}
+tr:last-child td{border-bottom:0}
+figure.code{margin:1em 0;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--code-bg)}
+figure.code figcaption{display:flex;justify-content:space-between;align-items:center;padding:4px 10px;
+  font:12px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--muted);border-bottom:1px solid var(--border)}
+figure.code .copy{font:inherit;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:5px;padding:2px 8px;cursor:pointer}
+figure.code .copy:hover{color:var(--text)}
+pre{margin:0;padding:12px 0;overflow-x:auto;color:var(--code-text)}
+pre code{display:block;background:none;padding:0;font-size:14px;line-height:1.55;counter-reset:ln}
+pre .ln{display:block;padding:0 16px;white-space:pre}
+figure.numbered pre .ln{padding-left:0}
+figure.numbered pre .ln::before{counter-increment:ln;content:counter(ln);display:inline-block;width:3.2em;padding-right:1em;
+  margin-right:.2em;text-align:right;color:var(--t-com);opacity:.7;user-select:none;-webkit-user-select:none}
+.t-com{color:var(--t-com);font-style:italic}.t-str{color:var(--t-str)}.t-kw{color:var(--t-kw)}.t-num{color:var(--t-num)}
+.box,blockquote{margin:1.3em 0;padding:12px 18px;border-radius:8px;border-left:4px solid var(--border);background:var(--surface);box-shadow:var(--shadow)}
+.box>:last-child,blockquote>:last-child{margin-bottom:0}
+.box>p:first-of-type{margin-top:.3em}
+.box-label{font:600 12px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;text-transform:uppercase;letter-spacing:.07em;margin:4px 0 6px}
+.box-corso{border-left-color:var(--b-corso);background:var(--b-corso-bg)}.box-corso .box-label{color:var(--b-corso)}
+.box-approfondimento{border-left-color:var(--b-approf);background:var(--b-approf-bg)}.box-approfondimento .box-label{color:var(--b-approf)}
+.box-correzione{border-left-color:var(--b-corr);background:var(--b-corr-bg)}.box-correzione .box-label{color:var(--b-corr)}
+.box-fonti{border-left-color:var(--b-fonti);background:var(--b-fonti-bg)}.box-fonti .box-label{color:var(--b-fonti)}
+.box-generato{border-left-color:var(--b-gen);background:var(--b-gen-bg)}.box-generato .box-label{color:var(--b-gen)}
+.box figure.code{background:var(--surface)}
+details{margin:1em 0;border:1px solid var(--border);border-radius:8px;background:var(--surface);padding:0 16px}
+details>summary{cursor:pointer;padding:10px 0;font:600 15px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--accent)}
+details[open]>summary{border-bottom:1px solid var(--border);margin-bottom:.6em}
+details[open]{padding-bottom:8px}
+.doc-meta{color:var(--muted);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;border-top:1px solid var(--border);margin-top:4em;padding-top:1em}
+.toc-toggle{display:none;font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:6px 10px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+.nav-ui{font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.home-link{display:inline-block;margin:0 0 12px;color:var(--accent);text-decoration:none;font-weight:600}
+.home-link:hover{text-decoration:underline}
+.jump{display:block;width:100%;margin:0 0 18px;padding:6px 8px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.chap-top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;margin:0 0 18px;padding-bottom:10px;border-bottom:1px solid var(--border);color:var(--muted)}
+.chap-top a{color:var(--accent);text-decoration:none}.chap-top a:hover{text-decoration:underline}
+.chap-pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:3em 0 0}
+.chap-pager a{display:block;padding:14px 16px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);text-decoration:none}
+.chap-pager a:hover{border-color:var(--accent)}
+.chap-pager small{display:block;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-size:11.5px;margin-bottom:3px}
+.chap-pager .next{text-align:right;grid-column:2}
+.chap-pager .home{grid-column:1 / -1;text-align:center}
+.idx-part{margin:2.2em 0 .6em}
+.idx-list{list-style:none;margin:0;padding:0}
+.idx-list li{margin:0 0 10px}
+.idx-list a,.idx-list .todo{display:grid;grid-template-columns:3.2em 1fr;gap:4px 10px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);text-decoration:none}
+.idx-list a:hover{border-color:var(--accent)}
+.idx-list .num{font-weight:700;color:var(--accent);font-size:1.15em}
+.idx-list .t{font-weight:600}
+.idx-list .meta{grid-column:2;color:var(--muted);font-size:13px}
+.idx-list .todo{opacity:.65}
+.idx-tools{display:flex;gap:8px;margin:0 0 1em}
+.idx-tools button{font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:6px 10px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+@media (max-width:560px){.chap-pager{grid-template-columns:1fr}.chap-pager .next{grid-column:1}}
+@media (max-width:900px){
+  .layout{display:block;padding:0 16px}
+  nav.toc{position:static;max-height:none;padding:16px 0 0}
+  nav.toc ol{display:none}
+  nav.toc.open ol{display:block}
+  .toc-toggle{display:inline-block}
+  body{font-size:16.5px}
+  h1{font-size:1.7rem}
+}
+@media print{
+  nav.toc{display:none}.layout{display:block}
+  details{border:0;padding:0}details>summary{display:none}
+  figure.code .copy{display:none}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc" aria-label="Indice del capitolo">
+  <div class="nav-ui"><a class="home-link" href="index.html">← Indice del manuale</a>
+  <label class="toc-title" for="vai-capitolo">Vai al capitolo</label>
+  <select class="jump" id="vai-capitolo"><option value="01-web-e-ambiente-di-lavoro.html">1. Come funziona il web e l&#x27;ambiente di lavoro</option><option value="02-html-struttura-e-contenuti.html">2. HTML: struttura e contenuti</option><option value="03-git-e-github.html">3. Git e GitHub</option><option value="04-css-basi-e-box-model.html">4. Basi di CSS e box model</option><option value="05-css-proprieta-comuni-e-position.html">5. Proprietà comuni e position</option><option value="06-css-selettori-ereditarieta-specificita.html">6. Selettori avanzati, ereditarietà e specificità</option><option value="07-css-flexbox.html">7. Flexbox</option><option value="08-css-layout-container-e-colonne.html" selected>8. Layout: container e incolonnamento</option><option value="09-css-media-query.html">9. Media query e responsive design</option><option value="10-css-grid.html">10. CSS Grid: la griglia</option><option value="11-css-grid-aree-e-responsive.html">11. CSS Grid: nomi, aree e responsive</option><option value="12-css-bootstrap-e-tailwind.html">12. Framework CSS: Bootstrap e Tailwind</option><option value="13-ai-concetti-e-uso-critico.html">13. Intelligenza artificiale: concetti e uso critico</option><option value="14-prompt-design-e-vibe-coding.html">14. Prompt design e vibe coding</option><option value="15-ai-ide-mcp-e-skill.html">15. L&#x27;AI nell&#x27;IDE e nel design: agenti, MCP e skill</option><option value="16-js-variabili-e-tipi.html">16. Primi passi in JavaScript: come ragiona un computer, variabili e tipi</option><option value="17-js-condizioni-e-dati-utente.html">17. Condizioni, confronti e dati dall&#x27;utente</option><option value="18-js-cicli-for-e-while.html">18. I cicli: for, while e do / while</option><option value="19-js-array.html">19. Gli array</option><option value="20-js-funzioni.html">20. Le funzioni</option><option value="21-js-scope-e-arrow-function.html">21. Scope e arrow function</option><option value="22-js-metodi-degli-array.html">22. I metodi degli array</option><option value="23-js-dom-selezionare-e-modificare.html">23. Selezionare e modificare il DOM</option><option value="24-js-dom-liste-e-form.html">24. Liste e form nel DOM</option><option value="25-js-oggetti.html">25. Gli oggetti</option><option value="26-js-oggetti-scorciatoie.html">26. Oggetti parte 2: scorciatoie, destructuring, spread e rest</option><option value="27-js-localstorage.html">27. Il localStorage: la memoria del browser</option><option value="28-js-http-ajax-api.html">28. HTTP, chiamate AJAX e API</option><option value="29-js-timing-functions-e-async-await.html">29. Timing functions, try/catch e async/await</option><option value="30-ai-custom-agent-e-richiesta-llm.html">30. Custom Agent e prima richiesta a un LLM</option><option value="31-ai-boolzapp-e-gestione-errori.html">31. Boolzapp AI e la gestione degli errori</option><option value="32-node-pnpm-e-package-json.html">32. Node, pnpm e il package.json</option><option value="33-react-vite-componenti-e-jsx.html">33. React: Vite, i componenti e il JSX</option></select></div>
+  <p class="toc-title">Indice del capitolo</p>
+  <button type="button" class="toc-toggle toc-tools-btn" id="indice">Mostra/nascondi indice</button>
+  <ol><li><a href="#come-leggere-questo-capitolo">Come leggere questo capitolo</a></li><li><a href="#obiettivi-del-capitolo">Obiettivi del capitolo</a></li><li><a href="#81-il-problema-righe-lunghissime">8.1 Il problema: righe lunghissime</a></li><li><a href="#82-la-tecnica-del-container">8.2 La tecnica del container</a></li><li><a href="#83-incolonnare-le-card">8.3 Incolonnare le card</a></li><li><a href="#84-il-gap-e-la-formula">8.4 Il gap e la formula</a></li><li><a href="#85-errori-comuni">8.5 Errori comuni</a></li><li><a href="#86-esercizi">8.6 Esercizi</a></li><li><a href="#87-domande-di-verifica">8.7 Domande di verifica</a></li><li><a href="#88-riepilogo">8.8 Riepilogo</a></li><li><a href="#ripasso-a-colpo-docchio">Ripasso a colpo d'occhio</a></li><li><a href="#fonti-e-tracciabilità-del-capitolo">Fonti e tracciabilità del capitolo</a></li></ol>
+  <div class="toc-tools">
+    <button type="button" id="soluzioni" data-open="0">Apri le soluzioni</button>
+    <button type="button" id="tema">Chiaro/scuro</button>
+  </div>
+</nav>
+<main>
+<div class="chap-top nav-ui"><span>Capitolo 8 di 33</span><span><a href="07-css-flexbox.html" rel="prev">← Cap. 7</a> · <a href="index.html">Indice del manuale</a> · <a href="09-css-media-query.html" rel="next">Cap. 9 →</a></span></div>
+<h1 id="capitolo-8-layout-container-e-incolonnamento">Capitolo 8. Layout: container e incolonnamento</h1>
+<p><strong>Parte II · CSS</strong> · Lezione di martedì 03/11/2026, "CSS Responsive con Flex"</p>
+<hr>
+<h2 id="come-leggere-questo-capitolo">Come leggere questo capitolo</h2>
+<p>Il testo normale <strong>spiega i contenuti dei materiali del corso</strong> della lezione; la riga <strong>Fonti</strong> di ogni sezione dice da dove vengono. Il resto sta nei riquadri:</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Una regola o una definizione importante, riportata come la danno i materiali del corso.</p></aside>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Informazioni aggiunte da chi ha scritto il manuale: non sono nei materiali del corso.</p></aside>
+<aside class="box box-fonti"><div class="box-label"><span aria-hidden="true">⚖️</span> Fonti diverse</div><p>Due materiali dicono cose diverse: il riquadro riporta tutte e due le versioni.</p></aside>
+<p><strong>Sigle delle fonti</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Sigla</th><th>File</th><th>Cos'è</th></tr></thead><tbody><tr><td><strong>D</strong></td><td><code>extracted-content/2026-11-03/dispensa__css-layout.md</code></td><td>Dispensa "Layout: container e incolonnamento" (5 capitoli interni, D §1…D §5)</td></tr><tr><td><strong>P</strong></td><td><code>extracted-content/_slides/flexbox-8f02e8.md</code></td><td>Presentazione "10 CSS - Layout: container e incolonnamento (26)" (20 slide)</td></tr><tr><td><strong>L</strong></td><td><code>extracted-content/2026-11-03/laboratorio__container-e-colonne.md</code> (+ <code>.rendered.md</code>)</td><td>Laboratorio "Container e colonne": 3 laboratori, esercizio Pricing Plan, problemi comuni</td></tr><tr><td><strong>R</strong></td><td><code>extracted-content/_repos/htmlcss-pricing-plan__README.md</code></td><td>Consegna dell'esercizio <code>htmlcss-pricing-plan</code></td></tr><tr><td><strong>A</strong></td><td><code>_sito/argomenti.md</code>, <code>2026-11-03/pagina_giorno__2026-11-03.md</code></td><td>Argomenti della lezione</td></tr><tr><td><strong>C</strong></td><td><code>extracted-content/2026-11-03/colpo_d_occhio__container-e-colonne-a-colpo-d-occhio.md</code> (+ <code>.scripts.txt</code>)</td><td>Pagina "Container e colonne, a colpo d'occhio": ripasso interattivo della lezione, usato nella sezione "Ripasso a colpo d'occhio"</td></tr></tbody></table></div>
+<p><strong>Riferimenti "Slide N" del laboratorio.</strong> Il laboratorio indica "Slide 2-8" (container), "Slide 10-13" (colonne), "Slide 14-18" (gap e formula), "Slide 20 · da fare da soli" e, nel terzo laboratorio, "i numeri della slide 17: container da 900px, 3 colonne, gap da 15px". Cita la presentazione "10 · Layout: container e incolonnamento". Controllati sul testo: corrispondono a P (la slide 17 contiene proprio l'esempio da 900px).</p>
+<aside class="box box-fonti"><div class="box-label"><span aria-hidden="true">⚖️</span> Fonti diverse</div><p>Il titolo della lezione nel calendario è "<strong>Responsive</strong> con Flex" (A), ma la parola <em>responsive</em> non compare nella dispensa: il layout di questa lezione si adatta alla finestra <strong>senza media query</strong>, che arrivano nella lezione successiva (capitolo 9). Il README dell'esercizio lo dice esplicitamente: "Niente media query: le vediamo giovedì" (R).</p></aside>
+<p><strong>Come sono stati verificati gli esempi.</strong> Tutti i conti della dispensa e del laboratorio sono stati rifatti in un browser Chromium, con pagine di prova misurate con JavaScript.</p>
+<p><strong>Argomenti della lezione (A):</strong> la tecnica del container (un div che avvolge il contenuto con <code>max-width</code> in px e <code>margin: 0 auto</code>); perché <code>max-width</code> e non <code>width</code> (barra di scorrimento orizzontale) e perché px e non % (spazio sprecato su mobile); incolonnamento con <code>display: flex</code> e <code>flex-wrap: wrap</code> sul genitore delle card, <code>flex-basis: calc(100% / 3)</code> sulle card; <code>min-width</code> come soglia sotto la quale la card va a capo (con <code>min-width</code> non serve <code>flex-shrink: 0</code>); <code>calc()</code> per mescolare percentuali e px; il gap che si somma alle colonne e la formula; <code>flex-grow: 1</code> per riempire la riga, altezze uguali grazie ad <code>align-items: stretch</code>; una sola riga con tutte le card, non più righe separate.</p>
+<hr>
+<h2 id="obiettivi-del-capitolo">Obiettivi del capitolo</h2>
+<p>Alla fine del capitolo sarai in grado di:</p>
+<ol><li>spiegare perché una pagina pensata per il telefono "si stira" su uno schermo largo;</li><li>scrivere un <strong>container</strong> con <code>max-width</code> e <code>margin: 0 auto</code>, e spiegare perché non si usano <code>width</code> né le percentuali;</li><li>mettere il container nel posto giusto per avere sfondi a tutta larghezza;</li><li>incolonnare delle card che vanno a capo <strong>da sole</strong>, con <code>flex-wrap</code>, <code>flex-basis</code> e <code>min-width</code>;</li><li>usare <code>calc()</code>;</li><li>prevedere quante card stanno in una riga;</li><li>calcolare la <code>flex-basis</code> corretta quando c'è un <code>gap</code>, con la <strong>formula</strong>;</li><li>riempire le righe con <code>flex-grow</code> e ottenere card alte uguali;</li><li>svolgere l'esercizio Pricing Plan.</li></ol>
+<p><strong>Cosa serve sapere prima:</strong> il capitolo 4 (<code>max-width</code>, <code>margin: 0 auto</code>, reset) e il capitolo 7 (Flexbox: wrap, gap, basis, grow, shrink, stretch).</p>
+<hr>
+<h2 id="81-il-problema-righe-lunghissime">8.1 Il problema: righe lunghissime</h2>
+<p><strong>Fonti:</strong> D §1; P 2-3; L ("Il container").</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Un elemento block senza una larghezza occupa <strong>tutta la larghezza del genitore</strong>. Il <code>body</code> è largo quanto la finestra, quindi lo sono anche i suoi figli, e i figli dei figli. Su un telefono è proprio quello che vuoi. Su un monitor largo, invece, il testo si stende su righe lunghissime e le card diventano strisce larghe e basse. (D §1)</p></aside>
+<p>Finché lavori con la finestra a 512px non te ne accorgi: il problema salta fuori appena apri la pagina a tutto schermo su un monitor da 1920px o più (D §1).</p>
+<ul><li><strong>Il testo</strong>: una riga si legge comodamente quando contiene più o meno <strong>60-80 caratteri</strong>; oltre, arrivato in fondo alla riga l'occhio fatica a ritrovare l'inizio di quella dopo. Su uno schermo largo un paragrafo può arrivare a 200 caratteri per riga (D §1).</li><li><strong>Il resto</strong>: in un header con logo a sinistra e menu a destra i due finiscono lontanissimi; tre card affiancate diventano "tre fasce enormi con due righe di testo dentro" (D §1).</li></ul>
+<p>Le slide paragonano la pagina a un foglio A4: siamo abituati al rapporto "verticale" tipico dell'editoria, e la pagina stirata "ci risulta poco elegante" (P 3).</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"Non vogliamo una pagina stretta anche sul telefono: lì deve continuare a usare tutto lo spazio. Vogliamo che la pagina <strong>cresca con la finestra fino a un certo punto, e poi si fermi</strong>." (D §1)</p></aside>
+<hr>
+<h2 id="82-la-tecnica-del-container">8.2 La tecnica del container</h2>
+<p><strong>Fonti:</strong> D §2; P 4-8; L ("Il container", Slide 2-8, laboratorio "Allarga la finestra").</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Il <strong>container</strong> è un <code>div</code> che avvolge il contenuto della pagina, o di una sua parte. Bastano due regole: <code>max-width</code>, la larghezza oltre la quale il contenuto non cresce più, e <code>margin: 0 auto</code>, che lo centra dividendo a metà lo spazio che avanza. Il container serve a <strong>non far allargare</strong> il contenuto, non a restringerlo: sugli schermi piccoli non deve fare niente. (D §2; P 4-7)</p></aside>
+<figure class="code numbered"><figcaption><span>HTML</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&lt;<span class="t-kw">body</span>&gt;</span><span class="ln">    &lt;<span class="t-kw">div</span> class=&quot;container&quot;&gt;</span><span class="ln">        <span class="t-com">&lt;<span class="t-kw">!--</span> altri elementi... --&gt;</span></span><span class="ln">    &lt;/<span class="t-kw">div</span>&gt;</span><span class="ln">&lt;/<span class="t-kw">body</span>&gt;</span></code></pre></figure>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">.container {</span><span class="ln">    max-width: 900px;</span><span class="ln">    margin: 0 auto;</span><span class="ln">}</span></code></pre></figure>
+<p>Le slide lo descrivono come un elemento HTML "invisibile" che contiene tutti gli altri (P 4) e spiegano che "il margin auto dice al browser di distribuire ai lati (in maniera equa) lo spazio rimanente tra il container e il resto della finestra" (P 6). Come funziona (D §2):</p>
+<ul><li>finestra <strong>più stretta</strong> del <code>max-width</code>: il container si comporta come un block qualunque ed è largo quanto la finestra;</li><li>finestra <strong>più larga</strong>: il container si ferma alla sua misura massima e lo spazio in più diventa margine, metà a sinistra e metà a destra.</li></ul>
+<h3 id="perché-max-width-e-non-width">Perché <code>max-width</code> e non <code>width</code></h3>
+<p>Con <code>width: 1200px</code> la misura è <strong>fissa</strong>. Su uno schermo largo il risultato è identico a <code>max-width</code>, "ed è per questo che l'errore è così comune". Ma quando la finestra è più stretta di 1200px il container non si stringe: esce dalla finestra e compare la <strong>barra di scorrimento orizzontale</strong>. Su un telefono vuol dire una pagina da spostare col dito a destra e a sinistra (D §2; P 7: "La max-width è utile per non far apparire la barra di scorrimento laterale").</p>
+<h3 id="perché-px-e-non">Perché px e non %</h3>
+<p><code>width: 80%</code> sembra una buona idea, perché si adatta alla finestra. Ma una percentuale <strong>restringe sempre</strong>, anche quando non serve: su un monitor da 1920px l'80% sono 1536px, ancora troppi per un testo; su un telefono da 375px sono 300px, e 75px di schermo, già piccolo, restano vuoti. Un <code>max-width</code> in pixel interviene <strong>solo quando lo spazio è troppo</strong> (D §2; P 7: in percentuale il container "mangerebbe" spazio inutile quando la finestra è piccola).</p>
+<div class="table-wrap"><table><thead><tr><th>Regola sul container</th><th>Schermo largo (1920px)</th><th>Telefono (375px)</th></tr></thead><tbody><tr><td><code>width: 1200px</code></td><td>1200px, centrato</td><td><strong>Esce dalla finestra: barra orizzontale</strong></td></tr><tr><td><code>width: 80%</code></td><td>1536px (troppo)</td><td><strong>300px: 75px sprecati</strong></td></tr><tr><td><code>max-width: 1200px</code></td><td>1200px, centrato</td><td>375px, tutta la larghezza</td></tr></tbody></table></div>
+<p>Il laboratorio "Allarga la finestra" confronta le tre regole con un cursore. Nello stato iniziale (finestra 1000px, <code>max-width: 1200px</code>): "La finestra è più stretta di 1200px: il container si adatta e prende tutto lo spazio, senza barra orizzontale." (L)</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"<strong>Ricorda.</strong> Il container serve a <strong>non far allargare</strong> il contenuto, non a restringerlo. Quanto spazio resta tra il bordo e il contenuto non conta." (L; P 7: "La distanza tra il bordo della finestra e i contenuti non è importante.")</p></aside>
+<h3 id="il-padding-e-gli-sfondi-a-tutta-larghezza">Il padding e gli sfondi a tutta larghezza</h3>
+<p>Quando la finestra è più stretta del container, il contenuto tocca i bordi dello schermo. Un <code>padding: 0 16px</code> tiene il testo staccato dal bordo; con il reset <code>box-sizing: border-box</code> il padding sta <strong>dentro</strong> il <code>max-width</code> (D §2).</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Il container va <strong>dentro</strong> header, main e footer, <strong>non al loro posto</strong>. Così lo sfondo dell'header continua da un bordo all'altro dello schermo, mentre il suo contenuto si ferma alla stessa misura di quello del main. Usando la stessa classe <code>.container</code> in tutti e tre, logo, testo e footer partono tutti dallo stesso bordo sinistro. (D §2)</p></aside>
+<figure class="code numbered"><figcaption><span>HTML</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&lt;<span class="t-kw">header</span> class=&quot;topbar&quot;&gt;</span><span class="ln">    &lt;<span class="t-kw">div</span> class=&quot;container&quot;&gt;</span><span class="ln">        &lt;<span class="t-kw">span</span> class=&quot;logo&quot;&gt;Logo&lt;/<span class="t-kw">span</span>&gt;</span><span class="ln">    &lt;/<span class="t-kw">div</span>&gt;</span><span class="ln">&lt;/<span class="t-kw">header</span>&gt;</span><span class="ln">&lt;<span class="t-kw">main</span>&gt;</span><span class="ln">    &lt;<span class="t-kw">div</span> class=&quot;container&quot;&gt;</span><span class="ln">        &lt;<span class="t-kw">h1</span>&gt;Il mio blog&lt;/<span class="t-kw">h1</span>&gt;</span><span class="ln">        &lt;<span class="t-kw">p</span>&gt;...&lt;/<span class="t-kw">p</span>&gt;</span><span class="ln">    &lt;/<span class="t-kw">div</span>&gt;</span><span class="ln">&lt;/<span class="t-kw">main</span>&gt;</span></code></pre></figure>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">.container {</span><span class="ln">    max-width: 1200px;   /* oltre questa misura non cresce */</span><span class="ln">    margin: 0 auto;      /* lo spazio che avanza va metà a sinistra e metà a destra */</span><span class="ln">    padding: 0 16px;     /* sugli schermi stretti il testo non tocca il bordo */</span><span class="ln">}</span><span class="ln"> </span><span class="ln">.topbar {</span><span class="ln">    background-color: #2c3e50;   /* lo sfondo resta a tutta larghezza */</span><span class="ln">}</span></code></pre></figure>
+<ul><li><strong>HTML</strong>: due container, uno dentro l'header e uno dentro il main, con la <strong>stessa</strong> classe.</li><li><strong>CSS righe 1-5</strong>: le tre regole del container.</li><li><strong>CSS righe 7-9</strong>: lo sfondo è sull'<strong>header</strong>, che è largo quanto la finestra: va da bordo a bordo, mentre il logo si ferma al container.</li></ul>
+<figure class="code numbered"><figcaption><span>Testo</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">┌──────────────── header (sfondo scuro, tutta la finestra) ────────────────┐</span><span class="ln">│            ┌──────── .container (max 1200px) ────────┐                   │</span><span class="ln">│            │ Logo                                    │                   │</span><span class="ln">│            └─────────────────────────────────────────┘                   │</span><span class="ln">└──────────────────────────────────────────────────────────────────────────┘</span><span class="ln">             ┌──────── .container (max 1200px) ────────┐</span><span class="ln">             │ Il mio blog                             │   ◄── stesso bordo</span><span class="ln">             │ testo...                                │       sinistro</span><span class="ln">             └─────────────────────────────────────────┘</span></code></pre></figure>
+<h3 id="come-si-sceglie-la-misura">Come si sceglie la misura</h3>
+<p>Non esiste un numero giusto, ma si parte dalle larghezze tipiche degli schermi, chiamate <strong>breakpoint</strong>: circa <strong>576px</strong> (telefoni grandi), <strong>768px</strong> (tablet), <strong>992px</strong> (portatili piccoli), <strong>1200px</strong> e <strong>1400px</strong> (desktop e monitor larghi). Molti framework, tra cui Bootstrap (capitolo 12), usano proprio questi valori. Per un sito con card e colonne si sceglie di solito una misura vicina a <strong>1140-1200px</strong>; per una pagina fatta soprattutto di testo si sta più stretti, per restare intorno agli 80 caratteri per riga (D §2).</p>
+<p>"Per ora scegli un solo valore. Con le <strong>media query</strong> potrai dare al container una misura diversa per ogni breakpoint." (D §2; P 8: "scopriremo anche che possiamo ridefinirla a seconda dello spazio a disposizione")</p>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>Container</strong>: un <code>div</code> che avvolge il contenuto con <code>max-width</code> e <code>margin: 0 auto</code>.</li><li><strong>Barra di scorrimento orizzontale</strong>: compare quando qualcosa è più largo della finestra; su un telefono è da evitare.</li><li><strong>Breakpoint</strong>: una larghezza tipica di schermo (576, 768, 992, 1200, 1400px) usata come riferimento.</li></ul>
+<hr>
+<h2 id="83-incolonnare-le-card">8.3 Incolonnare le card</h2>
+<p><strong>Fonti:</strong> D §3; P 10-13; L ("Le colonne", Slide 10-13, laboratorio "Quante per riga?").</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Per avere delle card che si affiancano quando c'è spazio e vanno a capo quando finisce, <strong>senza media query</strong>, servono quattro regole. Sul <strong>genitore</strong>: <code>display: flex</code> e <code>flex-wrap: wrap</code>. Sulla <strong>card</strong>: <code>flex-basis</code>, quanto vorrebbe essere larga (per esempio un terzo della riga), e <code>min-width</code>, la misura sotto la quale non scende. Quando un terzo della riga è meno della <code>min-width</code>, la card non ci sta più e va a capo. (D §3)</p></aside>
+<div class="table-wrap"><table><thead><tr><th>Dove</th><th>Regola</th><th>Ruolo (L, "I quattro passi")</th></tr></thead><tbody><tr><td>Genitore</td><td><code>display: flex</code></td><td>Sul <strong>genitore</strong> delle card, non sulle card</td></tr><tr><td>Genitore</td><td><code>flex-wrap: wrap</code></td><td>Le card che non ci stanno vanno sotto, invece di stringersi</td></tr><tr><td>Card</td><td><code>flex-basis: calc(100% / 3)</code></td><td>Ogni card vuole un terzo della riga</td></tr><tr><td>Card</td><td><code>min-width: 350px</code></td><td>La soglia: quando un terzo diventa meno di così, la card va a capo</td></tr></tbody></table></div>
+<figure class="code numbered"><figcaption><span>HTML</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&lt;<span class="t-kw">div</span> class=&quot;container&quot;&gt;</span><span class="ln">    &lt;<span class="t-kw">div</span> class=&quot;cards&quot;&gt;</span><span class="ln">        &lt;<span class="t-kw">div</span> class=&quot;card&quot;&gt;...&lt;/<span class="t-kw">div</span>&gt;</span><span class="ln">        &lt;<span class="t-kw">div</span> class=&quot;card&quot;&gt;...&lt;/<span class="t-kw">div</span>&gt;</span><span class="ln">        &lt;<span class="t-kw">div</span> class=&quot;card&quot;&gt;...&lt;/<span class="t-kw">div</span>&gt;</span><span class="ln">    &lt;/<span class="t-kw">div</span>&gt;</span><span class="ln">&lt;/<span class="t-kw">div</span>&gt;</span></code></pre></figure>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">.cards {</span><span class="ln">    display: flex;</span><span class="ln">    flex-wrap: wrap;               /* quando non ci stanno, vanno a capo */</span><span class="ln">}</span><span class="ln"> </span><span class="ln">.card {</span><span class="ln">    flex-basis: calc(100% / 3);    /* vorrebbe essere un terzo della riga */</span><span class="ln">    min-width: 250px;              /* ma non scende mai sotto 250px */</span><span class="ln">    flex-grow: 1;                  /* lo spazio che avanza nella riga se lo dividono */</span><span class="ln">}</span></code></pre></figure>
+<aside class="box box-fonti"><div class="box-label"><span aria-hidden="true">⚖️</span> Fonti diverse</div><p>Il genitore delle card ha nomi diversi: <code>.cards</code> nella dispensa, <code>.card-deck</code> nelle slide, <code>.row</code> nel live coding (L: "nel live coding si chiama .row, nelle slide .card-deck"). E la soglia cambia: <code>min-width: 250px</code> nella dispensa, 350px nel laboratorio, "TOTpx" (un valore da scegliere) nelle slide (P 12). Sono esempi: il nome e la misura li scegli tu.</p></aside>
+<h3 id="calc"><code>calc()</code></h3>
+<p>Per dire "un terzo della riga" si usa <strong><code>calc()</code></strong>, una funzione che fa un calcolo e lo lascia risolvere al browser. Dentro puoi usare <code>+</code>, <code>-</code>, <code>*</code> e <code>/</code> e <strong>mescolare unità diverse</strong>, come <code>%</code> e <code>px</code>. <code>calc(100% / 3)</code> vale esattamente un terzo, mentre <code>33.33%</code> è solo un'approssimazione (D §3).</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"<strong>Prima e dopo <code>+</code> e <code>-</code> serve uno spazio</strong>, altrimenti il browser non capisce e scarta tutta la dichiarazione." (D §3)</p></aside>
+<p><em>Verificato nel browser:</em> <code>flex-basis: calc(100%/3-16px)</code> viene scartata (il valore calcolato resta <code>auto</code>), mentre <code>calc(100% / 3 - 16px)</code> è valida.</p>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Perché proprio <code>+</code> e <code>-</code>? Senza spazi, <code>3-16px</code> può essere letto come il numero <code>3</code> seguito dal numero negativo <code>-16px</code>, e il browser non sa come unirli. Per <code>*</code> e <code>/</code> lo spazio non è obbligatorio, ma metterlo sempre è più semplice e più leggibile.</p></aside>
+<h3 id="come-decide-quante-card-per-riga">Come decide quante card per riga</h3>
+<p>Prendi tre card con <code>flex-basis: calc(100% / 3)</code> e <code>min-width: 250px</code> (D §3):</p>
+<div class="table-wrap"><table><thead><tr><th>Contenitore</th><th>Un terzo</th><th>Confronto con 250px</th><th>Card per riga</th></tr></thead><tbody><tr><td>900px</td><td>300px</td><td>Più della min-width</td><td><strong>3</strong></td></tr><tr><td>600px</td><td>200px</td><td>Meno: la card resta 250px; due occupano 500px, la terza va a capo</td><td><strong>2</strong> (+1 sotto)</td></tr><tr><td>400px</td><td>133px</td><td>Meno: ci sta una sola card da 250px</td><td><strong>1</strong></td></tr></tbody></table></div>
+<p>"Il numero di colonne cambia da solo: lo decidono la <code>flex-basis</code> e la <code>min-width</code>, non lo scrivi da nessuna parte." (D §3) <em>Verificato nel browser:</em> 3, poi 2 · 1, poi 1 · 1 · 1.</p>
+<p>Il laboratorio "Quante per riga?" chiede di indovinare prima: con <code>min-width: 350px</code> e un container da 1200px, "Un terzo di 1200px fa 400px. Non è sotto i 350px: tre per riga. La terza va a capo quando lo spazio scende sotto 3 × 350 = 1050px." (L)</p>
+<h3 id="e-flex-shrink">E <code>flex-shrink</code>?</h3>
+<aside class="box box-fonti"><div class="box-label"><span aria-hidden="true">⚖️</span> Fonti diverse</div><p>Le slide mettono sulle card anche <strong><code>flex-shrink: 0</code></strong> (P 12-15). La dispensa e il laboratorio spiegano che <strong>non serve</strong>: "<code>flex-shrink</code> permette a un item di stringersi, ma <strong>mai sotto la sua min-width</strong>. E con <code>flex-wrap: wrap</code> la card va a capo prima ancora di doversi stringere. Puoi lasciarlo o toglierlo: il risultato è lo stesso" (D §3; L: "Toglierlo o lasciarlo non cambia niente"; A: "con min-width non serve flex-shrink: 0"). <em>Verificato nel browser:</em> in un contenitore da 600px, con e senza <code>flex-shrink: 0</code>, la disposizione è identica (2 · 1, card da 250px).</p></aside>
+<p>C'è <strong>un solo caso</strong> in cui una card esce dal contenitore: quando la <code>min-width</code> è <strong>più larga del contenitore</strong> stesso. Per questo va scelta più piccola dello schermo più stretto che vuoi supportare: "su un telefono da 320px, tolto il padding del container, restano meno di 300px" (D §3). Il laboratorio fa l'esempio opposto: "con 350px di <code>min-width</code> e 24px di padding per lato, su un telefono largo 360px la card esce" (L, problemi comuni).</p>
+<h3 id="alte-uguali-e-righe-piene">Alte uguali e righe piene</h3>
+<p>Il default di <code>align-items</code> è <code>stretch</code>, quindi <strong>le card della stessa riga sono alte uguali</strong> anche con testi di lunghezza diversa. <strong>Le righe diverse invece no</strong>: ogni riga è alta quanto la sua card più alta (D §3). Il laboratorio lo chiama "Altezze uguali gratis" (L).</p>
+<p>Con il contenitore a 600px, due card da 250px lasciano 100px vuoti a destra. Con <strong><code>flex-grow: 1</code></strong> le card della riga si dividono lo spazio che avanza e la riga si riempie: <strong>due card da 300px</strong>. E la card rimasta da sola nell'ultima riga si allarga su tutta la riga (D §3). <em>Verificato nel browser:</em> 300, 300 e 600px.</p>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Il conto dei 300px: la <code>flex-basis</code> di ogni card è 200px (un terzo di 600), lo spazio libero della riga è 600 − 200 − 200 = 200px, e con <code>flex-grow: 1</code> ognuna ne prende metà. La <code>min-width</code> serve solo a decidere <strong>quante card stanno nella riga</strong>; una volta deciso, la crescita parte dalla basis.</p></aside>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"Una sola riga con tutte le card, non più righe separate" (A). Il laboratorio spiega perché: "Hai diviso le card in più genitori, per esempio una riga da tre e una da tre. Ogni genitore va a capo per conto suo e lascia una card sola. <strong>Metti tutte le card nello stesso genitore.</strong>" (L, problemi comuni)</p></aside>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>Incolonnamento</strong>: disporre le card in colonne affiancate.</li><li><strong><code>calc()</code></strong>: funzione che fa un calcolo con unità diverse; spazi obbligatori attorno a <code>+</code> e <code>-</code>.</li><li><strong><code>min-width</code> come soglia</strong>: la misura sotto la quale la card non scende, e quindi va a capo.</li></ul>
+<hr>
+<h2 id="84-il-gap-e-la-formula">8.4 Il gap e la formula</h2>
+<p><strong>Fonti:</strong> D §4; P 14-18; L ("Il gap e la formula", Slide 14-18, laboratorio "Fai il conto della slide").</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Il <code>gap</code> <strong>non viene tolto</strong> dalla larghezza delle card: <strong>si aggiunge</strong>. Se ogni card è un terzo della riga, tre terzi più due gap fanno più del 100%, e la terza card va a capo. La soluzione è togliere a ogni card la sua parte di gap, con una formula. (D §4)</p></aside>
+<h3 id="il-conto">Il conto</h3>
+<p>Contenitore da 900px, tre card con <code>flex-basis: calc(100% / 3)</code> e <code>gap: 15px</code> (D §4; P 17):</p>
+<ul><li>le card sono larghe 300px: 300 + 15 + 300 + 15 + 300 = <strong>930px</strong>, che non entrano in 900;</li><li>la terza va a capo e nella prima riga restano due card, con uno spazio vuoto a destra.</li></ul>
+<p><em>Verificato nel browser:</em> sei card si dispongono <strong>2 · 2 · 2</strong>, larghe 300px. È anche lo stato iniziale del laboratorio ("card per riga nel browser: <strong>2 · 2 · 2</strong>", L).</p>
+<p>Tra tre colonne ci sono <strong>due</strong> spazi: in generale <strong>gli spazi sono il numero di colonne meno uno</strong>. I due gap valgono in tutto 30px, da dividere tra le tre card: 10px a testa (D §4).</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p><strong>La formula</strong> (D §4; P 16 la chiama "la formula magica"):</p>
+<figure class="code numbered"><figcaption><span>Testo</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">larghezza di una card = spazio totale / colonne - (gap × spazi) / colonne</span><span class="ln">spazi = colonne - 1</span></code></pre></figure></aside>
+<p>Con i numeri dell'esempio: 900 / 3 − (15 × 2) / 3 = 300 − 10 = <strong>290px</strong>. Verifica: 290 + 15 + 290 + 15 + 290 = 900 (D §4; P 17-18). <em>Verificato nel browser:</em> con la formula le sei card si dispongono 3 · 3, larghe 290px.</p>
+<div class="table-wrap"><table><thead><tr><th>Colonne</th><th>Conto (900px, gap 15px)</th><th>Card</th><th>In CSS</th></tr></thead><tbody><tr><td>2</td><td>450 − 15 / 2</td><td>442,5px</td><td><code>calc(100% / 2 - 15px / 2)</code></td></tr><tr><td>3</td><td>300 − 30 / 3</td><td>290px</td><td><code>calc(100% / 3 - (15px * 2) / 3)</code></td></tr><tr><td>4</td><td>225 − 45 / 4</td><td>213,75px</td><td><code>calc(100% / 4 - (15px * 3) / 4)</code></td></tr></tbody></table></div>
+<p><em>Verificato nel browser:</em> 442.5, 290 e 213.75px.</p>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">.cards {</span><span class="ln">    display: flex;</span><span class="ln">    flex-wrap: wrap;</span><span class="ln">    gap: 20px;</span><span class="ln">}</span><span class="ln"> </span><span class="ln">.card {</span><span class="ln">    flex-basis: calc(100% / 3 - (20px * 2) / 3);   /* 3 colonne, 2 spazi da 20px */</span><span class="ln">    min-width: 250px;</span><span class="ln">    flex-grow: 1;</span><span class="ln">}</span></code></pre></figure>
+<p>In CSS lo "spazio totale" è <code>100%</code>, cioè la larghezza del contenitore: così la formula funziona con qualunque larghezza, non solo con 900px. "Se cambi il gap, ricordati di cambiarlo in <strong>due posti</strong>: nella regola <code>gap</code> del genitore e nel <code>calc()</code> della card." (D §4)</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Due avvertenze della dispensa (D §4):</p>
+<ul><li>con la <code>min-width</code> il gap conta anche nella soglia per andare a capo: tre card stanno in riga solo se tre volte la min-width più due gap entrano nel contenitore;</li><li>"<strong>Attenzione con <code>flex-grow: 1</code>: nasconde l'errore.</strong> Le card riempiono comunque la riga e non vedi spazi vuoti, ma le colonne sono due invece di tre." Per questo nel laboratorio <code>flex-grow</code> è spento.</li></ul></aside>
+<p>Il live coding usava un gap di 24px: <code>calc(100% / 3 - 48px / 3)</code>. "Stessa formula, numeri diversi." (L)</p>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Nel capitolo 10 vedrai che CSS Grid, con l'unità <code>fr</code>, toglie il gap da solo: "con fr non serve la formula del gap" (A, 07/11). La formula resta utile con Flexbox, che è lo strumento di questa lezione.</p></aside>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>Formula del gap</strong>: larghezza card = spazio totale / colonne − (gap × spazi) / colonne, con spazi = colonne − 1.</li></ul>
+<hr>
+<h2 id="85-errori-comuni">8.5 Errori comuni</h2>
+<p><strong>Fonti:</strong> D §5; L ("Problemi comuni").</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"Quasi tutti questi errori a schermo largo non si vedono. Prima di consegnare, stringi la finestra fino a 360px e allargala a tutto schermo, con l'inspector aperto: cerca la barra orizzontale e le card che vanno a capo troppo presto." (D §5)</p></aside>
+<div class="table-wrap"><table><thead><tr><th>Errore (D §5, L)</th><th>Cosa succede</th><th>Correzione</th></tr></thead><tbody><tr><td><code>width</code> al posto di <code>max-width</code></td><td>Sotto quella misura compare la barra orizzontale</td><td><code>max-width</code></td></tr><tr><td>Container in percentuale</td><td>Restringe anche sul telefono</td><td><code>max-width</code> in px</td></tr><tr><td>Manca <code>margin: 0 auto</code></td><td>Il container si ferma alla sua misura ma resta attaccato a sinistra</td><td><code>margin: 0 auto</code></td></tr><tr><td>Manca <code>max-width</code> (con <code>margin: 0 auto</code>)</td><td>Il container è largo quanto la finestra: niente spazio da dividere</td><td>Servono tutte e due le regole (L)</td></tr><tr><td>Manca la <code>min-width</code></td><td>Le card restano un terzo della riga: sul telefono strisce strettissime</td><td><code>min-width</code> sulla card</td></tr><tr><td>Manca <code>flex-wrap: wrap</code></td><td>Le card non vanno a capo ed escono dal contenitore</td><td><code>flex-wrap: wrap</code></td></tr><tr><td><code>gap</code> senza formula</td><td>L'ultima card della riga va a capo</td><td>La formula nella <code>flex-basis</code></td></tr><tr><td><code>calc()</code> senza spazi</td><td>La dichiarazione è scartata (barrata nell'inspector)</td><td>Spazi attorno a <code>+</code> e <code>-</code></td></tr><tr><td><code>display: flex</code> sulle card o sul container</td><td>In fila vanno le cose sbagliate</td><td>Sul <strong>genitore diretto</strong> delle card (L)</td></tr><tr><td>Card divise in più genitori</td><td>Ogni riga va a capo per conto suo e lascia buchi</td><td>Un solo genitore per tutte le card (L)</td></tr><tr><td>Card con <code>height</code> o <code>align-items</code> diverso da stretch</td><td>Altezze diverse</td><td>Togli; per un'altezza minima <code>min-height</code> (L)</td></tr><tr><td>Reset mancante</td><td>Padding e bordi si sommano alla larghezza e la terza card va a capo</td><td>Reset con <code>border-box</code> (L)</td></tr></tbody></table></div>
+<hr>
+<h2 id="86-esercizi">8.6 Esercizi</h2>
+<p>Gli esercizi <strong>(D)</strong> vengono dalla dispensa, <strong>(aggiunto)</strong> sono stati scritti per il manuale.</p>
+<h3 id="esercizio-1-le-righe-lunghe-d">Esercizio 1 · Le righe lunghe (D)</h3>
+<p>Crea una pagina con un titolo e tre paragrafi lunghi (con Emmet scrivi <code>p&gt;lorem80</code> e premi Tab). Aprila con la finestra a 512px, poi a tutto schermo. Nei due casi, con l'inspector, controlla quanto è largo un paragrafo e conta più o meno quante parole stanno su una riga.</p>
+<details>
+<summary>Soluzione commentata</summary>
+<p>"Il paragrafo è largo quanto il <code>body</code>: circa 500px nel primo caso, quasi tutta la larghezza dello schermo nel secondo. A 512px su una riga stanno una decina di parole, a tutto schermo anche trenta o quaranta. Non hai scritto nessuna regola sbagliata: è il comportamento normale dei block. Per questo serve una regola in più." (D §1)</p>
+</details>
+<h3 id="esercizio-2-il-blog-con-il-container-d">Esercizio 2 · Il blog con il container (D)</h3>
+<p>Riprendi la pagina dell'esercizio 1. Metti titolo e paragrafi in un container largo al massimo 720px, centrato, con 16px di spazio a destra e a sinistra. Poi aggiungi in cima un <code>header</code> con lo sfondo scuro <strong>a tutta larghezza</strong> e dentro il nome del blog, che deve partire dallo stesso bordo sinistro dei paragrafi. Controlla a 512px che non compaia la barra orizzontale, e a tutto schermo che il testo si fermi.</p>
+<details>
+<summary>Soluzione commentata</summary>
+<figure class="code numbered"><figcaption><span>HTML</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&lt;<span class="t-kw">header</span> class=&quot;topbar&quot;&gt;</span><span class="ln">    &lt;<span class="t-kw">div</span> class=&quot;container&quot;&gt;Il mio blog&lt;/<span class="t-kw">div</span>&gt;</span><span class="ln">&lt;/<span class="t-kw">header</span>&gt;</span><span class="ln">&lt;<span class="t-kw">main</span> class=&quot;container&quot;&gt;</span><span class="ln">    &lt;<span class="t-kw">h1</span>&gt;Titolo&lt;/<span class="t-kw">h1</span>&gt;</span><span class="ln">    &lt;<span class="t-kw">p</span>&gt;...&lt;/<span class="t-kw">p</span>&gt;</span><span class="ln">&lt;/<span class="t-kw">main</span>&gt;</span></code></pre></figure>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">.container {</span><span class="ln">    max-width: 720px;</span><span class="ln">    margin: 0 auto;</span><span class="ln">    padding: 0 16px;</span><span class="ln">}</span><span class="ln"> </span><span class="ln">.topbar {</span><span class="ln">    padding: 16px 0;</span><span class="ln">    background-color: #2c3e50;</span><span class="ln">    color: white;</span><span class="ln">}</span></code></pre></figure>
+<p>"Il container dell'header sta <strong>dentro</strong> l'header: lo sfondo è dell'header, che è largo quanto la finestra, mentre il testo segue il container. Sul <code>main</code> la classe può stare direttamente sull'elemento, perché il main non ha uno sfondo da allargare. Le due regole sono le stesse, quindi i due bordi sinistri coincidono." (D §2)</p>
+</details>
+<h3 id="esercizio-3-la-galleria-dei-prodotti-d">Esercizio 3 · La galleria dei prodotti (D)</h3>
+<p>Crea una galleria con sei <code>div</code> di classe <code>prodotto</code>, ognuno con un nome e una riga di testo. Quando c'è spazio devono stare tre per riga; quando la finestra si stringe devono passare a due e poi a uno per riga, senza mai diventare più stretti di 200px. Le righe devono essere sempre piene, senza spazi vuoti a destra.</p>
+<details>
+<summary>Soluzione commentata</summary>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">.galleria {</span><span class="ln">    display: flex;</span><span class="ln">    flex-wrap: wrap;</span><span class="ln">}</span><span class="ln"> </span><span class="ln">.prodotto {</span><span class="ln">    flex-basis: calc(100% / 3);</span><span class="ln">    min-width: 200px;</span><span class="ln">    flex-grow: 1;                  /* righe sempre piene */</span><span class="ln">    padding: 16px;</span><span class="ln">    border: 1px solid #cccccc;</span><span class="ln">}</span></code></pre></figure>
+<p>"A 512px un terzo della riga è meno di 200px: due prodotti occupano 400px e il terzo va a capo, poi <code>flex-grow</code> allarga i due per riempire la riga. Sotto i 400px circa ne resta uno per riga. Senza <code>flex-grow: 1</code> le misure sarebbero giuste, ma a destra di ogni riga resterebbe uno spazio vuoto." (D §3)</p>
+</details>
+<h3 id="esercizio-4-quattro-card-da-1000px-d">Esercizio 4 · Quattro card da 1000px (D)</h3>
+<p>Un contenitore è largo 1000px e vuoi quattro card per riga con un <code>gap</code> di 20px. Quanto deve essere larga ogni card? Scrivi la <code>flex-basis</code> con <code>calc()</code>, poi verifica nell'inspector, con il contenitore a <code>width: 1000px</code>, che le quattro card stiano nella stessa riga.</p>
+<details>
+<summary>Soluzione commentata</summary>
+<p>Quattro colonne hanno tre spazi: 1000 / 4 − (20 × 3) / 4 = 250 − 15 = <strong>235px</strong>. Verifica: 4 × 235 + 3 × 20 = 940 + 60 = 1000 (D §4).</p>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">.card {</span><span class="ln">    flex-basis: calc(100% / 4 - (20px * 3) / 4);</span><span class="ln">}</span></code></pre></figure>
+<p><em>Verificato nel browser:</em> quattro card nella stessa riga, larghe 235px.</p>
+</details>
+<h3 id="esercizio-5-la-compagna-e-la-barra-orizzontale-d">Esercizio 5 · La compagna e la barra orizzontale (D)</h3>
+<p>Una compagna vuole tre card per riga su desktop e una sotto l'altra sul telefono, dentro un container centrato. Su desktop sembra quasi tutto a posto, ma sul telefono compare la barra orizzontale e le card non vanno mai a capo. Trova gli errori e correggili.</p>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">.container {</span><span class="ln">    width: 1100px;</span><span class="ln">    margin: 0 auto;</span><span class="ln">}</span><span class="ln"> </span><span class="ln">.cards {</span><span class="ln">    display: flex;</span><span class="ln">    gap: 24px;</span><span class="ln">}</span><span class="ln"> </span><span class="ln">.card {</span><span class="ln">    flex-basis: calc(100%/3-16px);</span><span class="ln">}</span></code></pre></figure>
+<details>
+<summary>Soluzione commentata</summary>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">.container {</span><span class="ln">    max-width: 1100px;                            /* non width: sotto 1100px si stringe */</span><span class="ln">    margin: 0 auto;</span><span class="ln">    padding: 0 16px;</span><span class="ln">}</span><span class="ln"> </span><span class="ln">.cards {</span><span class="ln">    display: flex;</span><span class="ln">    flex-wrap: wrap;                              /* senza, non vanno mai a capo */</span><span class="ln">    gap: 24px;</span><span class="ln">}</span><span class="ln"> </span><span class="ln">.card {</span><span class="ln">    flex-basis: calc(100% / 3 - (24px * 2) / 3);  /* spazi attorno a - */</span><span class="ln">    min-width: 260px;                             /* la soglia per andare a capo */</span><span class="ln">    flex-grow: 1;</span><span class="ln">}</span></code></pre></figure>
+<p>"Gli errori erano quattro: <code>width</code> invece di <code>max-width</code>, niente <code>flex-wrap</code>, niente <code>min-width</code> e il <code>calc()</code> senza spazi, che il browser scartava. Il 16px invece era giusto: (24 × 2) / 3 fa proprio 16, ma scritto con la formula si capisce da dove viene." (D §5)</p>
+</details>
+<h3 id="esercizio-6-prevedi-le-colonne-aggiunto">Esercizio 6 · Prevedi le colonne (aggiunto)</h3>
+<p>Card con <code>flex-basis: calc(100% / 3 - (20px * 2) / 3)</code>, <code>min-width: 280px</code>, <code>gap: 20px</code>, senza <code>flex-grow</code>. Quante card per riga con un contenitore da 1000px? E da 700px? E da 500px?</p>
+<details>
+<summary>Soluzione commentata</summary>
+<ul><li><strong>1000px</strong>: la basis è 1000 / 3 − 40 / 3 = 320px, più della min-width: <strong>3</strong> per riga (3 × 320 + 2 × 20 = 1000).</li><li><strong>700px</strong>: la basis sarebbe 220px, sotto la min-width: ogni card è 280px. Due card + un gap = 580px; tre = 880px, troppo: <strong>2</strong> per riga, con 120px vuoti a destra (senza <code>flex-grow</code>).</li><li><strong>500px</strong>: due card + gap = 580px, più di 500: <strong>1</strong> per riga.</li></ul>
+<p>Regola pratica: con la min-width, n card stanno in riga se n × min-width + (n − 1) × gap ≤ contenitore (la seconda avvertenza della dispensa, D §4).</p>
+</details>
+<h3 id="esercizio-da-soli-pricing-plan-d-r-l-soluzione-aggiunta">Esercizio da soli · Pricing Plan (D, R, L; soluzione aggiunta)</h3>
+<p>È l'esercizio della giornata, repository <code>htmlcss-pricing-plan</code> (fork e clone del tuo fork, capitolo 3). Una pagina con <strong>tre piani prezzo</strong>: sul telefono le card stanno una sotto l'altra; man mano che lo spazio cresce si affiancano, fino a tre colonne su desktop. "Si fa con quello che abbiamo visto a lezione: container, <code>flex-wrap</code>, <code>gap</code> e <code>calc()</code>. <strong>Niente media query</strong>" (R). Font: un generico <code>sans-serif</code>; icone: Bootstrap Icons (spunta, croce, interruttore) (R).</p>
+<p>Nel repository ci sono gli screenshot (mobile, desktop e tablet con i bonus) e un file facoltativo <code>index_scheletro.html</code> con la struttura HTML già pronta: "copialo in <code>index.html</code> e passa al CSS" (R, L).</p>
+<div class="table-wrap"><table><thead><tr><th>Passo</th><th>Obiettivo</th><th>Come verifichi</th></tr></thead><tbody><tr><td>Struttura (L)</td><td>Titolo, sottotitolo, selettore Monthly/Yearly e le tre card (nome, prezzo, pulsante, lista delle feature)</td><td>Senza CSS tutto in colonna, nell'ordine degli screenshot; le tre card hanno lo stesso genitore</td></tr><tr><td>Container (D, L)</td><td>Centrato, si ferma a una misura; sugli schermi stretti usa tutta la larghezza</td><td>A tutto schermo il contenuto resta in mezzo; a 360px nessuna barra orizzontale, testo staccato dal bordo</td></tr><tr><td>In colonna sul telefono (D)</td><td>A 512px le tre card sono impilate e larghe quanto il container</td><td>Il genitore delle card ha il badge <code>flex</code></td></tr><tr><td>Fino a tre colonne (D, L)</td><td>Allargando, prima due e poi tre per riga</td><td>Da stretta a larga: 1 → 2 → 3, senza media query</td></tr><tr><td>Spazio tra le card (D, L)</td><td>Uno spazio in orizzontale e tra le righe; con tre colonne la riga è piena</td><td>Card × 3 + 2 gap = larghezza interna del contenitore</td></tr><tr><td>Card alte uguali (D)</td><td>Le card della stessa riga sono alte uguali</td><td>Con tre feature in più al piano Pro, anche le altre due crescono</td></tr><tr><td>Dentro le card (L)</td><td>Prezzo al centro con <code>$</code> e <code>/mo</code> più piccoli; icone allineate al testo; card centrale viola con colori invertiti</td><td>Confronto con lo screenshot desktop</td></tr><tr><td>Bonus 1</td><td>Con due card per riga, la terza prende tutta la riga</td><td>A larghezza "da tablet", come lo screenshot</td></tr><tr><td>Bonus 2</td><td>Quando una card è larga quanto la riga, le feature si dispongono su due colonne</td><td>Solo la card larga ha la lista su due colonne</td></tr></tbody></table></div>
+<details>
+<summary>Una possibile soluzione del CSS (aggiunta)</summary>
+<p>La dispensa, il laboratorio e il README danno solo suggerimenti. Quella che segue è una soluzione scritta per il manuale, su un HTML semplificato (le card hanno classe <code>piano</code>, la lista <code>feature</code>), e verificata nel browser.</p>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">* {</span><span class="ln">    margin: 0;</span><span class="ln">    padding: 0;</span><span class="ln">    box-sizing: border-box;</span><span class="ln">}</span><span class="ln"> </span><span class="ln">body {</span><span class="ln">    font-family: sans-serif;</span><span class="ln">}</span><span class="ln"> </span><span class="ln">/* Container */</span><span class="ln">.container {</span><span class="ln">    max-width: 1140px;</span><span class="ln">    margin: 0 auto;</span><span class="ln">    padding: 0 16px;</span><span class="ln">}</span><span class="ln"> </span><span class="ln">/* Colonne: un solo genitore per le tre card */</span><span class="ln">.piani {</span><span class="ln">    display: flex;</span><span class="ln">    flex-wrap: wrap;</span><span class="ln">    gap: 24px;</span><span class="ln">}</span><span class="ln"> </span><span class="ln">.piano {</span><span class="ln">    flex-basis: calc(100% / 3 - (24px * 2) / 3);</span><span class="ln">    min-width: 280px;</span><span class="ln">    flex-grow: 1;              /* bonus 1: la terza da sola prende tutta la riga */</span><span class="ln">    padding: 24px;</span><span class="ln">    border: 1px solid #dddddd;</span><span class="ln">    border-radius: 12px;</span><span class="ln">}</span><span class="ln"> </span><span class="ln">/* Prezzo: numero grande, $ e /mo piccoli, sulla stessa linea di base */</span><span class="ln">.prezzo {</span><span class="ln">    display: flex;</span><span class="ln">    justify-content: center;</span><span class="ln">    align-items: baseline;</span><span class="ln">}</span><span class="ln"> </span><span class="ln">.prezzo .numero {</span><span class="ln">    font-size: 48px;</span><span class="ln">}</span><span class="ln"> </span><span class="ln">/* Bonus 2: le feature come card, due colonne solo se la card è larga */</span><span class="ln">.feature {</span><span class="ln">    display: flex;</span><span class="ln">    flex-wrap: wrap;</span><span class="ln">    gap: 8px 24px;</span><span class="ln">    list-style: none;</span><span class="ln">}</span><span class="ln"> </span><span class="ln">.feature li {</span><span class="ln">    flex-basis: calc(100% / 2 - 24px / 2);</span><span class="ln">    min-width: 240px;</span><span class="ln">    flex-grow: 1;</span><span class="ln">}</span><span class="ln"> </span><span class="ln">/* La card centrale viola, colori invertiti */</span><span class="ln">.piano.evidenza {</span><span class="ln">    background-color: rebeccapurple;</span><span class="ln">    color: white;</span><span class="ln">}</span></code></pre></figure>
+<ul><li><strong>Container</strong>: <code>max-width</code> in px vicino ai 1140-1200px della dispensa, centrato, con padding laterale.</li><li><strong>Colonne</strong>: le quattro regole della sezione 8.3 più la formula del gap (sezione 8.4). La <code>min-width</code> di 280px sta comoda su un telefono da 360px (360 − 32 di padding = 328px).</li><li><strong>Bonus 1</strong>: <code>flex-grow: 1</code> fa allargare la card rimasta sola.</li><li><strong>Prezzo</strong>: Flexbox dentro la card (container annidati) con <code>align-items: baseline</code> (capitolo 7).</li><li><strong>Bonus 2</strong>: "la stessa tecnica dei capitoli 3 e 4, applicata un livello più dentro: la lista è il genitore, le voci sono le card" (D, suggerimento del bonus 2). Due voci da 240px + gap stanno solo in una card larga.</li><li><code>gap: 8px 24px</code> (bonus 2) ha <strong>due valori</strong>: il primo è lo spazio tra le righe, il secondo tra le colonne.</li></ul>
+<p><em>Verificato nel browser</em> (container interno da 1108px a tutto schermo): tre card per riga larghe circa 353px; con il contenitore a 700px due per riga e la terza a tutta riga (700px), con la lista su due colonne; a 328px una per riga.</p>
+</details>
+<p><strong>Consegna:</strong> push sul tuo fork e link nel canale del corso, dicendo se hai fatto i bonus (R).</p>
+<hr>
+<h2 id="87-domande-di-verifica">8.7 Domande di verifica</h2>
+<ol><li>Perché su un monitor largo una pagina "da telefono" si stira?</li><li>Quante parole o caratteri per riga sono comodi da leggere, secondo la dispensa?</li><li>Quali sono le due regole del container?</li><li>Perché <code>max-width</code> e non <code>width</code>? Perché px e non %?</li><li>Dove va il container, se l'header ha uno sfondo a tutta larghezza?</li><li>Quali quattro regole servono per incolonnare le card?</li><li>Cosa fa la <code>min-width</code> delle card?</li><li>Serve <code>flex-shrink: 0</code> sulle card? Perché?</li><li>Perché <code>calc(100%/3-16px)</code> non funziona?</li><li>Perché con un <code>gap</code> la terza card va a capo? Scrivi la formula.</li><li>Quanto è larga ogni card con un contenitore da 1200px, 4 colonne e gap 24px?</li><li>Perché <code>flex-grow: 1</code> "nasconde l'errore" del gap?</li><li>Perché le card di una riga sono alte uguali, ma righe diverse no?</li><li>Perché non bisogna dividere le card in più genitori?</li></ol>
+<details>
+<summary>Risposte</summary>
+<ol><li>Perché gli elementi block senza larghezza occupano tutta la larghezza del genitore, e il <code>body</code> è largo quanto la finestra.</li><li>Più o meno 60-80 caratteri.</li><li><code>max-width</code> (in px) e <code>margin: 0 auto</code>.</li><li><code>width</code> fissa fa comparire la barra orizzontale sugli schermi stretti; una percentuale restringe anche sul telefono.</li><li>Dentro l'header: lo sfondo è dell'header, il contenuto segue il container.</li><li><code>display: flex</code> e <code>flex-wrap: wrap</code> sul genitore; <code>flex-basis</code> e <code>min-width</code> sulle card.</li><li>È la soglia: sotto quella misura la card non si stringe e va a capo.</li><li>No: con la <code>min-width</code> la card non scende comunque sotto quella misura, e con il wrap va a capo prima.</li><li>Mancano gli spazi attorno al <code>-</code>: il browser scarta la dichiarazione.</li><li>Perché il gap si aggiunge alla larghezza delle card. Card = spazio totale / colonne − (gap × spazi) / colonne, con spazi = colonne − 1.</li><li>1200 / 4 − (24 × 3) / 4 = 300 − 18 = 282px.</li><li>Perché le card riempiono comunque la riga: non vedi spazi vuoti, ma le colonne sono una in meno.</li><li>Per <code>align-items: stretch</code>, che vale dentro una riga; ogni riga è alta quanto la sua card più alta.</li><li>Perché ogni genitore va a capo per conto suo e lascia delle card sole.</li></ol>
+</details>
+<hr>
+<h2 id="88-riepilogo">8.8 Riepilogo</h2>
+<ul><li>Su uno schermo largo i block si stirano: serve un <strong>container</strong> con <code>max-width</code> (in px) e <code>margin: 0 auto</code>, con un <code>padding</code> laterale. Non <code>width</code> (barra orizzontale), non % (spreca spazio sul telefono).</li><li>Il container va <strong>dentro</strong> header, main e footer: sfondi a tutta larghezza, contenuti allineati.</li><li>La misura si sceglie dai <strong>breakpoint</strong> (576, 768, 992, 1200, 1400px); per card e colonne circa 1140-1200px.</li><li><strong>Incolonnare</strong>: <code>display: flex</code> + <code>flex-wrap: wrap</code> sul genitore; <code>flex-basis: calc(100% / 3)</code> + <code>min-width</code> sulle card. Le colonne cambiano da sole. <code>flex-shrink: 0</code> non serve.</li><li><code>calc()</code> mescola unità; <strong>spazi attorno a <code>+</code> e <code>-</code></strong>.</li><li>Il <strong>gap si aggiunge</strong>: card = totale / colonne − (gap × spazi) / colonne.</li><li><code>flex-grow: 1</code> riempie le righe; <code>stretch</code> rende alte uguali le card della stessa riga. <strong>Un solo genitore</strong> per tutte le card.</li></ul>
+<hr>
+<h2 id="ripasso-a-colpo-docchio">Ripasso a colpo d'occhio</h2>
+<p>Tra i materiali della lezione del 3/11 c'è anche la pagina <strong>"Container e colonne, a colpo d'occhio"</strong> (<strong>C</strong> nelle sigle): un ripasso interattivo della lezione, ambientato nel <strong>bar di Pinco Pallo</strong>. Ogni sezione spiega un'idea in una o due frasi e chiede una <strong>prova</strong> (un pulsante, un cursore, un clic sul disegno); ogni prova vale un timbro sulla "Tessera del bar di Pinco Pallo". Alla fine c'è un esempio completo da far avanzare con "Passo avanti" e un riepilogo in poche mosse.</p>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p><em>Come leggere questo ripasso.</em> Il testo estratto della pagina mostra lo <strong>stato iniziale</strong>: i risultati delle prove e il codice degli esempi "Tutto insieme" compaiono solo usando la pagina (sono negli script, file <code>.scripts.txt</code>) e qui non li riporto. Le frasi tra virgolette sono copiate dal testo della pagina; il rimando tra parentesi dice dove l'argomento è spiegato per intero in questo manuale.</p></aside>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p><em>La metafora della pagina.</em> "Il container è il bancone del bar: lungo al massimo 1200px, sempre al centro della sala." E: "Le colonne sono gli scomparti della vetrina sul bancone. Se il bancone si accorcia si stringono, e quando non ci stanno più vanno sotto."</p>
+<p>Legenda dei colori del disegno: bancone (il container), scomparto (la colonna), gap (lo spazio in mezzo). (C)</p></aside>
+<p><strong>Le sezioni della pagina, una frase ciascuna</strong></p>
+<ul><li><strong>Il bancone non si allarga</strong> (§8.2): "<code>max-width: 1200px</code>: mai più lungo di 1200px. Se la sala è più piccola, si adatta."</li><li><strong>Al centro della sala</strong> (§8.2): "<code>margin: 0 auto</code>: lo spazio che avanza si divide a metà, un pezzo per lato." E quando non avanza niente, "i margini sono 0".</li><li><strong>Flex va sul genitore</strong> (§8.3): "<code>display: flex</code> mette in fila i figli dell'elemento, non l'elemento."</li><li><strong>Quello che non ci sta, va sotto</strong> (§8.3): "<code>flex-wrap: wrap</code>: gli scomparti che non ci stanno passano alla riga sotto, invece di sbordare."</li><li><strong>Quanti per riga?</strong> (§8.3): "Ogni scomparto vuole un terzo del bancone: <code>flex-basis: calc(100% / 3)</code>. La <code>min-width</code> è la soglia: più stretto di così no, va a capo."</li><li><strong>La trappola del gap</strong> (§8.4): "<code>gap</code> mette spazio tra gli scomparti, ma quello spazio si aggiunge: tre terzi più due gap fanno più del bancone."</li><li><strong>La formula</strong> (§8.4): "Ogni scomparto restituisce la sua parte di gap" con <code>calc(100% / colonne - (gap × spazi) / colonne)</code>, e "Gli spazi sono sempre uno in meno delle colonne."</li><li><strong>Lo scomparto rimasto solo</strong> (§8.3 e §8.4): "<code>flex-grow: 1</code>: lo spazio che avanza in una riga se lo prendono gli scomparti di quella riga." Le altezze uguali nella riga vengono da "<code>align-items: stretch</code>, il default di Flexbox".</li><li><strong>Tutto insieme: la vetrina delle paste</strong> (tutto il capitolo): "Lo stesso layout del live coding, costruito una regola alla volta."</li></ul>
+<p><strong>Tutto in sei mosse</strong> (il riepilogo finale della pagina, C)</p>
+<ul><li><strong>Il bancone</strong>: <code>max-width: 1200px;</code> e <code>margin: 0 auto;</code></li><li><strong>In fila</strong>: <code>display: flex;</code> sul genitore degli scomparti</li><li><strong>A capo</strong>: <code>flex-wrap: wrap;</code></li><li><strong>Un terzo, ma non troppo stretto</strong>: <code>flex-basis: calc(100% / 3);</code> e <code>min-width: 350px;</code></li><li><strong>Gap e formula</strong>: <code>gap: 24px;</code> e <code>calc(100% / 3 - (24px * 2) / 3)</code></li><li><strong>Riempi la riga</strong>: <code>flex-grow: 1;</code></li></ul>
+<hr>
+<h2 id="fonti-e-tracciabilità-del-capitolo">Fonti e tracciabilità del capitolo</h2>
+<ul><li><strong>C</strong> <code>2026-11-03/colpo_d_occhio__container-e-colonne-a-colpo-d-occhio.md</code> (+ <code>.scripts.txt</code>): la pagina "Container e colonne, a colpo d'occhio", usata solo nella sezione "Ripasso a colpo d'occhio" (stato iniziale della pagina; risultati delle prove ed esempi "Tutto insieme" non riportati).</li><li><strong>D</strong> <code>2026-11-03/dispensa__css-layout.md</code>: 5 capitoli interni, esempi, esercizi ed esercizio finale (riportati fedelmente); i laboratori interattivi della dispensa descritti nello stato iniziale.</li><li><strong>P</strong> "10 CSS - Layout: container e incolonnamento (26)" (slide 2-20).</li><li><strong>L</strong> <code>2026-11-03/laboratorio__container-e-colonne</code>: laboratori "Allarga la finestra", "Quante per riga?", "Fai il conto della slide" (stato iniziale), esercizio Pricing Plan, problemi comuni. Il gioco "Colonne Arcade" non è stato usato.</li><li><strong>R</strong> README di <code>htmlcss-pricing-plan</code>.</li><li><strong>Verifiche:</strong> pagine di prova in un browser Chromium. Dettagli in <code>reports/manuale_log.md</code>.</li></ul>
+<nav class="chap-pager nav-ui" aria-label="Capitolo precedente e successivo"><a class="prev" href="07-css-flexbox.html" rel="prev"><small>← Capitolo precedente</small>7. Flexbox</a><a class="next" href="09-css-media-query.html" rel="next"><small>Capitolo successivo →</small>9. Media query e responsive design</a><a class="home" href="index.html"><small>Torna a</small>Indice del manuale</a></nav>
+<p class="doc-meta">Pagina generata il 17/12/2026 da <code>chapters/08-css-layout-container-e-colonne.md</code>
+con <code>manual/build_html.py</code>. Il testo di riferimento è il file Markdown.</p>
+</main>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='manuale-tema';
+  try{var t=localStorage.getItem(key); if(t) root.setAttribute('data-theme',t);}catch(e){}
+  var temaBtn=document.getElementById('tema');
+  if(temaBtn) temaBtn.addEventListener('click',function(){
+    var dark=root.getAttribute('data-theme')==='dark' ||
+      (!root.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches);
+    var next=dark?'light':'dark'; root.setAttribute('data-theme',next);
+    try{localStorage.setItem(key,next);}catch(e){}
+  });
+  var all=document.querySelectorAll('details'), btn=document.getElementById('soluzioni');
+  if(btn) btn.addEventListener('click',function(){
+    var open=btn.getAttribute('data-open')!=='1';
+    all.forEach(function(d){d.open=open;});
+    btn.setAttribute('data-open',open?'1':'0');
+    btn.textContent=open?'Chiudi le soluzioni':'Apri le soluzioni';
+  });
+  var sel=document.getElementById('vai-capitolo');
+  if(sel) sel.addEventListener('change',function(){ if(sel.value) location.href=sel.value; });
+  var idx=document.getElementById('indice');
+  if(idx) idx.addEventListener('click',function(){
+    document.querySelector('nav.toc').classList.toggle('open');
+  });
+  document.querySelectorAll('figure.code .copy').forEach(function(b){
+    b.addEventListener('click',function(){
+      var lines=b.closest('figure').querySelectorAll('.ln'), text=[];
+      lines.forEach(function(l){text.push(l.textContent);});
+      var done=function(){b.textContent='Copiato';setTimeout(function(){b.textContent='Copia';},1400);};
+      var pick=function(){  /* copia non permessa: seleziona il codice, poi Ctrl+C / Cmd+C */
+        try{var r=document.createRange();r.selectNodeContents(b.closest('figure').querySelector('pre')||b.closest('figure'));
+          var s=window.getSelection();s.removeAllRanges();s.addRange(r);
+          b.textContent='Selezionato: premi Ctrl+C';setTimeout(function(){b.textContent='Copia';},2500);}catch(e){}
+      };
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        try{navigator.clipboard.writeText(text.join('\n')).then(done,pick);}catch(e){pick();}
+      }else{pick();}
+    });
+  });
+  var links={}, heads=document.querySelectorAll('main h2[id]');
+  document.querySelectorAll('nav.toc a').forEach(function(a){links[a.getAttribute('href').slice(1)]=a;});
+  if('IntersectionObserver' in window){
+    var obs=new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){
+          Object.keys(links).forEach(function(k){links[k].classList.remove('active');});
+          var a=links[e.target.id]; if(a) a.classList.add('active');
+        }
+      });
+    },{rootMargin:'0px 0px -75% 0px'});
+    heads.forEach(function(h){obs.observe(h);});
+  }
+})();
+</script>
+</body>
+</html>

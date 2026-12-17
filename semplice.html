@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agenzia del Codice</title>
+<link rel="stylesheet" href="stile.css">
+</head>
+<body>
+<p class="chi-gioca" id="chi-gioca"></p>
+<main id="schermata"></main>
+
+<dialog id="archivio" aria-labelledby="archivio-titolo">
+  <header>
+    <h2 id="archivio-titolo"></h2>
+    <a id="archivio-apri" target="_blank" rel="noopener">Apri in una scheda</a>
+    <button type="button" id="archivio-chiudi">Chiudi</button>
+  </header>
+  <iframe id="archivio-pagina" title="Pagina del manuale"></iframe>
+</dialog>
+
+<script src="capitoli.js"></script>
+<script src="casi/00-modello.js"></script>
+<script src="casi/01-menu-fantasma.js"></script>
+<script src="casi/02-web-html-git.js"></script>
+<script src="casi/03-css.js"></script>
+<script src="casi/04-javascript.js"></script>
+<script src="casi/05-ai.js"></script>
+<script src="casi/06-versioni.js"></script>
+<script src="casi/07-versioni-js.js"></script>
+<script src="casi/08-lezioni-nuove.js"></script>
+<script src="casi/09-sfide.js"></script>
+<script src="casi/10-progetti.js"></script>
+<script src="casi/11-domande.js"></script>
+<script src="sezioni.js"></script>
+<script src="salvataggi.js"></script>
+<script src="livelli.js"></script>
+<script src="jsx.js"></script>
+<script src="esecutore.js"></script>
+<script src="ripasso.js"></script>
+<script src="mondo/persone.js"></script>
+<script src="motore.js"></script>
+<script src="tutorial.js"></script>
+<script>
+if (!posto && memoriaOk) location.replace('index.html'); // nessuna partita aperta: si sceglie nella schermata principale
+document.getElementById('chi-gioca').innerHTML = `${sicuro(eroe().nome)} <a href="index.html">Schermata principale</a> <button type="button" class="collegamento" id="rifai-tutorial">Rifai il tutorial</button>`;
+const guida = creaTutorial(); document.getElementById('rifai-tutorial').onclick = () => { location.hash = ''; guida.ricomincia(); };
+</script>
+</body>
+</html>

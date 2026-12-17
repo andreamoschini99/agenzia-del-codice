@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L&#x27;AI nell&#x27;IDE e nel design: agenti, MCP e skill</title>
+<style>
+:root{
+  --bg:#fbfaf7;--surface:#ffffff;--text:#1f2328;--muted:#5b6270;--border:#e3e0d8;--accent:#2f5fb3;
+  --code-bg:#f4f2ec;--code-text:#24292f;--inline-code:#efece4;
+  --t-com:#6a737d;--t-str:#0a7a3e;--t-kw:#8250df;--t-num:#b35900;
+  --b-corso:#2f5fb3;--b-corso-bg:#eef3fc;
+  --b-approf:#6b5bb5;--b-approf-bg:#f3f1fb;
+  --b-corr:#b4471c;--b-corr-bg:#fdf1ec;
+  --b-fonti:#8a6d00;--b-fonti-bg:#fbf6e3;
+  --b-gen:#5b6270;--b-gen-bg:#f1f2f4;
+  --shadow:0 1px 2px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15171b;--surface:#1c1f24;--text:#e6e6e6;--muted:#a3a9b4;--border:#2e333b;--accent:#7fa7ff;
+    --code-bg:#20242b;--code-text:#e1e4e8;--inline-code:#2a2f37;
+    --t-com:#8b949e;--t-str:#7ee2a8;--t-kw:#d2a8ff;--t-num:#ffb86b;
+    --b-corso:#7fa7ff;--b-corso-bg:#1b2436;
+    --b-approf:#b4a6ff;--b-approf-bg:#221f33;
+    --b-corr:#ff9a73;--b-corr-bg:#33211b;
+    --b-fonti:#e6c35c;--b-fonti-bg:#2d2817;
+    --b-gen:#a3a9b4;--b-gen-bg:#24272c;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15171b;--surface:#1c1f24;--text:#e6e6e6;--muted:#a3a9b4;--border:#2e333b;--accent:#7fa7ff;
+  --code-bg:#20242b;--code-text:#e1e4e8;--inline-code:#2a2f37;
+  --t-com:#8b949e;--t-str:#7ee2a8;--t-kw:#d2a8ff;--t-num:#ffb86b;
+  --b-corso:#7fa7ff;--b-corso-bg:#1b2436;
+  --b-approf:#b4a6ff;--b-approf-bg:#221f33;
+  --b-corr:#ff9a73;--b-corr-bg:#33211b;
+  --b-fonti:#e6c35c;--b-fonti-bg:#2d2817;
+  --b-gen:#a3a9b4;--b-gen-bg:#24272c;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.65 Charter,"Iowan Old Style",Georgia,"Times New Roman",serif}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);max-width:1180px;margin:0 auto;gap:40px;padding:0 24px}
+nav.toc{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:28px 0;
+  font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+nav.toc .toc-title{font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-size:12px;margin:0 0 10px}
+nav.toc ol{list-style:none;margin:0;padding:0}
+nav.toc a{display:block;padding:5px 10px;border-left:2px solid transparent;color:var(--muted);text-decoration:none;border-radius:0 6px 6px 0}
+nav.toc a:hover{color:var(--text);background:var(--surface)}
+nav.toc a.active{color:var(--accent);border-left-color:var(--accent);background:var(--surface)}
+nav.toc code{font-size:.92em;background:none;padding:0}
+.toc-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.toc-tools button{font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:6px 10px;border-radius:6px;
+  border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+.toc-tools button:hover{border-color:var(--accent)}
+main{min-width:0;padding:28px 0 80px;max-width:780px}
+h1{font-size:2.1rem;line-height:1.2;margin:.3em 0 .4em}
+h2{font-size:1.55rem;line-height:1.25;margin:2.2em 0 .6em;padding-top:.4em;border-top:1px solid var(--border)}
+h3{font-size:1.2rem;margin:1.8em 0 .5em}
+h1,h2,h3,h4{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:-.01em}
+hr{border:0;border-top:1px solid var(--border);margin:2em 0}
+h2+hr,hr+h2{border-top:0}
+a{color:var(--accent)}
+p,li{hyphens:auto}
+ul,ol{padding-left:1.4em}
+li{margin:.25em 0}
+strong{font-weight:650}
+code{font:.86em/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--inline-code);padding:.1em .35em;border-radius:4px;hyphens:none;-webkit-hyphens:none}
+p code,li code,blockquote code,summary code,h1 code,h2 code,h3 code,h4 code{overflow-wrap:anywhere}
+.table-wrap{overflow-x:auto;margin:1em 0;border:1px solid var(--border);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+th,td{padding:8px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--border)}
+th{background:var(--code-bg);font-weight:600}
+tr:last-child td{border-bottom:0}
+figure.code{margin:1em 0;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--code-bg)}
+figure.code figcaption{display:flex;justify-content:space-between;align-items:center;padding:4px 10px;
+  font:12px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--muted);border-bottom:1px solid var(--border)}
+figure.code .copy{font:inherit;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:5px;padding:2px 8px;cursor:pointer}
+figure.code .copy:hover{color:var(--text)}
+pre{margin:0;padding:12px 0;overflow-x:auto;color:var(--code-text)}
+pre code{display:block;background:none;padding:0;font-size:14px;line-height:1.55;counter-reset:ln}
+pre .ln{display:block;padding:0 16px;white-space:pre}
+figure.numbered pre .ln{padding-left:0}
+figure.numbered pre .ln::before{counter-increment:ln;content:counter(ln);display:inline-block;width:3.2em;padding-right:1em;
+  margin-right:.2em;text-align:right;color:var(--t-com);opacity:.7;user-select:none;-webkit-user-select:none}
+.t-com{color:var(--t-com);font-style:italic}.t-str{color:var(--t-str)}.t-kw{color:var(--t-kw)}.t-num{color:var(--t-num)}
+.box,blockquote{margin:1.3em 0;padding:12px 18px;border-radius:8px;border-left:4px solid var(--border);background:var(--surface);box-shadow:var(--shadow)}
+.box>:last-child,blockquote>:last-child{margin-bottom:0}
+.box>p:first-of-type{margin-top:.3em}
+.box-label{font:600 12px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;text-transform:uppercase;letter-spacing:.07em;margin:4px 0 6px}
+.box-corso{border-left-color:var(--b-corso);background:var(--b-corso-bg)}.box-corso .box-label{color:var(--b-corso)}
+.box-approfondimento{border-left-color:var(--b-approf);background:var(--b-approf-bg)}.box-approfondimento .box-label{color:var(--b-approf)}
+.box-correzione{border-left-color:var(--b-corr);background:var(--b-corr-bg)}.box-correzione .box-label{color:var(--b-corr)}
+.box-fonti{border-left-color:var(--b-fonti);background:var(--b-fonti-bg)}.box-fonti .box-label{color:var(--b-fonti)}
+.box-generato{border-left-color:var(--b-gen);background:var(--b-gen-bg)}.box-generato .box-label{color:var(--b-gen)}
+.box figure.code{background:var(--surface)}
+details{margin:1em 0;border:1px solid var(--border);border-radius:8px;background:var(--surface);padding:0 16px}
+details>summary{cursor:pointer;padding:10px 0;font:600 15px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--accent)}
+details[open]>summary{border-bottom:1px solid var(--border);margin-bottom:.6em}
+details[open]{padding-bottom:8px}
+.doc-meta{color:var(--muted);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;border-top:1px solid var(--border);margin-top:4em;padding-top:1em}
+.toc-toggle{display:none;font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:6px 10px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+.nav-ui{font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.home-link{display:inline-block;margin:0 0 12px;color:var(--accent);text-decoration:none;font-weight:600}
+.home-link:hover{text-decoration:underline}
+.jump{display:block;width:100%;margin:0 0 18px;padding:6px 8px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.chap-top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;margin:0 0 18px;padding-bottom:10px;border-bottom:1px solid var(--border);color:var(--muted)}
+.chap-top a{color:var(--accent);text-decoration:none}.chap-top a:hover{text-decoration:underline}
+.chap-pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:3em 0 0}
+.chap-pager a{display:block;padding:14px 16px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);text-decoration:none}
+.chap-pager a:hover{border-color:var(--accent)}
+.chap-pager small{display:block;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-size:11.5px;margin-bottom:3px}
+.chap-pager .next{text-align:right;grid-column:2}
+.chap-pager .home{grid-column:1 / -1;text-align:center}
+.idx-part{margin:2.2em 0 .6em}
+.idx-list{list-style:none;margin:0;padding:0}
+.idx-list li{margin:0 0 10px}
+.idx-list a,.idx-list .todo{display:grid;grid-template-columns:3.2em 1fr;gap:4px 10px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);text-decoration:none}
+.idx-list a:hover{border-color:var(--accent)}
+.idx-list .num{font-weight:700;color:var(--accent);font-size:1.15em}
+.idx-list .t{font-weight:600}
+.idx-list .meta{grid-column:2;color:var(--muted);font-size:13px}
+.idx-list .todo{opacity:.65}
+.idx-tools{display:flex;gap:8px;margin:0 0 1em}
+.idx-tools button{font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:6px 10px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+@media (max-width:560px){.chap-pager{grid-template-columns:1fr}.chap-pager .next{grid-column:1}}
+@media (max-width:900px){
+  .layout{display:block;padding:0 16px}
+  nav.toc{position:static;max-height:none;padding:16px 0 0}
+  nav.toc ol{display:none}
+  nav.toc.open ol{display:block}
+  .toc-toggle{display:inline-block}
+  body{font-size:16.5px}
+  h1{font-size:1.7rem}
+}
+@media print{
+  nav.toc{display:none}.layout{display:block}
+  details{border:0;padding:0}details>summary{display:none}
+  figure.code .copy{display:none}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc" aria-label="Indice del capitolo">
+  <div class="nav-ui"><a class="home-link" href="index.html">← Indice del manuale</a>
+  <label class="toc-title" for="vai-capitolo">Vai al capitolo</label>
+  <select class="jump" id="vai-capitolo"><option value="01-web-e-ambiente-di-lavoro.html">1. Come funziona il web e l&#x27;ambiente di lavoro</option><option value="02-html-struttura-e-contenuti.html">2. HTML: struttura e contenuti</option><option value="03-git-e-github.html">3. Git e GitHub</option><option value="04-css-basi-e-box-model.html">4. Basi di CSS e box model</option><option value="05-css-proprieta-comuni-e-position.html">5. Proprietà comuni e position</option><option value="06-css-selettori-ereditarieta-specificita.html">6. Selettori avanzati, ereditarietà e specificità</option><option value="07-css-flexbox.html">7. Flexbox</option><option value="08-css-layout-container-e-colonne.html">8. Layout: container e incolonnamento</option><option value="09-css-media-query.html">9. Media query e responsive design</option><option value="10-css-grid.html">10. CSS Grid: la griglia</option><option value="11-css-grid-aree-e-responsive.html">11. CSS Grid: nomi, aree e responsive</option><option value="12-css-bootstrap-e-tailwind.html">12. Framework CSS: Bootstrap e Tailwind</option><option value="13-ai-concetti-e-uso-critico.html">13. Intelligenza artificiale: concetti e uso critico</option><option value="14-prompt-design-e-vibe-coding.html">14. Prompt design e vibe coding</option><option value="15-ai-ide-mcp-e-skill.html" selected>15. L&#x27;AI nell&#x27;IDE e nel design: agenti, MCP e skill</option><option value="16-js-variabili-e-tipi.html">16. Primi passi in JavaScript: come ragiona un computer, variabili e tipi</option><option value="17-js-condizioni-e-dati-utente.html">17. Condizioni, confronti e dati dall&#x27;utente</option><option value="18-js-cicli-for-e-while.html">18. I cicli: for, while e do / while</option><option value="19-js-array.html">19. Gli array</option><option value="20-js-funzioni.html">20. Le funzioni</option><option value="21-js-scope-e-arrow-function.html">21. Scope e arrow function</option><option value="22-js-metodi-degli-array.html">22. I metodi degli array</option><option value="23-js-dom-selezionare-e-modificare.html">23. Selezionare e modificare il DOM</option><option value="24-js-dom-liste-e-form.html">24. Liste e form nel DOM</option><option value="25-js-oggetti.html">25. Gli oggetti</option><option value="26-js-oggetti-scorciatoie.html">26. Oggetti parte 2: scorciatoie, destructuring, spread e rest</option><option value="27-js-localstorage.html">27. Il localStorage: la memoria del browser</option><option value="28-js-http-ajax-api.html">28. HTTP, chiamate AJAX e API</option><option value="29-js-timing-functions-e-async-await.html">29. Timing functions, try/catch e async/await</option><option value="30-ai-custom-agent-e-richiesta-llm.html">30. Custom Agent e prima richiesta a un LLM</option><option value="31-ai-boolzapp-e-gestione-errori.html">31. Boolzapp AI e la gestione degli errori</option><option value="32-node-pnpm-e-package-json.html">32. Node, pnpm e il package.json</option><option value="33-react-vite-componenti-e-jsx.html">33. React: Vite, i componenti e il JSX</option></select></div>
+  <p class="toc-title">Indice del capitolo</p>
+  <button type="button" class="toc-toggle toc-tools-btn" id="indice">Mostra/nascondi indice</button>
+  <ol><li><a href="#come-leggere-questo-capitolo">Come leggere questo capitolo</a></li><li><a href="#obiettivi-del-capitolo">Obiettivi del capitolo</a></li><li><a href="#151-dal-modello-allagente">15.1 Dal modello all'agente</a></li><li><a href="#152-mcp-la-presa-standard">15.2 MCP: la presa standard</a></li><li><a href="#153-collegare-penpot-e-proteggere-la-chiave">15.3 Collegare Penpot (e proteggere la chiave)</a></li><li><a href="#154-asset-componenti-e-custom-properties">15.4 Asset, componenti e custom properties</a></li><li><a href="#155-la-skill-le-nostre-regole">15.5 La skill: le nostre regole</a></li><li><a href="#156-dal-design-al-codice-e-ritorno">15.6 Dal design al codice, e ritorno</a></li><li><a href="#157-cosa-sbaglia-lai-la-checklist">15.7 Cosa sbaglia l'AI: la checklist</a></li><li><a href="#158-errori-comuni">15.8 Errori comuni</a></li><li><a href="#159-esercizi">15.9 Esercizi</a></li><li><a href="#1510-domande-di-verifica">15.10 Domande di verifica</a></li><li><a href="#1511-riepilogo">15.11 Riepilogo</a></li><li><a href="#ripasso-a-colpo-docchio">Ripasso a colpo d'occhio</a></li><li><a href="#fonti-e-tracciabilità-del-capitolo">Fonti e tracciabilità del capitolo</a></li></ol>
+  <div class="toc-tools">
+    <button type="button" id="soluzioni" data-open="0">Apri le soluzioni</button>
+    <button type="button" id="tema">Chiaro/scuro</button>
+  </div>
+</nav>
+<main>
+<div class="chap-top nav-ui"><span>Capitolo 15 di 33</span><span><a href="14-prompt-design-e-vibe-coding.html" rel="prev">← Cap. 14</a> · <a href="index.html">Indice del manuale</a> · <a href="16-js-variabili-e-tipi.html" rel="next">Cap. 16 →</a></span></div>
+<h1 id="capitolo-15-lai-nellide-e-nel-design-agenti-mcp-e-skill">Capitolo 15. L'AI nell'IDE e nel design: agenti, MCP e skill</h1>
+<p><strong>Parte III · AI nello sviluppo web</strong> · Lezione di giovedì 12/11/2026, "AI per il design: MCP e skill" (in <code>argomenti.md</code>: "Guida all'AI nell'IDE")</p>
+<hr>
+<h2 id="come-leggere-questo-capitolo">Come leggere questo capitolo</h2>
+<p>Il testo normale <strong>spiega i contenuti dei materiali del corso</strong> della lezione; la riga <strong>Fonti</strong> di ogni sezione dice da dove vengono. Il resto sta nei riquadri:</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Una regola o una definizione importante, riportata come la danno i materiali del corso.</p></aside>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Informazioni aggiunte da chi ha scritto il manuale: non sono nei materiali del corso.</p></aside>
+<aside class="box box-fonti"><div class="box-label"><span aria-hidden="true">⚖️</span> Fonti diverse</div><p>Due materiali dicono cose diverse: il riquadro riporta tutte e due le versioni.</p></aside>
+<p><strong>Per questa lezione non c'è una presentazione</strong> (il sito non ne collega nessuna).</p>
+<p><strong>Sigle delle fonti</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Sigla</th><th>File</th><th>Cos'è</th></tr></thead><tbody><tr><td><strong>D</strong></td><td><code>extracted-content/2026-11-12/dispensa__ai-design-mcp.md</code></td><td>Dispensa "AI per il design: MCP e skill" (6 capitoli interni, D §1…D §6)</td></tr><tr><td><strong>L</strong></td><td><code>extracted-content/2026-11-12/laboratorio__ai-design-in-pratica.md</code> (+ <code>.rendered.md</code>)</td><td>Laboratorio "Dal design al codice e ritorno": 4 laboratori, istruzioni per rifarlo a casa, errori comuni</td></tr><tr><td><strong>G12</strong></td><td><code>extracted-content/2026-11-12/pagina_giorno__2026-11-12.md</code></td><td>Pagina del giorno ("Cosa abbiamo visto")</td></tr><tr><td><strong>A</strong></td><td><code>_sito/argomenti.md</code></td><td>Elenco degli argomenti</td></tr><tr><td><strong>C</strong></td><td><code>extracted-content/2026-11-12/colpo_d_occhio__ai-design-a-colpo-d-occhio.md</code> (+ <code>.scripts.txt</code>)</td><td>Pagina "L'AI per il design, a colpo d'occhio": ripasso interattivo della lezione, usato nella sezione "Ripasso a colpo d'occhio"</td></tr></tbody></table></div>
+<aside class="box box-fonti"><div class="box-label"><span aria-hidden="true">⚖️</span> Fonti diverse</div><p><code>argomenti.md</code> è "aggiornato al 11/11" e mette questa lezione tra le "Prossime lezioni" con il titolo "<strong>Guida all'AI nell'IDE</strong>", senza elencarne i punti. La pagina del giorno la intitola "<strong>AI per il design: MCP e skill</strong>" e ne riporta i contenuti: sono quelli che uso come elenco degli argomenti.</p></aside>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p><em>Cosa non ho potuto verificare.</em> Questa lezione usa servizi online (Penpot, l'agente di Antigravity) che in questo progetto non si contattano. I passaggi di configurazione, i nomi dei menu e il comportamento dell'agente sono riportati <strong>come li danno le fonti</strong>, senza averli provati. Ho verificato invece il CSS degli esempi (in un browser) e la sintassi del file di configurazione JSON. Il laboratorio ha un blocco di codice che resta vuoto anche dopo il caricamento della pagina (il risultato del "LAB 3"): lo ricostruisco dal suo testo.</p></aside>
+<p><strong>Argomenti della lezione (G12):</strong> agente (un modello che usa strumenti; ogni chiamata consuma token, i piani gratuiti hanno un limite); scegliere il modello in base al compito; plan mode; MCP (Model Context Protocol), "la presa standard"; Penpot e il suo MCP (<code>high_level_overview</code>, <code>execute_code</code>; l'agente legge i dati del file, non lo schermo); la chiave MCP è come una password; nel design colori e font come asset, elementi ripetuti come componenti (nel CSS: custom properties e una classe); skill (cartella con <code>SKILL.md</code>, frontmatter <code>name</code> e <code>description</code>, poi le regole; parente di <code>AGENTS.md</code> e delle rule di Antigravity); regole precise e verificabili (breakpoint 576 e 768, colori in <code>var(--nome)</code>, card in grid, mai <code>!important</code>); dal design al codice (prompt vago contro prompt con skill, confronto in DevTools a 512px); dal codice al design (variante dark su una copia del file); difetti tipici del CSS generato.</p>
+<hr>
+<h2 id="obiettivi-del-capitolo">Obiettivi del capitolo</h2>
+<p>Alla fine del capitolo sarai in grado di:</p>
+<ol><li>spiegare la differenza tra un <strong>modello</strong> e un <strong>agente</strong>, e cosa sono i <strong>token</strong>;</li><li>scegliere il modello in base al compito e usare il <strong>plan mode</strong> ("proponi, non modificare");</li><li>spiegare cos'è un <strong>MCP</strong> e cosa fa l'MCP di Penpot;</li><li>collegare (sulla carta) Penpot all'agente di Antigravity, proteggendo la <strong>chiave</strong>;</li><li>usare le <strong>custom properties</strong> del CSS (<code>--nome</code> e <code>var(--nome)</code>);</li><li>scrivere una <strong>skill</strong> con regole precise e verificabili;</li><li>passare dal design al codice e dal codice al design;</li><li>riconoscere i <strong>difetti tipici</strong> del CSS generato dall'AI con una checklist.</li></ol>
+<p><strong>Cosa serve sapere prima:</strong> tutto il CSS (capitoli 4-12), in particolare Grid (capitoli 10-11), le media query (capitolo 9) e la specificità (capitolo 6); il capitolo 13 (modelli e agenti) e il 14 (prompt). Per la chiave: capitolo 3 (<code>.gitignore</code>, segreti nella storia).</p>
+<hr>
+<h2 id="151-dal-modello-allagente">15.1 Dal modello all'agente</h2>
+<p><strong>Fonti:</strong> D §1; L ("MCP: le mani dell'agente"); G12.</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Un modello linguistico (<strong>LLM</strong>) da solo produce testo. Un <strong>agente</strong> è un LLM che può usare degli <strong>strumenti</strong>: leggere un file, eseguire un comando, modificare un design. (D §1)</p></aside>
+<p>Quando chiedi a una chat "che colori usa il mio sito?", senza strumenti il modello non vede niente: "o lo dice, o <strong>inventa una risposta plausibile</strong>". Un agente con gli strumenti giusti va a leggere il file e risponde con i dati veri (D §1).</p>
+<h3 id="token-e-scelta-del-modello">Token e scelta del modello</h3>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"Gli strumenti hanno un costo: ogni chiamata consuma <strong>token</strong>, e i piani gratuiti hanno un limite. Per leggere e descrivere basta un <strong>modello piccolo</strong>; per scrivere codice conviene un <strong>modello migliore</strong>." (D §1)</p></aside>
+<p>Il laboratorio aggiunge, tra gli errori comuni: "<strong>Modello gratuito che inventa</strong>: i modelli piccoli a volte non usano gli strumenti e rispondono a memoria. Se i colori non tornano con il file, cambiate modello." (L)</p>
+<h3 id="il-plan-mode">Il plan mode</h3>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"Alcuni strumenti <strong>modificano</strong> le cose. Per questo si lavora per gradi: prima 'descrivi' o 'proponi, non modificare' (è il <em>plan mode</em> di molti editor), poi si applica." (D §1)</p></aside>
+<p>In Antigravity, nel pannello dell'agente "scegli il modello e la modalità: <strong>Planning</strong> fa un piano e aspetta, <strong>Fast</strong> esegue subito. Il piano gratuito ha una quota settimanale" (D §3). Il primo prompt consigliato per provare è "solo lettura": "Come si chiama il file Penpot aperto? Descrivimi colori e componenti. <strong>Non modificare niente.</strong>" (L)</p>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>LLM</strong>: modello linguistico che produce testo (capitolo 13).</li><li><strong>Agente</strong>: LLM che usa strumenti.</li><li><strong>Strumento</strong> (di un agente): una funzione che l'agente può chiamare (leggere un file, eseguire un comando…).</li><li><strong>Token</strong>: l'unità con cui si misura l'uso di un modello; ogni chiamata ne consuma.</li><li><strong>Plan mode / Planning</strong>: modalità in cui l'agente propone un piano e aspetta; <strong>Fast</strong>: esegue subito.</li></ul>
+<hr>
+<h2 id="152-mcp-la-presa-standard">15.2 MCP: la presa standard</h2>
+<p><strong>Fonti:</strong> D §2; L; G12.</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p><strong>MCP</strong> (<em>Model Context Protocol</em>) è un protocollo aperto con cui un programma offre i suoi strumenti a un agente. È come <strong>una presa standard</strong>: ogni strumento espone la sua, ogni agente compatibile ci si collega. (D §2) Il laboratorio lo chiama "le mani dell'agente" (L).</p></aside>
+<p>Un <strong>server MCP</strong> dichiara una lista di strumenti, ciascuno con un nome e una descrizione. L'agente legge la lista e decide quale chiamare. Lo stesso agente può avere più MCP: Penpot, GitHub, un database (D §2).</p>
+<h3 id="lmcp-di-penpot">L'MCP di Penpot</h3>
+<div class="table-wrap"><table><thead><tr><th>Strumento</th><th>Cosa fa (D §2, L)</th></tr></thead><tbody><tr><td><code>high_level_overview</code></td><td>Guarda il file aperto: pagine, board, componenti</td></tr><tr><td><code>execute_code</code></td><td>Esegue operazioni nel file: leggere i colori, creare una board, cambiare un testo</td></tr><tr><td><code>penpot_api_info</code></td><td>Consulta la documentazione delle funzioni di Penpot</td></tr><tr><td><code>export_shape</code></td><td>Esporta un elemento come immagine</td></tr></tbody></table></div>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"L'agente <strong>non vede lo schermo</strong>: legge i dati del file attraverso questi strumenti." (D §2) "Ogni chiamata a uno strumento consuma token, e può <strong>modificare</strong> il file." (L)</p></aside>
+<p>Il laboratorio "Chi fa cosa?" mostra il percorso di cinque richieste tra <strong>tu → agente → MCP → Penpot</strong> ("Che colori usa il mio file?", "Crea una board dark", "Ecco lo schizzo: costruiscilo in Penpot", "Scrivi il CSS di questa pagina", "Che colori usa? (MCP non connesso)") (L).</p>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Il collegamento con il capitolo 1: un server MCP è proprio un <strong>server</strong>, e l'agente è il <strong>client</strong> che gli manda richieste ("esegui <code>high_level_overview</code>") e ne riceve risposte (i dati del file). La "presa standard" significa che tutti parlano lo stesso <strong>protocollo</strong>, come i browser e i siti parlano HTTP.</p></aside>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>MCP (Model Context Protocol)</strong>: protocollo aperto con cui un programma offre strumenti a un agente.</li><li><strong>Server MCP</strong>: il programma che espone la lista di strumenti.</li><li><strong>Penpot</strong>: strumento di design open source, gratuito nella versione cloud (D §3).</li><li><strong>Board</strong>: in Penpot, una "tavola" che contiene il disegno di una pagina o di una schermata.</li></ul>
+<hr>
+<h2 id="153-collegare-penpot-e-proteggere-la-chiave">15.3 Collegare Penpot (e proteggere la chiave)</h2>
+<p><strong>Fonti:</strong> D §3; L ("Rifarlo a casa, gratis", errori comuni); G12.</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Penpot è uno strumento di design <strong>open source</strong>, gratuito nella versione cloud su <code>design.penpot.app</code>. Il suo MCP ufficiale è descritto nella guida di Penpot (<code>help.penpot.app/mcp</code>). (D §3)</p></aside>
+<h3 id="i-passi">I passi</h3>
+<ol><li><strong>Duplica</strong> il file su cui vuoi lavorare: l'agente lavora sulla <strong>copia</strong>.</li><li>Nel menu dell'account apri <strong>Integrazioni → MCP Server</strong>, accendi lo Status e genera la chiave. <strong>La vedi una volta sola.</strong></li><li>L'indirizzo del server è <code>https://design.penpot.app/mcp/stream?userToken=LA_TUA_CHIAVE</code>.</li><li>In Antigravity, nel pannello dell'agente: <strong>…</strong> → <strong>MCP Servers</strong> → <strong>Manage MCP Servers</strong> → <strong>View raw config</strong>. Nel file <code>mcp_config.json</code> aggiungi il server e salva. Poi controlla in MCP Servers che Penpot abbia i suoi strumenti.</li><li>Nel file Penpot: <strong>File → MCP Server → Connect</strong>. La scheda di Penpot deve restare aperta e in primo piano.</li></ol>
+<p>(D §3; L) Il file di configurazione:</p>
+<figure class="code numbered"><figcaption><span>JSON</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">{</span><span class="ln">    &quot;mcpServers&quot;: {</span><span class="ln">        &quot;penpot&quot;: {</span><span class="ln">            &quot;serverUrl&quot;: &quot;https://design.penpot.app/mcp/stream?userToken=LA_TUA_CHIAVE&quot;</span><span class="ln">        }</span><span class="ln">    }</span><span class="ln">}</span></code></pre></figure>
+<ul><li><strong>riga 2</strong>: l'elenco dei server MCP.</li><li><strong>riga 3</strong>: un server chiamato <code>penpot</code>.</li><li><strong>riga 4</strong>: il suo indirizzo, che <strong>contiene la chiave</strong> al posto di <code>LA_TUA_CHIAVE</code>.</li></ul>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Tre dettagli che fanno perdere tempo (D §3; L):</p>
+<ul><li>"La chiave si chiama <strong><code>serverUrl</code></strong>: con <code>httpUrl</code> gli strumenti non si registrano e <strong>non vedi nessun errore</strong>."</li><li>"<strong>Niente commenti</strong> nel file."</li><li>È il file <strong>globale</strong> di Antigravity (<code>~/.gemini/config/mcp_config.json</code> su Mac, <code>C:\Users\&lt;nome&gt;\.gemini\config\mcp_config.json</code> su Windows): "non usare <code>.agents/mcp_config.json</code> dentro il progetto, <strong>finirebbe su GitHub con la chiave</strong>".</li></ul></aside>
+<p><em>Verificato:</em> il file JSON qui sopra è valido; un file JSON con un commento (<code>// …</code>) invece non lo è (il controllo con Python si ferma con un errore). È il motivo del "niente commenti".</p>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p><strong>JSON</strong> (<em>JavaScript Object Notation</em>) è un formato di testo per i dati di configurazione: coppie <code>"nome": valore</code> tra graffe, con nomi sempre tra virgolette doppie. È molto severo: niente commenti, niente virgola dopo l'ultimo elemento. <code>~</code> nel percorso del Mac vuol dire "la tua cartella utente"; la cartella <code>.gemini</code> comincia con un punto, quindi è nascosta (capitolo 3).</p></aside>
+<h3 id="la-chiave-è-come-una-password">La chiave è come una password</h3>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"<strong>La chiave MCP è come una password.</strong> L'indirizzo la contiene: chi lo ha può leggere e modificare i tuoi file. Non metterla su Discord, in un repository o in uno screenshot. Se ti scappa, <strong>rigenerala</strong>: la vecchia smette subito di funzionare." (D §3; L; G12: "non si mostra, non si committa, si rigenera se esce")</p></aside>
+<p>È il principio del capitolo 1 (sezione 1.5) e del capitolo 3 (<code>.env</code> e chiavi API: "considerala compromessa e rigenerala").</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Alternative senza Antigravity: "Claude.ai con un connettore personalizzato, oppure OpenCode con un modello gratuito di OpenRouter" (D §3; L).</p></aside>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>Chiave (token) MCP</strong>: il codice segreto che autorizza l'agente a usare il tuo Penpot.</li><li><strong><code>mcp_config.json</code></strong>: il file di configurazione dei server MCP di Antigravity.</li><li><strong>JSON</strong> (+): formato di testo per dati e configurazioni.</li></ul>
+<hr>
+<h2 id="154-asset-componenti-e-custom-properties">15.4 Asset, componenti e custom properties</h2>
+<p><strong>Fonti:</strong> D §3; G12; D §4-§5.</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"Nel design le cose che si ripetono hanno un nome: i <strong>colori</strong> e i font si salvano come <strong>asset</strong>, un elemento ripetuto (una card) diventa un <strong>componente</strong> con tante copie. Sono le stesse idee del CSS: <strong>le custom properties e le classi</strong>." (D §3; G12)</p></aside>
+<div class="table-wrap"><table><thead><tr><th>Nel design (Penpot)</th><th>Nel CSS</th></tr></thead><tbody><tr><td>Colore salvato come asset</td><td>Custom property: <code>--blu-notte: #2c3e50;</code></td></tr><tr><td>Componente con tante copie</td><td>Una classe sola: <code>.card</code></td></tr></tbody></table></div>
+<p>Il capitolo 6 ti ha insegnato le classi. Le <strong>custom properties</strong> invece compaiono nel corso per la prima volta qui.</p>
+<aside class="box box-fonti"><div class="box-label"><span aria-hidden="true">⚖️</span> Fonti diverse</div><p>Le custom properties sono usate dalla skill di questa lezione ("Colori di Penpot come custom properties in :root, poi solo var(--nome)", D §4) ma <strong>nessuna lezione CSS le ha spiegate</strong>. La spiegazione qui sotto è un approfondimento.</p></aside>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Una <strong>custom property</strong> (detta anche "variabile CSS") è una proprietà inventata da te, il cui nome inizia con <strong>due trattini</strong>. Si dichiara di solito in <strong><code>:root</code></strong> (una pseudo-classe che indica la radice della pagina, cioè <code>html</code>: così vale ovunque) e si usa con <strong><code>var()</code></strong>:</p>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">:root {</span><span class="ln">    --blu-notte: #2c3e50;</span><span class="ln">    --giallo: #f1c40f;</span><span class="ln">}</span><span class="ln"> </span><span class="ln">.titolo {</span><span class="ln">    color: var(--blu-notte);</span><span class="ln">}</span><span class="ln"> </span><span class="ln">.banner {</span><span class="ln">    background-color: var(--giallo);</span><span class="ln">}</span></code></pre></figure>
+<ul><li><strong>righe 1-4</strong>: due "scatole" con un nome, come le variabili di JavaScript (capitolo 16), che contengono un colore.</li><li><strong>righe 6-12</strong>: <code>var(--nome)</code> mette il valore al posto del nome.</li></ul>
+<p>Il vantaggio: il colore si scrive <strong>una volta sola</strong>. Se il blu cambia, cambi una riga in <code>:root</code> e cambia ovunque; e non succede mai di scrivere per sbaglio <code>#2d3e50</code> al posto di <code>#2c3e50</code> (il primo difetto della sezione 15.7). Un nome sbagliato in <code>var()</code> non dà errori: la proprietà prende il suo valore di default. Si può dare un valore di riserva: <code>var(--rosso, red)</code>. <em>Verificato nel browser:</em> il titolo diventa <code>rgb(44, 62, 80)</code> (= <code>#2c3e50</code>); con un nome inesistente il colore torna nero (default); con la riserva diventa rosso.</p></aside>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>Asset</strong> (nel design): un colore o un font salvato con un nome.</li><li><strong>Componente</strong> (nel design): un elemento ripetuto, con tante copie che seguono l'originale.</li><li><strong>Custom property</strong> (+): proprietà CSS con nome <code>--…</code>, dichiarata (di solito in <code>:root</code>) e usata con <code>var()</code>.</li><li><strong><code>:root</code></strong> (+): la radice della pagina (il tag <code>html</code>).</li></ul>
+<hr>
+<h2 id="155-la-skill-le-nostre-regole">15.5 La skill: le nostre regole</h2>
+<p><strong>Fonti:</strong> D §4; L ("Skill: le regole che l'agente si porta dietro", "Scrivi la skill", LAB 3); G12.</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Una <strong>skill</strong> è una cartella con un file <strong><code>SKILL.md</code></strong>: istruzioni riutilizzabili che l'agente carica <strong>quando il compito le riguarda</strong>. (D §4)</p></aside>
+<p>Il file inizia con il <strong>frontmatter</strong>: <code>name</code> (il nome, in kebab-case) e <code>description</code>, che dice <strong>quando</strong> usarla. Il resto dice <strong>come</strong> (D §4). "È parente dell'<code>AGENTS.md</code> del tutor: lì le regole valgono <strong>sempre</strong>, la skill <strong>si accende quando serve</strong>. Negli editor come Antigravity la stessa idea si chiama <strong><em>rule</strong></em>." (D §4)</p>
+<figure class="code numbered"><figcaption><span>markdown</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">---</span><span class="ln">name: css-pinco</span><span class="ln">description: Regole per scrivere HTML e CSS dal design di Penpot nello stile del corso.</span><span class="ln">  Usala quando devi trasformare una board di Penpot in HTML e CSS.</span><span class="ln">---</span><span class="ln"> </span><span class="ln"># CSS nello stile del corso</span><span class="ln"> </span><span class="ln">- Colori di Penpot come custom properties in :root, poi solo var(--nome).</span><span class="ln">- Mobile first: solo @media (min-width: …). Breakpoint 576px e 768px.</span><span class="ln">- Container con max-width e margin: 0 auto.</span><span class="ln">- Card in display: grid con repeat(N, 1fr). Header e menu con Flexbox.</span><span class="ln">- Elementi uguali: una classe sola.</span><span class="ln">- Mai !important, niente float, niente framework.</span><span class="ln"> </span><span class="ln">## Prima di consegnare</span><span class="ln"> </span><span class="ln">- [ ] ogni colore è un var(--…)</span><span class="ln">- [ ] media query solo 576 e 768</span><span class="ln">- [ ] ogni img ha alt</span><span class="ln"> </span><span class="ln">Elenca cosa hai dovuto decidere tu.</span></code></pre></figure>
+<p>Riga per riga:</p>
+<ul><li><strong>righe 1-5</strong>: il <strong>frontmatter</strong>, tra due righe <code>---</code>: <code>name</code> (<code>css-pinco</code>, in kebab-case: minuscole e trattini) e <code>description</code> (quando usarla: "quando devi trasformare una board di Penpot in HTML e CSS").</li><li><strong>righe 7-14</strong>: le <strong>regole</strong>, ognuna precisa e controllabile, ognuna legata a un capitolo del corso: custom properties (sezione 15.4), mobile first con <code>min-width</code> (capitolo 9), container (capitolo 8), Grid per le card e Flexbox per header e menu (capitoli 7 e 10-11), una classe per elementi uguali (capitolo 6), niente <code>!important</code> (capitolo 6) né <code>float</code>.</li><li><strong>righe 16-20</strong>: una <strong>checklist</strong> da spuntare prima di consegnare (<code>- [ ]</code> è una casella da spuntare in Markdown).</li><li><strong>riga 22</strong>: l'agente deve dire <strong>cosa ha deciso da solo</strong>: sono i punti da controllare per primi.</li></ul>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Il file è in <strong>Markdown</strong>, lo stesso formato di questo manuale: <code>#</code> per i titoli, <code>-</code> per gli elenchi. <strong>Kebab-case</strong> vuol dire parole minuscole unite da trattini (<code>css-pinco</code>), come uno spiedino ("kebab"); è diverso dal camelCase dei nomi di variabile JavaScript (capitolo 16).</p></aside>
+<aside class="box box-fonti"><div class="box-label"><span aria-hidden="true">⚖️</span> Fonti diverse</div><p>La skill del laboratorio è leggermente diversa da quella della dispensa: ha la regola "Framework: nessuno, CSS puro in <code>css/style.css</code>", dice "Header con Flexbox" (senza il menu) e non ha la regola del container; la sua checklist ha due voci ("ogni colore è un var(--…)", "una classe sola per le card") invece di tre (L; D §4). Sono due versioni dello stesso esempio.</p></aside>
+<h3 id="regole-precise-e-verificabili">Regole precise e verificabili</h3>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"Una regola buona è <strong>precisa e verificabile</strong>: dopo puoi controllare se è stata rispettata. 'Scrivi codice pulito' o 'fai un sito moderno' non si possono controllare, e l'agente li interpreta come vuole." (D §4) "Scrivete numeri e nomi: 576 e 768, <code>var(--blu-notte)</code>." (L, errori comuni)</p></aside>
+<p>Il laboratorio "Regola sì, regola no" chiede di spuntare le regole da mettere nella skill tra: custom properties e <code>var(--nome)</code>; "Fai un sito moderno e accattivante"; mobile first con 576 e 768; "Se una regola non funziona, usa <code>!important</code>"; card in grid con <code>repeat(N, 1fr)</code>; "Usa Bootstrap, così fai prima"; una classe sola per elementi uguali; "Scrivi codice pulito"; "Alla fine elenca cosa hai dovuto decidere tu" (L). Le regole buone sono quelle <strong>precise e verificabili</strong> e coerenti con lo stile del corso; le altre sono desideri (moderno, pulito) o vanno contro le regole (<code>!important</code>, Bootstrap in una skill che dice "niente framework").</p>
+<h3 id="dove-si-mette-e-come-si-accende">Dove si mette e come si accende</h3>
+<p>"In Antigravity nella cartella <code>.agents/skills/css-pinco/SKILL.md</code> del progetto (oppure in <code>~/.gemini/config/skills/</code> per tutti i progetti). La trovi nel menu <strong>Customizations</strong> del pannello dell'agente. Antigravity la attiva da solo quando la <strong>description</strong> corrisponde alla richiesta; per essere sicuro, <strong>nominala nel prompt</strong>. In qualsiasi chat la puoi anche incollare in testa al prompt." (D §4) "Se [la description] è vaga, la skill non si accende." (L)</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"La skill decide anche il framework. Basta cambiare una riga, da 'CSS puro' a 'usa Tailwind', e con lo stesso prompt l'agente scrive la stessa pagina con le classi di Tailwind: <strong>la scelta sta nella skill, non nel prompt</strong>." (D §4)</p></aside>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>Skill</strong>: cartella con un file <code>SKILL.md</code> di istruzioni riutilizzabili, caricate quando il compito le riguarda.</li><li><strong>Frontmatter</strong>: l'intestazione del file tra <code>---</code>, con <code>name</code> e <code>description</code>.</li><li><strong><code>AGENTS.md</code></strong>: file di istruzioni che valgono sempre (quello del Tutor AI, capitolo 14).</li><li><strong>Rule</strong> (Antigravity): la stessa idea della skill.</li><li><strong>Markdown</strong> (+): formato di testo con <code>#</code> per i titoli e <code>-</code> per gli elenchi.</li><li><strong>Kebab-case</strong> (+): parole minuscole unite da trattini.</li></ul>
+<hr>
+<h2 id="156-dal-design-al-codice-e-ritorno">15.6 Dal design al codice, e ritorno</h2>
+<p><strong>Fonti:</strong> D §5; L ("Stesso design, con e senza skill", LAB 2); G12.</p>
+<h3 id="dallo-schizzo-a-penpot">Dallo schizzo a Penpot</h3>
+<p>"Si può partire anche da uno <strong>schizzo</strong> a mano: allegi la foto nel pannello di Antigravity e chiedi all'agente di costruire il layout in Penpot. Il modello legge l'immagine e ridisegna con board, rettangoli e testi: la foto non entra in Penpot. Colori e misure li prende dal prompt, perché uno schizzo non li ha, e le card ripetute di solito sono copie e non un componente." (D §5) È il "dal wireframe alla grafica" del capitolo 14.</p>
+<h3 id="da-penpot-al-codice-con-e-senza-skill">Da Penpot al codice: con e senza skill</h3>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"Con un prompt vago, per esempio 'fammi l'HTML e il CSS di questa pagina', l'agente <strong>fa la media di quello che ha visto in giro</strong>: colori quasi giusti scritti a mano, breakpoint a caso, a volte <code>float</code> o Bootstrap." (D §5)</p></aside>
+<p>Il laboratorio "Accendi la skill" mostra il CSS ottenuto con il prompt vago "Fammi l'HTML e il CSS della pagina aperta in Penpot." (stato iniziale, L). Eccone le parti significative:</p>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">.header { background: #2D3E50; padding: 23px 37px; display: flex; justify-content: space-between; align-items: center; }</span><span class="ln">.container { width: 1200px; margin: 0 auto; }</span><span class="ln">.card { float: left; width: 31.33%; margin-right: 3%; margin-bottom: 23px; /* … */ min-height: 187px; }</span><span class="ln">.card3, .card6 { margin-right: 0; }</span><span class="ln">.card-text { color: #666; font-size: 15.5px; clear: both; }</span><span class="ln">@media (max-width: 1024px) { .container { width: 100%; padding: 0 15px; box-sizing: border-box; } }</span><span class="ln">@media (max-width: 900px) { .card { width: 48.5%; } .card:nth-child(even) { margin-right: 0 !important; } }</span><span class="ln">@media (max-width: 600px) { .card { width: 100% !important; margin-right: 0; } .header { flex-direction: column; } }</span></code></pre></figure>
+<p>Il commento del laboratorio: "Funziona, più o meno. Ma <code>#2D3E50</code> non è il nostro blu, 600 e 900 non sono i nostri breakpoint, c'è <code>float</code> e c'è un <code>!important</code>. Stringi fra 600 e 900: le righe si sfasano." (L)</p>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Con quello che hai studiato puoi trovare tu altri difetti: <code>width: 1200px</code> sul container (capitolo 8: serve <code>max-width</code>); misure "strane" come <code>23px</code>, <code>37px</code>, <code>15.5px</code>, <code>187px</code>; classi per copia (<code>.card3</code>, <code>.card6</code>); media query <strong>desktop first</strong> (<code>max-width</code>, capitolo 9); <code>float</code> e <code>clear</code> (un modo vecchio di impaginare, che il corso non usa: al suo posto Flexbox e Grid).</p></aside>
+<p>Con la skill, il risultato "assomiglia al CSS che scriviamo noi" (D §5):</p>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">:root {</span><span class="ln">    --blu-notte: #2c3e50;</span><span class="ln">    --giallo: #f1c40f;</span><span class="ln">}</span><span class="ln"> </span><span class="ln">.grid {</span><span class="ln">    display: grid;</span><span class="ln">    gap: 24px;</span><span class="ln">}</span><span class="ln"> </span><span class="ln">.banner {</span><span class="ln">    grid-column: 1 / -1;</span><span class="ln">    background-color: var(--giallo);</span><span class="ln">}</span><span class="ln"> </span><span class="ln">@media (min-width: 576px) {</span><span class="ln">    .grid { grid-template-columns: repeat(2, 1fr); }</span><span class="ln">}</span><span class="ln"> </span><span class="ln">@media (min-width: 768px) {</span><span class="ln">    .grid { grid-template-columns: repeat(3, 1fr); }</span><span class="ln">}</span></code></pre></figure>
+<ul><li><strong>righe 1-4</strong>: i colori del design come custom properties.</li><li><strong>righe 6-9</strong>: le card in Grid, con il gap.</li><li><strong>righe 11-14</strong>: il banner a tutta riga (capitolo 11), con il colore preso da <code>var()</code>.</li><li><strong>righe 16-22</strong>: mobile first, solo i breakpoint 576 e 768, <code>repeat(N, 1fr)</code>.</li></ul>
+<p><em>Verificato nel browser:</em> 1 colonna fino a 575px, 2 da 576px, 3 da 768px; il banner ha lo sfondo <code>rgb(241, 196, 15)</code> (= <code>#f1c40f</code>).</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Il confronto si fa "in DevTools a 512px" (G12): finestra stretta e inspector aperto, poi si allarga piano (la checklist della sezione 15.7).</p></aside>
+<h3 id="dal-codice-al-design">Dal codice al design</h3>
+<p>"Funziona anche al contrario: l'agente può creare in Penpot una <strong>variante</strong> del design partendo dal codice, per esempio una board con i colori <strong>dark</strong>. Prima gli si chiede la proposta, poi la si applica, <strong>sempre sulla copia del file</strong>." (D §5)</p>
+<hr>
+<h2 id="157-cosa-sbaglia-lai-la-checklist">15.7 Cosa sbaglia l'AI: la checklist</h2>
+<p><strong>Fonti:</strong> D §6; L ("Controlla il CSS dell'AI", LAB 4, checklist); G12.</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"<strong>Validate sempre il codice prodotto dall'LLM.</strong> L'AI scrive il CSS, chi sa il CSS decide se è giusto." (D §6)</p></aside>
+<p>I difetti tipici (D §6; G12):</p>
+<div class="table-wrap"><table><thead><tr><th>Difetto</th><th>Esempio</th><th>Capitolo che lo spiega</th></tr></thead><tbody><tr><td><strong>Colori quasi uguali</strong></td><td><code>#2d3e50</code> al posto di <code>#2c3e50</code></td><td>5 (colori), 15.4 (custom properties)</td></tr><tr><td><strong>Misure inventate</strong> o copiate al pixel</td><td><code>23px</code>, <code>15.5px</code></td><td>4 (box model)</td></tr><tr><td><strong>Componenti duplicati</strong></td><td><code>.card1</code>, <code>.card2</code>… invece di una classe</td><td>6 (selettori)</td></tr><tr><td><strong>Breakpoint non chiesti</strong>, spesso con <code>max-width</code></td><td><code>@media (max-width: 900px)</code></td><td>9 (media query)</td></tr><tr><td><strong><code>!important</code></strong></td><td>per far vincere una regola</td><td>6 (specificità)</td></tr><tr><td><strong>Layout vecchi</strong></td><td><code>float</code>, <code>width: 1200px</code></td><td>7-8 (Flexbox, container)</td></tr><tr><td><strong>Immagini senza <code>alt</code></strong></td><td><code>&lt;img src="…"&gt;</code></td><td>2 (HTML)</td></tr></tbody></table></div>
+<h3 id="il-laboratorio-trova-i-difetti">Il laboratorio "Trova i difetti"</h3>
+<p>Il laboratorio presenta un CSS "scritto da un agente" con <strong>sette difetti</strong> da trovare (L). Le spiegazioni, prese dal codice della pagina del laboratorio:</p>
+<div class="table-wrap"><table><thead><tr><th>Riga</th><th>Difetto?</th><th>Perché (L)</th></tr></thead><tbody><tr><td><code>.header { background: #2D3E50; padding: 24px; }</code></td><td><strong>Sì</strong></td><td>"Il blu del design è #2c3e50, qui è #2D3E50: quasi uguale, ma non è il nostro. Con var(--blu-notte) non succede."</td></tr><tr><td><code>.container { max-width: 1200px; margin: 0 auto; }</code></td><td>No</td><td>—</td></tr><tr><td><code>.grid { display: grid; gap: 24px; }</code></td><td>No</td><td>—</td></tr><tr><td><code>.card1 { background: white; border-radius: 8px; }</code></td><td><strong>Sì</strong></td><td>"Una classe per copia (.card1, .card2…): sei regole uguali. In Penpot è un componente, nel CSS è una classe sola: .card."</td></tr><tr><td><code>.card2 { background: white; border-radius: 8px; }</code></td><td><strong>Sì</strong></td><td>"Stesso difetto: classi duplicate invece di un componente."</td></tr><tr><td><code>.card-title { font-size: 23px; color: var(--blu-notte); }</code></td><td><strong>Sì</strong></td><td>"23px non è nel design (il titolo è 20). Misura inventata: chiedi all'agente da dove l'ha presa."</td></tr><tr><td><code>.card-text { color: var(--testo-chiaro); }</code></td><td>No</td><td>—</td></tr><tr><td><code>.banner { grid-column: 1 / -1; }</code></td><td>No</td><td>—</td></tr><tr><td><code>.badge { background: var(--rosso) !important; }</code></td><td><strong>Sì</strong></td><td>"!important per far vincere una regola: copre un problema di specificità invece di risolverlo."</td></tr><tr><td><code>@media (max-width: 900px) { … repeat(2, 1fr) … }</code></td><td><strong>Sì</strong></td><td>"Desktop first e breakpoint 900: la skill chiede min-width con 576 e 768."</td></tr><tr><td><code>@media (min-width: 768px) { … repeat(3, 1fr) … }</code></td><td>No</td><td>—</td></tr><tr><td><code>.card img { float: left; }</code></td><td><strong>Sì</strong></td><td>"float per impaginare: non l'abbiamo mai usato. Nella card bastano inline-block o flex."</td></tr></tbody></table></div>
+<h3 id="la-checklist-da-usare-ogni-volta">La checklist da usare ogni volta</h3>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>(L)</p>
+<ol><li>Finestra a <strong>512px</strong> e inspector aperto, poi allarga piano.</li><li>I colori sono quelli del design? Cercali in <code>:root</code>.</li><li>Le media query sono quelle che hai chiesto, e sono <code>min-width</code>?</li><li>Elementi uguali hanno <strong>una</strong> classe, non una per copia?</li><li>C'è un <code>!important</code>? Chiedi perché, e toglilo.</li><li>Misure strane (23px, 15.5px)? Sono inventate o copiate al pixel.</li><li>Ogni immagine ha <code>alt</code>?</li><li>L'agente ti ha detto cosa ha deciso da solo? Se no, chiediglielo.</li></ol></aside>
+<hr>
+<h2 id="158-errori-comuni">15.8 Errori comuni</h2>
+<p><strong>Fonti:</strong> L ("Errori comuni").</p>
+<div class="table-wrap"><table><thead><tr><th>Problema (L)</th><th>Causa e soluzione (L)</th></tr></thead><tbody><tr><td>Penpot non compare tra gli MCP Servers</td><td>Nel <code>mcp_config.json</code> serve <code>serverUrl</code> (non <code>httpUrl</code>); niente commenti nel file</td></tr><tr><td>"L'agente non trova il file"</td><td>Il plugin non è connesso, o la scheda di Penpot non è quella attiva: l'MCP lavora su una scheda sola alla volta</td></tr><tr><td>L'agente ha modificato il mio design</td><td>Può farlo: lavorate su una copia, e prima di ogni modifica chiedete "proponi, non modificare"</td></tr><tr><td>Prompt vago, CSS "da internet"</td><td>Senza regole l'AI fa la media di quello che ha visto: scrivete la skill</td></tr><tr><td>Skill con regole vaghe</td><td>"Codice pulito" e "design moderno" non si controllano: numeri e nomi (576 e 768, <code>var(--blu-notte)</code>)</td></tr><tr><td>Copio il CSS senza aprirlo</td><td>Validate sempre: finestra a 512px, inspector, checklist</td></tr><tr><td>Modello gratuito che inventa</td><td>I modelli piccoli a volte non usano gli strumenti: se i colori non tornano con il file, cambiate modello</td></tr></tbody></table></div>
+<hr>
+<h2 id="159-esercizi">15.9 Esercizi</h2>
+<p>Gli esercizi <strong>(D)</strong> vengono dalla dispensa, <strong>(aggiunto)</strong> sono stati scritti per il manuale.</p>
+<h3 id="esercizio-1-regola-o-desiderio-d">Esercizio 1 · Regola o desiderio? (D)</h3>
+<p>Quali di queste righe metteresti in una skill per il CSS? "Usa colori belli", "Breakpoint 576px e 768px", "Codice ordinato", "Le card in <code>display: grid</code>", "Usa <code>!important</code> se serve".</p>
+<details>
+<summary>Soluzione commentata</summary>
+<p>"Solo 'Breakpoint 576px e 768px' e 'Le card in <code>display: grid</code>': sono precise e si possono controllare. 'Colori belli' e 'codice ordinato' non si verificano; per <code>!important</code> la regola giusta è il contrario: <strong>mai</strong>." (D §6)</p>
+</details>
+<h3 id="esercizio-2-trova-i-difetti-d">Esercizio 2 · Trova i difetti (D)</h3>
+<p>Un agente ha scritto questo CSS seguendo la skill <code>css-pinco</code>. Quali righe la violano?</p>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">.header { background-color: #2c3e50; }</span><span class="ln">.grid { display: grid; gap: 24px; }</span><span class="ln">@media (max-width: 900px) {</span><span class="ln">    .grid { grid-template-columns: repeat(2, 1fr); }</span><span class="ln">}</span><span class="ln">.badge { z-index: 1 !important; }</span></code></pre></figure>
+<details>
+<summary>Soluzione commentata</summary>
+<p>"Tre righe: il colore scritto in esadecimale invece di <code>var(--blu-notte)</code>; la media query con <code>max-width</code> e 900 invece di <code>min-width</code> con 576 o 768; il <code>!important</code>, che basta togliere." (D §6)</p>
+<p>Nota che la prima riga ha il colore <strong>giusto</strong> (<code>#2c3e50</code>), ma viola lo stesso la regola "poi solo <code>var(--nome)</code>": la regola serve proprio a evitare il caso <code>#2d3e50</code>.</p>
+</details>
+<h3 id="esercizio-3-prima-il-piano-d">Esercizio 3 · Prima il piano (D)</h3>
+<p>Vuoi che l'agente crei in Penpot la versione dark della pagina. Scrivi il primo prompt, quello che non deve modificare niente.</p>
+<details>
+<summary>Soluzione commentata</summary>
+<p>Per esempio: "Guarda la board Desktop del file aperto. <strong>Non modificare niente.</strong> Proponimi i colori di una variante dark, uno per ogni asset di colore, e controlla che il testo resti leggibile." Solo dopo aver letto la proposta chiedi di duplicare la board e applicarla (D §6).</p>
+</details>
+<h3 id="esercizio-4-le-custom-properties-aggiunto">Esercizio 4 · Le custom properties (aggiunto)</h3>
+<p>Trasforma questo CSS in modo che i colori siano scritti una volta sola, in <code>:root</code>.</p>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">.header { background-color: #2c3e50; color: #ffffff; }</span><span class="ln">.banner { background-color: #f1c40f; }</span><span class="ln">.card-title { color: #2c3e50; }</span></code></pre></figure>
+<details>
+<summary>Soluzione commentata</summary>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">:root {</span><span class="ln">    --blu-notte: #2c3e50;</span><span class="ln">    --bianco: #ffffff;</span><span class="ln">    --giallo: #f1c40f;</span><span class="ln">}</span><span class="ln"> </span><span class="ln">.header { background-color: var(--blu-notte); color: var(--bianco); }</span><span class="ln">.banner { background-color: var(--giallo); }</span><span class="ln">.card-title { color: var(--blu-notte); }</span></code></pre></figure>
+<p><code>#2c3e50</code> era scritto due volte: ora è in un posto solo. Nomi che dicono <strong>cosa</strong> è il colore (<code>--blu-notte</code>) o <strong>a cosa serve</strong> (<code>--testo-chiaro</code>, come nel laboratorio) sono più chiari di <code>--colore1</code>.</p>
+</details>
+<h3 id="esercizio-5-scrivi-una-skill-aggiunto">Esercizio 5 · Scrivi una skill (aggiunto)</h3>
+<p>Scrivi il frontmatter e cinque regole di una skill per far scrivere all'agente <strong>pagine con Bootstrap</strong> nello stile del capitolo 12.</p>
+<details>
+<summary>Soluzione commentata</summary>
+<figure class="code numbered"><figcaption><span>markdown</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">---</span><span class="ln">name: bootstrap-corso</span><span class="ln">description: Regole per scrivere pagine HTML con Bootstrap 5.3 nello stile del corso.</span><span class="ln">  Usala quando devi costruire o modificare una pagina che usa Bootstrap.</span><span class="ln">---</span><span class="ln"> </span><span class="ln"># Bootstrap nello stile del corso</span><span class="ln"> </span><span class="ln">- Bootstrap 5.3.8 dalla CDN: CSS nell&#x27;head, bootstrap.bundle.min.js prima di &lt;/body&gt;.</span><span class="ln">- Griglia: container &gt; row &gt; col; colonne per riga con row-cols-* sulla row.</span><span class="ln">- Breakpoint solo sm (576px) e lg (992px), mobile first.</span><span class="ln">- Nessun CSS personale se esiste un&#x27;utility di Bootstrap; mai !important.</span><span class="ln">- Banner a tutta riga con w-100, non con col-12.</span><span class="ln"> </span><span class="ln">Elenca cosa hai dovuto decidere tu.</span></code></pre></figure>
+<p>Ogni regola è <strong>verificabile</strong>: puoi controllare la versione nell'head, la struttura delle classi, i breakpoint usati, l'assenza di <code>!important</code>, la classe del banner (capitolo 12, sezione 12.8). La description dice <strong>quando</strong> usarla.</p>
+</details>
+<hr>
+<h2 id="1510-domande-di-verifica">15.10 Domande di verifica</h2>
+<ol><li>Che differenza c'è tra un LLM e un agente?</li><li>Perché conviene scegliere il modello in base al compito?</li><li>Cos'è il plan mode, e perché si usa?</li><li>Cos'è un MCP? Perché la dispensa lo chiama "presa standard"?</li><li>L'agente vede lo schermo di Penpot? Come sa cosa c'è nel file?</li><li>Perché la chiave MCP non va messa in un file dentro il progetto?</li><li>Quale nome deve avere la chiave nel <code>mcp_config.json</code>, e cosa succede se è sbagliato?</li><li>Cosa sono le custom properties e a cosa corrispondono nel design?</li><li>Cosa contiene il frontmatter di una skill? A cosa serve la <code>description</code>?</li><li>Che differenza c'è tra una skill e <code>AGENTS.md</code>?</li><li>Cosa rende "buona" una regola di una skill?</li><li>Elenca quattro difetti tipici del CSS generato dall'AI.</li></ol>
+<details>
+<summary>Risposte</summary>
+<ol><li>Un LLM produce testo; un agente è un LLM che usa strumenti (leggere file, eseguire comandi, modificare un design).</li><li>Perché ogni chiamata consuma token e i piani gratuiti hanno un limite: un modello piccolo basta per leggere e descrivere, uno migliore serve per scrivere codice.</li><li>La modalità in cui l'agente propone un piano e aspetta prima di modificare; si usa perché alcuni strumenti modificano le cose.</li><li>Un protocollo aperto con cui un programma offre i suoi strumenti a un agente; "presa standard" perché ogni strumento espone la sua e ogni agente compatibile ci si collega.</li><li>No: legge i dati del file attraverso gli strumenti dell'MCP.</li><li>Perché finirebbe su GitHub con la chiave: chi ha l'indirizzo può leggere e modificare i tuoi file.</li><li><code>serverUrl</code>; con <code>httpUrl</code> gli strumenti non si registrano e non compare nessun errore.</li><li>Proprietà CSS con nome <code>--…</code>, usate con <code>var()</code>; corrispondono agli asset di colore del design.</li><li><code>name</code> e <code>description</code>; la description dice all'agente quando usare la skill (se è vaga, la skill non si accende).</li><li><code>AGENTS.md</code> vale sempre; la skill si accende quando il compito la riguarda.</li><li>Essere precisa e verificabile, con numeri e nomi.</li><li>Per esempio: colori quasi uguali, misure inventate, classi duplicate, breakpoint con <code>max-width</code>, <code>!important</code>, <code>float</code>, <code>alt</code> mancante.</li></ol>
+</details>
+<hr>
+<h2 id="1511-riepilogo">15.11 Riepilogo</h2>
+<ul><li>Un <strong>agente</strong> è un LLM con <strong>strumenti</strong>; ogni chiamata consuma <strong>token</strong>. Modello piccolo per leggere, migliore per scrivere codice. <strong>Plan mode</strong>: prima "proponi, non modificare".</li><li><strong>MCP</strong> = la presa standard con cui un programma (Penpot) offre strumenti all'agente; l'agente legge i dati, non lo schermo.</li><li>Collegare Penpot: file duplicato, chiave generata, <code>mcp_config.json</code> <strong>globale</strong> con <code>serverUrl</code>, niente commenti. <strong>La chiave è una password</strong>: mai in repo, chat o screenshot; se esce, si rigenera.</li><li>Nel design asset e componenti; nel CSS <strong>custom properties</strong> (<code>--nome</code>, <code>var(--nome)</code>) e <strong>una classe</strong>.</li><li>Una <strong>skill</strong> (<code>SKILL.md</code>): frontmatter <code>name</code> + <code>description</code> (quando), poi regole <strong>precise e verificabili</strong> (come).</li><li>Prompt vago → CSS "media di internet"; con la skill → CSS nello stile del corso. Si può anche tornare dal codice al design, su una copia.</li><li><strong>Valida sempre</strong> con la checklist: 512px e inspector, colori in <code>:root</code>, <code>min-width</code>, una classe, niente <code>!important</code>, misure, <code>alt</code>, decisioni dell'agente.</li></ul>
+<hr>
+<h2 id="ripasso-a-colpo-docchio">Ripasso a colpo d'occhio</h2>
+<p>Tra i materiali della lezione del 12/11 c'è anche la pagina <strong>"L'AI per il design, a colpo d'occhio"</strong> (<strong>C</strong> nelle sigle): un ripasso interattivo della lezione, ambientato nel <strong>bar di Pinco Pallo</strong>. Ogni sezione spiega un'idea in una o due frasi e chiede una <strong>prova</strong> (un pulsante, un cursore, un clic sul disegno); ogni prova vale un timbro sulla "Tessera del bar di Pinco Pallo". Alla fine c'è un esempio completo da far avanzare con "Passo avanti" e un riepilogo in poche mosse.</p>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p><em>Come leggere questo ripasso.</em> Il testo estratto della pagina mostra lo <strong>stato iniziale</strong>: i risultati delle prove e il codice degli esempi "Tutto insieme" compaiono solo usando la pagina (sono negli script, file <code>.scripts.txt</code>) e qui non li riporto. Le frasi tra virgolette sono copiate dal testo della pagina; il rimando tra parentesi dice dove l'argomento è spiegato per intero in questo manuale.</p></aside>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p><em>La metafora della pagina.</em> "L'agente di Antigravity è l'apprendista del bar di Pinco Pallo. L'MCP è il passavivande: da lì passa le richieste alla lavagna di Penpot e riceve le risposte. La skill è il ricettario della casa." Senza MCP "L'apprendista guarda una foto della lavagna. Non sa i valori: li stima."; con l'MCP "Legge gli asset veri."</p>
+<p>Legenda dei colori del disegno: agente e richieste, design in Penpot, MCP e chiave. (C)</p></aside>
+<p><strong>Le sezioni della pagina, una frase ciascuna</strong></p>
+<ul><li><strong>Il passavivande: l'MCP</strong> (§15.2 e §15.3): "L'agente non tocca Penpot con le mani: chiama uno strumento dell'MCP, il plugin aperto nel file esegue, la risposta torna indietro." La prova scollega il plugin e riprova.</li><li><strong>La chiave sta nell'URL</strong> (§15.3): "La chiave dell'MCP è tua: chi la legge può usare il tuo Penpot. Va nella configurazione globale, mai nel workspace e mai a schermo." I quattro posti da provare sono il file globale sul computer, il file nel workspace (che con <code>git push</code> finisce su GitHub) e lo schermo condiviso.</li><li><strong>Dallo schizzo alla lavagna</strong> (§15.6): "Il modello guarda il disegno e lo traduce in forme di Penpot. Colori e misure li prende dal prompt: uno schizzo non ha esadecimali."</li><li><strong>L'agente legge la lavagna</strong> (§15.1 e §15.4): "In modalità Planning l'agente legge e propone. Non cambia niente finché non approvi."</li><li><strong>La skill: il ricettario</strong> (§15.5): "Una skill è un file <code>SKILL.md</code> in una cartella di <code>.agents/skills/</code>. La <code>description</code> dice all'agente quando aprirla." L'esempio è la skill <code>css-pinco</code>.</li><li><strong>Stesso design, con e senza skill</strong> (§15.5): "Senza skill non sai che CSS avrai. Con la skill l'agente segue le regole del corso, ogni volta."</li><li><strong>Dal codice al design: la dark</strong> (§15.6): "Un colore ha un ruolo, non solo un valore." Il bianco delle card e quello del testo dell'header sono lo stesso <code>#FFFFFF</code>, "ma fanno due lavori diversi".</li><li><strong>Controlla sempre</strong> (§15.7): "Validate sempre: con l'immagine esportata, con DevTools, rileggendo il CSS."</li><li><strong>Tutto insieme: la lezione in dodici passi</strong> (tutto il capitolo): "Dal file Penpot al CSS, e ritorno."</li></ul>
+<p><strong>Tutto in sei mosse</strong> (il riepilogo finale della pagina, C)</p>
+<ul><li><strong>Collego</strong>: <code>serverUrl</code> con la chiave nell'URL, nel file di configurazione globale; poi in Penpot File → MCP Server → Connect</li><li><strong>Leggo</strong>: Planning; gli strumenti <code>high_level_overview</code> ed <code>execute_code</code></li><li><strong>Disegno</strong>: schizzo allegato + colori nel prompt</li><li><strong>Scrivo la skill</strong>: <code>.agents/skills/css-pinco/SKILL.md</code></li><li><strong>Genero e torno</strong>: design → <code>css/style.css</code>; codice → board "Desktop dark"</li><li><strong>Controllo</strong>: export, DevTools a 375px, colori nel <code>:root</code></li></ul>
+<hr>
+<h2 id="fonti-e-tracciabilità-del-capitolo">Fonti e tracciabilità del capitolo</h2>
+<ul><li><strong>C</strong> <code>2026-11-12/colpo_d_occhio__ai-design-a-colpo-d-occhio.md</code> (+ <code>.scripts.txt</code>): la pagina "L'AI per il design, a colpo d'occhio", usata solo nella sezione "Ripasso a colpo d'occhio" (stato iniziale della pagina; risultati delle prove ed esempi "Tutto insieme" non riportati).</li><li><strong>D</strong> <code>2026-11-12/dispensa__ai-design-mcp.md</code>: 6 capitoli interni, esempi ed esercizi (riportati fedelmente).</li><li><strong>L</strong> <code>2026-11-12/laboratorio__ai-design-in-pratica</code>: tabella degli strumenti, skill, LAB 2 (CSS del prompt vago, stato iniziale), LAB 3 (elenco delle regole; il blocco del risultato è vuoto), LAB 4 (righe e spiegazioni dal <code>.scripts.txt</code>, righe 165-182), checklist, istruzioni per rifarlo a casa, errori comuni. Il gioco "AI Debug Arcade" non è stato usato.</li><li><strong>G12</strong> pagina del giorno 12/11 (elenco degli argomenti).</li><li><strong>Verifiche:</strong> CSS degli esempi e custom properties in un browser Chromium; sintassi JSON con Python. Penpot, MCP e agente non verificati (servizi online). Dettagli in <code>reports/manuale_log.md</code>.</li></ul>
+<nav class="chap-pager nav-ui" aria-label="Capitolo precedente e successivo"><a class="prev" href="14-prompt-design-e-vibe-coding.html" rel="prev"><small>← Capitolo precedente</small>14. Prompt design e vibe coding</a><a class="next" href="16-js-variabili-e-tipi.html" rel="next"><small>Capitolo successivo →</small>16. Primi passi in JavaScript: come ragiona un computer, variabili e tipi</a><a class="home" href="index.html"><small>Torna a</small>Indice del manuale</a></nav>
+<p class="doc-meta">Pagina generata il 17/12/2026 da <code>chapters/15-ai-ide-mcp-e-skill.md</code>
+con <code>manual/build_html.py</code>. Il testo di riferimento è il file Markdown.</p>
+</main>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='manuale-tema';
+  try{var t=localStorage.getItem(key); if(t) root.setAttribute('data-theme',t);}catch(e){}
+  var temaBtn=document.getElementById('tema');
+  if(temaBtn) temaBtn.addEventListener('click',function(){
+    var dark=root.getAttribute('data-theme')==='dark' ||
+      (!root.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches);
+    var next=dark?'light':'dark'; root.setAttribute('data-theme',next);
+    try{localStorage.setItem(key,next);}catch(e){}
+  });
+  var all=document.querySelectorAll('details'), btn=document.getElementById('soluzioni');
+  if(btn) btn.addEventListener('click',function(){
+    var open=btn.getAttribute('data-open')!=='1';
+    all.forEach(function(d){d.open=open;});
+    btn.setAttribute('data-open',open?'1':'0');
+    btn.textContent=open?'Chiudi le soluzioni':'Apri le soluzioni';
+  });
+  var sel=document.getElementById('vai-capitolo');
+  if(sel) sel.addEventListener('change',function(){ if(sel.value) location.href=sel.value; });
+  var idx=document.getElementById('indice');
+  if(idx) idx.addEventListener('click',function(){
+    document.querySelector('nav.toc').classList.toggle('open');
+  });
+  document.querySelectorAll('figure.code .copy').forEach(function(b){
+    b.addEventListener('click',function(){
+      var lines=b.closest('figure').querySelectorAll('.ln'), text=[];
+      lines.forEach(function(l){text.push(l.textContent);});
+      var done=function(){b.textContent='Copiato';setTimeout(function(){b.textContent='Copia';},1400);};
+      var pick=function(){  /* copia non permessa: seleziona il codice, poi Ctrl+C / Cmd+C */
+        try{var r=document.createRange();r.selectNodeContents(b.closest('figure').querySelector('pre')||b.closest('figure'));
+          var s=window.getSelection();s.removeAllRanges();s.addRange(r);
+          b.textContent='Selezionato: premi Ctrl+C';setTimeout(function(){b.textContent='Copia';},2500);}catch(e){}
+      };
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        try{navigator.clipboard.writeText(text.join('\n')).then(done,pick);}catch(e){pick();}
+      }else{pick();}
+    });
+  });
+  var links={}, heads=document.querySelectorAll('main h2[id]');
+  document.querySelectorAll('nav.toc a').forEach(function(a){links[a.getAttribute('href').slice(1)]=a;});
+  if('IntersectionObserver' in window){
+    var obs=new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){
+          Object.keys(links).forEach(function(k){links[k].classList.remove('active');});
+          var a=links[e.target.id]; if(a) a.classList.add('active');
+        }
+      });
+    },{rootMargin:'0px 0px -75% 0px'});
+    heads.forEach(function(h){obs.observe(h);});
+  }
+})();
+</script>
+</body>
+</html>

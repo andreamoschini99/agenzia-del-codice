@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Framework CSS: Bootstrap e Tailwind</title>
+<style>
+:root{
+  --bg:#fbfaf7;--surface:#ffffff;--text:#1f2328;--muted:#5b6270;--border:#e3e0d8;--accent:#2f5fb3;
+  --code-bg:#f4f2ec;--code-text:#24292f;--inline-code:#efece4;
+  --t-com:#6a737d;--t-str:#0a7a3e;--t-kw:#8250df;--t-num:#b35900;
+  --b-corso:#2f5fb3;--b-corso-bg:#eef3fc;
+  --b-approf:#6b5bb5;--b-approf-bg:#f3f1fb;
+  --b-corr:#b4471c;--b-corr-bg:#fdf1ec;
+  --b-fonti:#8a6d00;--b-fonti-bg:#fbf6e3;
+  --b-gen:#5b6270;--b-gen-bg:#f1f2f4;
+  --shadow:0 1px 2px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15171b;--surface:#1c1f24;--text:#e6e6e6;--muted:#a3a9b4;--border:#2e333b;--accent:#7fa7ff;
+    --code-bg:#20242b;--code-text:#e1e4e8;--inline-code:#2a2f37;
+    --t-com:#8b949e;--t-str:#7ee2a8;--t-kw:#d2a8ff;--t-num:#ffb86b;
+    --b-corso:#7fa7ff;--b-corso-bg:#1b2436;
+    --b-approf:#b4a6ff;--b-approf-bg:#221f33;
+    --b-corr:#ff9a73;--b-corr-bg:#33211b;
+    --b-fonti:#e6c35c;--b-fonti-bg:#2d2817;
+    --b-gen:#a3a9b4;--b-gen-bg:#24272c;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15171b;--surface:#1c1f24;--text:#e6e6e6;--muted:#a3a9b4;--border:#2e333b;--accent:#7fa7ff;
+  --code-bg:#20242b;--code-text:#e1e4e8;--inline-code:#2a2f37;
+  --t-com:#8b949e;--t-str:#7ee2a8;--t-kw:#d2a8ff;--t-num:#ffb86b;
+  --b-corso:#7fa7ff;--b-corso-bg:#1b2436;
+  --b-approf:#b4a6ff;--b-approf-bg:#221f33;
+  --b-corr:#ff9a73;--b-corr-bg:#33211b;
+  --b-fonti:#e6c35c;--b-fonti-bg:#2d2817;
+  --b-gen:#a3a9b4;--b-gen-bg:#24272c;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.65 Charter,"Iowan Old Style",Georgia,"Times New Roman",serif}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);max-width:1180px;margin:0 auto;gap:40px;padding:0 24px}
+nav.toc{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:28px 0;
+  font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+nav.toc .toc-title{font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-size:12px;margin:0 0 10px}
+nav.toc ol{list-style:none;margin:0;padding:0}
+nav.toc a{display:block;padding:5px 10px;border-left:2px solid transparent;color:var(--muted);text-decoration:none;border-radius:0 6px 6px 0}
+nav.toc a:hover{color:var(--text);background:var(--surface)}
+nav.toc a.active{color:var(--accent);border-left-color:var(--accent);background:var(--surface)}
+nav.toc code{font-size:.92em;background:none;padding:0}
+.toc-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.toc-tools button{font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:6px 10px;border-radius:6px;
+  border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+.toc-tools button:hover{border-color:var(--accent)}
+main{min-width:0;padding:28px 0 80px;max-width:780px}
+h1{font-size:2.1rem;line-height:1.2;margin:.3em 0 .4em}
+h2{font-size:1.55rem;line-height:1.25;margin:2.2em 0 .6em;padding-top:.4em;border-top:1px solid var(--border)}
+h3{font-size:1.2rem;margin:1.8em 0 .5em}
+h1,h2,h3,h4{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:-.01em}
+hr{border:0;border-top:1px solid var(--border);margin:2em 0}
+h2+hr,hr+h2{border-top:0}
+a{color:var(--accent)}
+p,li{hyphens:auto}
+ul,ol{padding-left:1.4em}
+li{margin:.25em 0}
+strong{font-weight:650}
+code{font:.86em/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--inline-code);padding:.1em .35em;border-radius:4px;hyphens:none;-webkit-hyphens:none}
+p code,li code,blockquote code,summary code,h1 code,h2 code,h3 code,h4 code{overflow-wrap:anywhere}
+.table-wrap{overflow-x:auto;margin:1em 0;border:1px solid var(--border);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+th,td{padding:8px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--border)}
+th{background:var(--code-bg);font-weight:600}
+tr:last-child td{border-bottom:0}
+figure.code{margin:1em 0;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--code-bg)}
+figure.code figcaption{display:flex;justify-content:space-between;align-items:center;padding:4px 10px;
+  font:12px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--muted);border-bottom:1px solid var(--border)}
+figure.code .copy{font:inherit;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:5px;padding:2px 8px;cursor:pointer}
+figure.code .copy:hover{color:var(--text)}
+pre{margin:0;padding:12px 0;overflow-x:auto;color:var(--code-text)}
+pre code{display:block;background:none;padding:0;font-size:14px;line-height:1.55;counter-reset:ln}
+pre .ln{display:block;padding:0 16px;white-space:pre}
+figure.numbered pre .ln{padding-left:0}
+figure.numbered pre .ln::before{counter-increment:ln;content:counter(ln);display:inline-block;width:3.2em;padding-right:1em;
+  margin-right:.2em;text-align:right;color:var(--t-com);opacity:.7;user-select:none;-webkit-user-select:none}
+.t-com{color:var(--t-com);font-style:italic}.t-str{color:var(--t-str)}.t-kw{color:var(--t-kw)}.t-num{color:var(--t-num)}
+.box,blockquote{margin:1.3em 0;padding:12px 18px;border-radius:8px;border-left:4px solid var(--border);background:var(--surface);box-shadow:var(--shadow)}
+.box>:last-child,blockquote>:last-child{margin-bottom:0}
+.box>p:first-of-type{margin-top:.3em}
+.box-label{font:600 12px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;text-transform:uppercase;letter-spacing:.07em;margin:4px 0 6px}
+.box-corso{border-left-color:var(--b-corso);background:var(--b-corso-bg)}.box-corso .box-label{color:var(--b-corso)}
+.box-approfondimento{border-left-color:var(--b-approf);background:var(--b-approf-bg)}.box-approfondimento .box-label{color:var(--b-approf)}
+.box-correzione{border-left-color:var(--b-corr);background:var(--b-corr-bg)}.box-correzione .box-label{color:var(--b-corr)}
+.box-fonti{border-left-color:var(--b-fonti);background:var(--b-fonti-bg)}.box-fonti .box-label{color:var(--b-fonti)}
+.box-generato{border-left-color:var(--b-gen);background:var(--b-gen-bg)}.box-generato .box-label{color:var(--b-gen)}
+.box figure.code{background:var(--surface)}
+details{margin:1em 0;border:1px solid var(--border);border-radius:8px;background:var(--surface);padding:0 16px}
+details>summary{cursor:pointer;padding:10px 0;font:600 15px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--accent)}
+details[open]>summary{border-bottom:1px solid var(--border);margin-bottom:.6em}
+details[open]{padding-bottom:8px}
+.doc-meta{color:var(--muted);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;border-top:1px solid var(--border);margin-top:4em;padding-top:1em}
+.toc-toggle{display:none;font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:6px 10px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+.nav-ui{font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.home-link{display:inline-block;margin:0 0 12px;color:var(--accent);text-decoration:none;font-weight:600}
+.home-link:hover{text-decoration:underline}
+.jump{display:block;width:100%;margin:0 0 18px;padding:6px 8px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.chap-top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;margin:0 0 18px;padding-bottom:10px;border-bottom:1px solid var(--border);color:var(--muted)}
+.chap-top a{color:var(--accent);text-decoration:none}.chap-top a:hover{text-decoration:underline}
+.chap-pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:3em 0 0}
+.chap-pager a{display:block;padding:14px 16px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);text-decoration:none}
+.chap-pager a:hover{border-color:var(--accent)}
+.chap-pager small{display:block;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-size:11.5px;margin-bottom:3px}
+.chap-pager .next{text-align:right;grid-column:2}
+.chap-pager .home{grid-column:1 / -1;text-align:center}
+.idx-part{margin:2.2em 0 .6em}
+.idx-list{list-style:none;margin:0;padding:0}
+.idx-list li{margin:0 0 10px}
+.idx-list a,.idx-list .todo{display:grid;grid-template-columns:3.2em 1fr;gap:4px 10px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);text-decoration:none}
+.idx-list a:hover{border-color:var(--accent)}
+.idx-list .num{font-weight:700;color:var(--accent);font-size:1.15em}
+.idx-list .t{font-weight:600}
+.idx-list .meta{grid-column:2;color:var(--muted);font-size:13px}
+.idx-list .todo{opacity:.65}
+.idx-tools{display:flex;gap:8px;margin:0 0 1em}
+.idx-tools button{font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:6px 10px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+@media (max-width:560px){.chap-pager{grid-template-columns:1fr}.chap-pager .next{grid-column:1}}
+@media (max-width:900px){
+  .layout{display:block;padding:0 16px}
+  nav.toc{position:static;max-height:none;padding:16px 0 0}
+  nav.toc ol{display:none}
+  nav.toc.open ol{display:block}
+  .toc-toggle{display:inline-block}
+  body{font-size:16.5px}
+  h1{font-size:1.7rem}
+}
+@media print{
+  nav.toc{display:none}.layout{display:block}
+  details{border:0;padding:0}details>summary{display:none}
+  figure.code .copy{display:none}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc" aria-label="Indice del capitolo">
+  <div class="nav-ui"><a class="home-link" href="index.html">← Indice del manuale</a>
+  <label class="toc-title" for="vai-capitolo">Vai al capitolo</label>
+  <select class="jump" id="vai-capitolo"><option value="01-web-e-ambiente-di-lavoro.html">1. Come funziona il web e l&#x27;ambiente di lavoro</option><option value="02-html-struttura-e-contenuti.html">2. HTML: struttura e contenuti</option><option value="03-git-e-github.html">3. Git e GitHub</option><option value="04-css-basi-e-box-model.html">4. Basi di CSS e box model</option><option value="05-css-proprieta-comuni-e-position.html">5. Proprietà comuni e position</option><option value="06-css-selettori-ereditarieta-specificita.html">6. Selettori avanzati, ereditarietà e specificità</option><option value="07-css-flexbox.html">7. Flexbox</option><option value="08-css-layout-container-e-colonne.html">8. Layout: container e incolonnamento</option><option value="09-css-media-query.html">9. Media query e responsive design</option><option value="10-css-grid.html">10. CSS Grid: la griglia</option><option value="11-css-grid-aree-e-responsive.html">11. CSS Grid: nomi, aree e responsive</option><option value="12-css-bootstrap-e-tailwind.html" selected>12. Framework CSS: Bootstrap e Tailwind</option><option value="13-ai-concetti-e-uso-critico.html">13. Intelligenza artificiale: concetti e uso critico</option><option value="14-prompt-design-e-vibe-coding.html">14. Prompt design e vibe coding</option><option value="15-ai-ide-mcp-e-skill.html">15. L&#x27;AI nell&#x27;IDE e nel design: agenti, MCP e skill</option><option value="16-js-variabili-e-tipi.html">16. Primi passi in JavaScript: come ragiona un computer, variabili e tipi</option><option value="17-js-condizioni-e-dati-utente.html">17. Condizioni, confronti e dati dall&#x27;utente</option><option value="18-js-cicli-for-e-while.html">18. I cicli: for, while e do / while</option><option value="19-js-array.html">19. Gli array</option><option value="20-js-funzioni.html">20. Le funzioni</option><option value="21-js-scope-e-arrow-function.html">21. Scope e arrow function</option><option value="22-js-metodi-degli-array.html">22. I metodi degli array</option><option value="23-js-dom-selezionare-e-modificare.html">23. Selezionare e modificare il DOM</option><option value="24-js-dom-liste-e-form.html">24. Liste e form nel DOM</option><option value="25-js-oggetti.html">25. Gli oggetti</option><option value="26-js-oggetti-scorciatoie.html">26. Oggetti parte 2: scorciatoie, destructuring, spread e rest</option><option value="27-js-localstorage.html">27. Il localStorage: la memoria del browser</option><option value="28-js-http-ajax-api.html">28. HTTP, chiamate AJAX e API</option><option value="29-js-timing-functions-e-async-await.html">29. Timing functions, try/catch e async/await</option><option value="30-ai-custom-agent-e-richiesta-llm.html">30. Custom Agent e prima richiesta a un LLM</option><option value="31-ai-boolzapp-e-gestione-errori.html">31. Boolzapp AI e la gestione degli errori</option><option value="32-node-pnpm-e-package-json.html">32. Node, pnpm e il package.json</option><option value="33-react-vite-componenti-e-jsx.html">33. React: Vite, i componenti e il JSX</option></select></div>
+  <p class="toc-title">Indice del capitolo</p>
+  <button type="button" class="toc-toggle toc-tools-btn" id="indice">Mostra/nascondi indice</button>
+  <ol><li><a href="#come-leggere-questo-capitolo">Come leggere questo capitolo</a></li><li><a href="#obiettivi-del-capitolo">Obiettivi del capitolo</a></li><li><a href="#121-cosè-un-framework-css">12.1 Cos'è un framework CSS</a></li><li><a href="#122-collegare-bootstrap-con-la-cdn">12.2 Collegare Bootstrap con la CDN</a></li><li><a href="#123-la-griglia-a-12-colonne">12.3 La griglia a 12 colonne</a></li><li><a href="#124-i-breakpoint-le-colonne-che-cambiano">12.4 I breakpoint: le colonne che cambiano</a></li><li><a href="#125-le-utility-di-bootstrap">12.5 Le utility di Bootstrap</a></li><li><a href="#126-i-componenti">12.6 I componenti</a></li><li><a href="#127-tailwind-una-classe-per-proprietà">12.7 Tailwind: una classe per proprietà</a></li><li><a href="#128-le-stesse-colonne-tre-scritture">12.8 Le stesse colonne, tre scritture</a></li><li><a href="#129-bootstrap-o-tailwind">12.9 Bootstrap o Tailwind?</a></li><li><a href="#1210-errori-comuni">12.10 Errori comuni</a></li><li><a href="#1211-esercizi">12.11 Esercizi</a></li><li><a href="#1212-domande-di-verifica">12.12 Domande di verifica</a></li><li><a href="#1213-riepilogo">12.13 Riepilogo</a></li><li><a href="#ripasso-a-colpo-docchio">Ripasso a colpo d'occhio</a></li><li><a href="#fonti-e-tracciabilità-del-capitolo">Fonti e tracciabilità del capitolo</a></li></ol>
+  <div class="toc-tools">
+    <button type="button" id="soluzioni" data-open="0">Apri le soluzioni</button>
+    <button type="button" id="tema">Chiaro/scuro</button>
+  </div>
+</nav>
+<main>
+<div class="chap-top nav-ui"><span>Capitolo 12 di 33</span><span><a href="11-css-grid-aree-e-responsive.html" rel="prev">← Cap. 11</a> · <a href="index.html">Indice del manuale</a> · <a href="13-ai-concetti-e-uso-critico.html" rel="next">Cap. 13 →</a></span></div>
+<h1 id="capitolo-12-framework-css-bootstrap-e-tailwind">Capitolo 12. Framework CSS: Bootstrap e Tailwind</h1>
+<p><strong>Parte II · CSS</strong> · Lezione di martedì 10/11/2026, "CSS Tailwind vs Bootstrap"</p>
+<hr>
+<h2 id="come-leggere-questo-capitolo">Come leggere questo capitolo</h2>
+<p>Il testo normale <strong>spiega i contenuti dei materiali del corso</strong> della lezione; la riga <strong>Fonti</strong> di ogni sezione dice da dove vengono. Il resto sta nei riquadri:</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Una regola o una definizione importante, riportata come la danno i materiali del corso.</p></aside>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Informazioni aggiunte da chi ha scritto il manuale: non sono nei materiali del corso.</p></aside>
+<aside class="box box-correzione"><div class="box-label"><span aria-hidden="true">⚠️</span> Correzione alla dispensa</div><p>Un'affermazione della dispensa che, verificata, è vera solo in parte.</p></aside>
+<aside class="box box-fonti"><div class="box-label"><span aria-hidden="true">⚖️</span> Fonti diverse</div><p>Due materiali dicono cose diverse: il riquadro riporta tutte e due le versioni.</p></aside>
+<p><strong>Per questa lezione non c'è una presentazione</strong> (il sito non ne collega nessuna).</p>
+<p><strong>Sigle delle fonti</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Sigla</th><th>File</th><th>Cos'è</th></tr></thead><tbody><tr><td><strong>D</strong></td><td><code>extracted-content/2026-11-10/dispensa__css-bootstrap-tailwind.md</code></td><td>Dispensa "Bootstrap e Tailwind" (12 capitoli interni, D §1…D §12)</td></tr><tr><td><strong>L</strong></td><td><code>extracted-content/2026-11-10/laboratorio__framework-in-pratica.md</code> (+ <code>.rendered.md</code>)</td><td>Laboratorio "Bootstrap e Tailwind": 6 laboratori, cheatsheet, errori comuni</td></tr><tr><td><strong>A</strong></td><td><code>_sito/argomenti.md</code>, <code>2026-11-10/pagina_giorno__2026-11-10.md</code></td><td>Argomenti della lezione</td></tr><tr><td><strong>C</strong></td><td><code>extracted-content/2026-11-10/colpo_d_occhio__framework-a-colpo-d-occhio.md</code> (+ <code>.scripts.txt</code>)</td><td>Pagina "Bootstrap e Tailwind, a colpo d'occhio": ripasso interattivo della lezione, usato nella sezione "Ripasso a colpo d'occhio"</td></tr></tbody></table></div>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p><em>Come sono state verificate le classi.</em> I framework si collegano da internet, che in questo progetto non si usa. Però la pagina del laboratorio contiene <strong>una copia completa del CSS di Bootstrap 5.3.8</strong> (la stessa versione delle fonti): l'ho usata in locale per provare in un browser Chromium tutte le classi di Bootstrap del capitolo, a 12 larghezze diverse. <strong>Tailwind invece non ha una copia locale</strong> (il laboratorio lo carica dalla rete): i valori delle sue classi sono quelli dichiarati da dispensa e laboratorio, <strong>non verificati eseguendoli</strong>.</p></aside>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Il laboratorio contiene sei blocchi di codice che la pagina riempie con JavaScript quando la apri. Dove li cito, riporto il contenuto che compare all'apertura della pagina (stato iniziale).</p></aside>
+<p><strong>Argomenti della lezione (A):</strong> framework CSS (CSS già scritto da usare con le classi; Bootstrap ha componenti pronti, Tailwind solo utility); Bootstrap via CDN (il link al CSS nell'head, <code>bootstrap.bundle.min.js</code> prima di <code>&lt;/body&gt;</code> solo per navbar, accordion, modal); griglia di Bootstrap a 12 colonne (<code>container &gt; row &gt; col</code>, <code>col-N</code> in dodicesimi, <code>col-auto</code>; oltre 12 si va a capo); breakpoint di Bootstrap dentro la classe e mobile first (<code>col-md-6</code> vale da 768px; sm 576, md 768, lg 992, xl 1200, xxl 1400); <code>row-cols-*</code> per le colonne per riga e <code>g-*</code> per il gutter; utility di spazio (proprietà, lato, breakpoint, valore da 0 a 5; <code>mt-3</code> = 1rem); <code>d-none d-md-block</code>, <code>d-flex</code>; <code>w-md-50</code> non esiste; componenti per nome (button, alert, badge, card, navbar, accordion, modal, form), si copiano dalla documentazione; Tailwind con lo script <code>@tailwindcss/browser@4</code> solo per prove (ogni classe è una proprietà CSS, <code>p-4</code> = 1rem, ogni unità 0.25rem); breakpoint di Tailwind come prefisso con i due punti (<code>sm:grid-cols-2</code>, <code>md:hidden</code>, <code>hover:bg-blue-800</code>; sm 640, md 768, lg 1024); colonne in Tailwind con Grid (<code>grid grid-cols-1 sm:grid-cols-2</code>, <code>col-span-full</code>); un solo framework per progetto.</p>
+<hr>
+<h2 id="obiettivi-del-capitolo">Obiettivi del capitolo</h2>
+<p>Alla fine del capitolo sarai in grado di:</p>
+<ol><li>spiegare cos'è un framework CSS e la differenza di idea tra Bootstrap e Tailwind;</li><li>collegare Bootstrap con la CDN, sapendo quando serve anche il suo JavaScript;</li><li>costruire layout con la <strong>griglia a 12 colonne</strong> (<code>container</code>, <code>row</code>, <code>col</code>, <code>col-N</code>, <code>col-auto</code>);</li><li>far cambiare le colonne ai <strong>breakpoint</strong> (<code>col-md-6</code>, <code>row-cols-*</code>) e usare il gutter (<code>g-*</code>);</li><li>leggere e scrivere le <strong>utility</strong> di Bootstrap (spazi, display, flex, testo);</li><li>riconoscere i <strong>componenti</strong> per nome e chiederli con precisione all'AI;</li><li>leggere e scrivere classi <strong>Tailwind</strong>, con i breakpoint come prefisso;</li><li>scrivere le stesse colonne con il CSS del corso, con Bootstrap e con Tailwind;</li><li>scegliere uno dei due framework, sapendo che non vanno mescolati.</li></ol>
+<p><strong>Cosa serve sapere prima:</strong> i capitoli 4-11 (tutto il CSS): i framework sono CSS già scritto, e per leggere le loro classi serve sapere il CSS che c'è sotto.</p>
+<hr>
+<h2 id="121-cosè-un-framework-css">12.1 Cos'è un framework CSS</h2>
+<p><strong>Fonti:</strong> D §1; L ("Due idee diverse").</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Un framework CSS è un <strong>foglio di stile già scritto</strong> da altri. Lo colleghi alla pagina e lo usi scrivendo <strong>classi</strong> nell'HTML, senza scrivere CSS tuo. (D §1)</p></aside>
+<p>Il risultato è lo stesso che otterresti a mano: colonne, margini, colori, un menu. <strong>Cambia chi scrive il CSS.</strong> I due framework più diffusi lo fanno in modo diverso (D §1):</p>
+<div class="table-wrap"><table><thead><tr><th></th><th>Bootstrap</th><th>Tailwind</th></tr></thead><tbody><tr><td><strong>Idea</strong></td><td>Componenti pronti (bottoni, card, navbar) più alcune utility</td><td>Solo utility: una classe per ogni proprietà</td></tr><tr><td><strong>Un bottone</strong></td><td><code>btn btn-primary</code></td><td><code>rounded-lg bg-blue-600 px-4 py-2 text-white</code></td></tr><tr><td><strong>JavaScript</strong></td><td>Sì, per i componenti che si aprono e si chiudono</td><td>No</td></tr></tbody></table></div>
+<figure class="code numbered"><figcaption><span>HTML</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln"><span class="t-com">&lt;<span class="t-kw">!--</span> Bootstrap: il bottone è un componente --&gt;</span></span><span class="ln">&lt;<span class="t-kw">button</span> class=&quot;btn btn-primary&quot;&gt;Iscriviti&lt;/<span class="t-kw">button</span>&gt;</span><span class="ln"> </span><span class="ln"><span class="t-com">&lt;<span class="t-kw">!--</span> Tailwind: il bottone lo costruisci tu, una proprietà per classe --&gt;</span></span><span class="ln">&lt;<span class="t-kw">button</span> class=&quot;rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-800&quot;&gt;</span><span class="ln">    Iscriviti</span><span class="ln">&lt;/<span class="t-kw">button</span>&gt;</span></code></pre></figure>
+<ul><li><strong>riga 2</strong>: Bootstrap: due classi portano con sé colore, padding, bordo, hover (L).</li><li><strong>righe 5-7</strong>: Tailwind: ogni classe è una riga di CSS: angoli arrotondati, sfondo blu, padding orizzontale e verticale, grassetto, testo bianco, e uno sfondo più scuro al passaggio del mouse.</li></ul>
+<p>"Con Bootstrap vai veloce, ma i siti tendono a somigliarsi. Con Tailwind ogni dettaglio è tuo, ma l'HTML si riempie di classi." (D §1)</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"In tutti e due i casi scrivi classi al posto del CSS: per leggerle bene, <strong>serve sapere il CSS che c'è sotto</strong>." (D, introduzione) Il laboratorio: "Prima però bisogna sapere cosa c'è dietro quelle classi: è il CSS che avete già scritto." (L)</p></aside>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>Framework CSS</strong>: un foglio di stile già scritto, che si usa con le classi.</li><li><strong>Componente</strong>: un pezzo di interfaccia pronto (bottone, card, menu).</li><li><strong>Utility</strong>: una classe che fa una o due cose sole (un margine, un colore, un display).</li></ul>
+<hr>
+<h2 id="122-collegare-bootstrap-con-la-cdn">12.2 Collegare Bootstrap con la CDN</h2>
+<p><strong>Fonti:</strong> D §2; L.</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Una <strong>CDN</strong> (<em>Content Delivery Network</em>) è un server che ospita i file. Invece di scaricarli, li colleghi con il loro indirizzo. Per Bootstrap servono <strong>due righe</strong>: il CSS nell'<code>&lt;head&gt;</code> e il JavaScript prima di <code>&lt;/body&gt;</code>. (D §2)</p></aside>
+<figure class="code numbered"><figcaption><span>HTML</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&lt;<span class="t-kw">!DOCTYPE</span> html&gt;</span><span class="ln">&lt;<span class="t-kw">html</span> lang=&quot;it&quot;&gt;</span><span class="ln">&lt;<span class="t-kw">head</span>&gt;</span><span class="ln">    &lt;<span class="t-kw">meta</span> charset=&quot;UTF-8&quot;&gt;</span><span class="ln">    &lt;<span class="t-kw">meta</span> name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;</span><span class="ln">    &lt;<span class="t-kw">title</span>&gt;La mia pagina&lt;/<span class="t-kw">title</span>&gt;</span><span class="ln">    <span class="t-com">&lt;<span class="t-kw">!--</span> CSS di Bootstrap: sempre --&gt;</span></span><span class="ln">    &lt;<span class="t-kw">link</span> href=&quot;https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css&quot; rel=&quot;stylesheet&quot;&gt;</span><span class="ln">&lt;/<span class="t-kw">head</span>&gt;</span><span class="ln">&lt;<span class="t-kw">body</span>&gt;</span><span class="ln">    &lt;<span class="t-kw">h1</span>&gt;Ciao Bootstrap!&lt;/<span class="t-kw">h1</span>&gt;</span><span class="ln">    <span class="t-com">&lt;<span class="t-kw">!--</span> JS di Bootstrap: solo per navbar, accordion, modal, dropdown --&gt;</span></span><span class="ln">    &lt;<span class="t-kw">script</span> src=&quot;https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js&quot;&gt;&lt;/<span class="t-kw">script</span>&gt;</span><span class="ln">&lt;/<span class="t-kw">body</span>&gt;</span><span class="ln">&lt;/<span class="t-kw">html</span>&gt;</span></code></pre></figure>
+<ul><li><strong>riga 8</strong>: il CSS di Bootstrap, versione 5.3.8, dalla CDN jsDelivr. Va <strong>sempre</strong>.</li><li><strong>riga 13</strong>: il JavaScript di Bootstrap, <strong>prima di <code>&lt;/body&gt;</code></strong>, solo se usi componenti che si aprono e si chiudono.</li></ul>
+<p>"Non serve impararle a memoria: sono nella pagina <strong>Get started</strong> della documentazione, da copiare." Appena colleghi il CSS la pagina cambia già: font diverso, niente margine sul <code>body</code>, titoli con altre misure. <strong>Bootstrap ha il suo reset</strong> (D §2).</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"Se le classi non fanno niente, apri l'inspector e clicca l'elemento: se la classe non ha nessuna regola, il link al CSS manca o è sbagliato." (D §2)</p></aside>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Il numero dopo <code>@</code> nell'indirizzo è la <strong>versione</strong>. Scriverla precisa (<code>5.3.8</code>) garantisce che il tuo sito non cambi da solo quando esce una versione nuova. <code>.min</code> nel nome vuol dire <em>minified</em>: il file è "compresso", senza spazi e a capo, per essere più leggero.</p></aside>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>CDN</strong>: server che ospita file pubblici da collegare con il loro indirizzo.</li><li><strong><code>bootstrap.min.css</code></strong>: il foglio di stile di Bootstrap.</li><li><strong><code>bootstrap.bundle.min.js</code></strong>: il JavaScript di Bootstrap, per i componenti interattivi.</li></ul>
+<hr>
+<h2 id="123-la-griglia-a-12-colonne">12.3 La griglia a 12 colonne</h2>
+<p><strong>Fonti:</strong> D §3; L ("La griglia da 12", "LAB 1 · Conta i dodicesimi").</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Bootstrap divide ogni riga in <strong>12 parti</strong>. 12 si divide per 2, 3, 4 e 6: due colonne sono 6 + 6, tre sono 4 + 4 + 4, quattro sono 3 + 3 + 3 + 3. La struttura è sempre <strong><code>.container</code> &gt; <code>.row</code> &gt; <code>.col</code></strong>. (D §3)</p></aside>
+<div class="table-wrap"><table><thead><tr><th>Classe</th><th>Cosa fa (D §3)</th><th>Lo avevamo fatto con</th></tr></thead><tbody><tr><td><code>container</code></td><td>Centra il contenuto con una larghezza massima diversa per ogni breakpoint</td><td><code>max-width</code> e <code>margin: 0 auto</code> (capitolo 8)</td></tr><tr><td><code>container-fluid</code></td><td>Sempre al 100%</td><td><code>width: 100%</code></td></tr><tr><td><code>row</code></td><td>La riga: un flex container che va a capo</td><td><code>display: flex; flex-wrap: wrap</code> (capitolo 7)</td></tr><tr><td><code>col</code></td><td>Colonne uguali, quante ne metti</td><td><code>flex: 1</code></td></tr><tr><td><code>col-4</code></td><td>4 dodicesimi della riga</td><td><code>flex-basis</code> con la percentuale</td></tr><tr><td><code>col-auto</code></td><td>Larga quanto il suo contenuto</td><td><code>flex: 0 0 auto</code></td></tr></tbody></table></div>
+<figure class="code numbered"><figcaption><span>HTML</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&lt;<span class="t-kw">div</span> class=&quot;container&quot;&gt;</span><span class="ln">    &lt;<span class="t-kw">div</span> class=&quot;row&quot;&gt;</span><span class="ln">        &lt;<span class="t-kw">div</span> class=&quot;col-3&quot;&gt;Sinistra&lt;/<span class="t-kw">div</span>&gt;</span><span class="ln">        &lt;<span class="t-kw">div</span> class=&quot;col-6&quot;&gt;Centro&lt;/<span class="t-kw">div</span>&gt;   <span class="t-com">&lt;<span class="t-kw">!--</span> 3 + 6 + 3 = 12 --&gt;</span></span><span class="ln">        &lt;<span class="t-kw">div</span> class=&quot;col-3&quot;&gt;Destra&lt;/<span class="t-kw">div</span>&gt;</span><span class="ln">    &lt;/<span class="t-kw">div</span>&gt;</span><span class="ln">&lt;/<span class="t-kw">div</span>&gt;</span></code></pre></figure>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"Solo le colonne vanno dentro la <code>row</code>, e il contenuto va dentro le colonne. Se la somma <strong>supera 12</strong>, la colonna che non ci sta <strong>va a capo</strong> nella riga sotto: la row ha <code>flex-wrap</code>." (D §3)</p></aside>
+<p><em>Verificato nel browser:</em> tre <code>col-5</code> (15 dodicesimi) si dispongono <strong>2 · 1</strong>.</p>
+<p>"Dentro una colonna puoi aprire una nuova <code>row</code>: la colonna diventa a sua volta una griglia da 12. Un <code>col-6</code> dentro un <code>col-8</code> è la metà del <code>col-8</code>, non della pagina." (D §3)</p>
+<p>Il laboratorio "Conta i dodicesimi" fa scegliere le classi di tre colonne; nello stato iniziale (<code>col-3</code>, <code>col-6</code>, <code>col-3</code>): "3 + 6 + 3 = <strong>12</strong>. Riga piena: 12 dodicesimi su 12." (L)</p>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>Griglia a 12 colonne</strong>: il sistema di Bootstrap che divide la riga in 12 parti.</li><li><strong><code>container</code> / <code>container-fluid</code></strong>: larghezza massima per breakpoint / sempre 100%.</li><li><strong><code>row</code></strong>: la riga (flex container con wrap). <strong><code>col</code></strong>, <strong><code>col-N</code></strong>, <strong><code>col-auto</code></strong>: colonne uguali / N dodicesimi / larghe quanto il contenuto.</li></ul>
+<hr>
+<h2 id="124-i-breakpoint-le-colonne-che-cambiano">12.4 I breakpoint: le colonne che cambiano</h2>
+<p><strong>Fonti:</strong> D §4; L ("Le colonne che cambiano", "LAB 2 · Allarga la finestra").</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Il breakpoint si scrive <strong>dentro la classe</strong>: <code>col-md-6</code> vuol dire "da 768px in su, 6 dodicesimi". Sotto quella larghezza vale la classe senza breakpoint. È <strong>mobile first</strong>, come le media query con <code>min-width</code>. (D §4)</p></aside>
+<div class="table-wrap"><table><thead><tr><th>Nome</th><th>Infisso</th><th>Da</th><th><code>container</code></th></tr></thead><tbody><tr><td>Extra small</td><td>nessuno</td><td>0</td><td>100%</td></tr><tr><td>Small</td><td><code>sm</code></td><td>576px</td><td>540px</td></tr><tr><td>Medium</td><td><code>md</code></td><td>768px</td><td>720px</td></tr><tr><td>Large</td><td><code>lg</code></td><td>992px</td><td>960px</td></tr><tr><td>Extra large</td><td><code>xl</code></td><td>1200px</td><td>1140px</td></tr><tr><td>XXL</td><td><code>xxl</code></td><td>1400px</td><td>1320px</td></tr></tbody></table></div>
+<p><em>Verificato nel browser:</em> il <code>container</code> è largo 100% a 500px, poi 540, 720, 960, 1140 e 1320px alle soglie della tabella.</p>
+<figure class="code numbered"><figcaption><span>HTML</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&lt;<span class="t-kw">div</span> class=&quot;row&quot;&gt;</span><span class="ln">    <span class="t-com">&lt;<span class="t-kw">!--</span> 1 per riga sul telefono, 2 da 768px, 3 da 992px --&gt;</span></span><span class="ln">    &lt;<span class="t-kw">div</span> class=&quot;col-12 col-md-6 col-lg-4&quot;&gt;Card&lt;/<span class="t-kw">div</span>&gt;</span><span class="ln">    &lt;<span class="t-kw">div</span> class=&quot;col-12 col-md-6 col-lg-4&quot;&gt;Card&lt;/<span class="t-kw">div</span>&gt;</span><span class="ln">    &lt;<span class="t-kw">div</span> class=&quot;col-12 col-md-6 col-lg-4&quot;&gt;Card&lt;/<span class="t-kw">div</span>&gt;</span><span class="ln">&lt;/<span class="t-kw">div</span>&gt;</span></code></pre></figure>
+<p>Ogni colonna ha tre classi: tutta la riga (12/12) di base; metà (6/12) da 768px; un terzo (4/12) da 992px.</p>
+<h3 id="row-cols--le-colonne-per-riga-una-volta-sola"><code>row-cols-*</code>: le colonne per riga, una volta sola</h3>
+<p>"Scrivere le stesse classi su ogni colonna è scomodo. Con <code>row-cols-*</code> scrivi <strong>sulla row</strong> quante colonne vuoi per riga, e le colonne restano <code>col</code> senza numero." (D §4)</p>
+<figure class="code numbered"><figcaption><span>HTML</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&lt;<span class="t-kw">div</span> class=&quot;row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4&quot;&gt;</span><span class="ln">    &lt;<span class="t-kw">div</span> class=&quot;col&quot;&gt;Card&lt;/<span class="t-kw">div</span>&gt;</span><span class="ln">    &lt;<span class="t-kw">div</span> class=&quot;col&quot;&gt;Card&lt;/<span class="t-kw">div</span>&gt;</span><span class="ln">    &lt;<span class="t-kw">div</span> class=&quot;col&quot;&gt;Card&lt;/<span class="t-kw">div</span>&gt;</span><span class="ln">&lt;/<span class="t-kw">div</span>&gt;</span></code></pre></figure>
+<h3 id="il-gutter">Il gutter</h3>
+<p><code>g-4</code> è il <strong>gutter</strong>, lo spazio tra le colonne: da <code>g-0</code> a <code>g-5</code>, oppure <code>gx-*</code> e <code>gy-*</code> per una direzione sola (D §4).</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"In orizzontale il gutter è il <strong>padding della colonna</strong>: se vuoi uno sfondo colorato, mettilo su un <code>div</code> dentro la colonna, altrimenti copre lo spazio." (D §4; L, errori comuni)</p></aside>
+<p><em>Verificato nel browser:</em> con <code>g-4</code> (1.5rem) ogni colonna ha 12px di padding a sinistra e 12px a destra.</p>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Ecco perché il gutter è un padding: due colonne vicine si danno 12px ciascuna, e insieme fanno i 24px di spazio tra i contenuti. È un modo diverso dal <code>gap</code> di Flexbox e Grid per ottenere lo stesso effetto.</p></aside>
+<p>Il laboratorio "Allarga la finestra" propone quattro combinazioni (<code>col-12 col-md-6 col-lg-4</code>, <code>col-6 col-lg-3</code>, <code>col-sm-6 col-xl-3</code>, <code>row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4</code>) e un cursore; nello stato iniziale, a 512px: "breakpoint <strong>xs</strong>, container <strong>100%</strong>, per riga <strong>1</strong>" (L).</p>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>Infisso di breakpoint</strong>: <code>sm</code>, <code>md</code>, <code>lg</code>, <code>xl</code>, <code>xxl</code>, scritto <strong>in mezzo</strong> alla classe (<code>col-md-6</code>).</li><li><strong><code>row-cols-N</code></strong>: N colonne per riga, scritto sulla row.</li><li><strong>Gutter (<code>g-*</code>, <code>gx-*</code>, <code>gy-*</code>)</strong>: lo spazio tra le colonne, realizzato con il padding delle colonne.</li></ul>
+<hr>
+<h2 id="125-le-utility-di-bootstrap">12.5 Le utility di Bootstrap</h2>
+<p><strong>Fonti:</strong> D §5; L ("Le utility", "LAB 3 · Costruisci la classe").</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Le <strong>utility</strong> sono classi da una o due proprietà: spazi, colori, display, flex. Servono a sistemare un dettaglio senza scrivere CSS. (D §5)</p></aside>
+<h3 id="le-classi-di-spazio">Le classi di spazio</h3>
+<p>Si leggono da sinistra a destra: <strong>proprietà</strong>, <strong>lato</strong>, <strong>breakpoint</strong> facoltativo, <strong>valore</strong> (D §5; L).</p>
+<div class="table-wrap"><table><thead><tr><th>Pezzo</th><th>Valori</th></tr></thead><tbody><tr><td>Proprietà</td><td><code>m</code> margin, <code>p</code> padding</td></tr><tr><td>Lato</td><td><code>t</code> top, <code>b</code> bottom, <code>s</code> start (sinistra), <code>e</code> end (destra), <code>x</code> sinistra e destra, <code>y</code> sopra e sotto, niente = tutti i lati</td></tr><tr><td>Valore</td><td><code>0</code> = 0, <code>1</code> = 0.25rem, <code>2</code> = 0.5rem, <code>3</code> = 1rem, <code>4</code> = 1.5rem, <code>5</code> = 3rem, <code>auto</code> (solo margin)</td></tr></tbody></table></div>
+<p>"Il valore non è in pixel: 3 vuol dire 1rem." (L)</p>
+<figure class="code numbered"><figcaption><span>HTML</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&lt;<span class="t-kw">div</span> class=&quot;mt-3 px-4&quot;&gt;margin-top 1rem, padding a destra e a sinistra 1.5rem&lt;/<span class="t-kw">div</span>&gt;</span><span class="ln">&lt;<span class="t-kw">div</span> class=&quot;p-2 p-lg-5&quot;&gt;padding piccolo, grande da 992px&lt;/<span class="t-kw">div</span>&gt;</span><span class="ln">&lt;<span class="t-kw">div</span> class=&quot;mx-auto&quot; style=&quot;width: 200px&quot;&gt;centrato&lt;/<span class="t-kw">div</span>&gt;</span></code></pre></figure>
+<p><em>Verificato nel browser:</em> <code>mt-3</code> = 16px, <code>px-4</code> = 24px per lato, <code>p-lg-5</code> = 48px da 992px.</p>
+<p>Il laboratorio "Costruisci la classe" mostra il CSS dietro ogni combinazione; nello stato iniziale (<code>px-4</code>):</p>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">.px-4 {</span><span class="ln">  padding-left: 1.5rem !important;  /* 24px */</span><span class="ln">  padding-right: 1.5rem !important;  /* 24px */</span><span class="ln">}</span></code></pre></figure>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Nota il <code>!important</code> (capitolo 6): Bootstrap lo mette sulle utility perché devono vincere su qualsiasi altra regola. È uno dei pochi usi "giustificati", e ha una conseguenza: per vincere su un'utility di Bootstrap con il tuo CSS serve a tua volta <code>!important</code>. Meglio non mescolare: o l'utility, o il tuo CSS.</p></aside>
+<h3 id="le-altre-utility">Le altre utility</h3>
+<div class="table-wrap"><table><thead><tr><th>Classi</th><th>Cosa fanno (D §5, L)</th></tr></thead><tbody><tr><td><code>d-none d-md-block</code></td><td>Nascosto sotto 768px, visibile da 768px in su</td></tr><tr><td><code>d-flex justify-content-between align-items-center</code></td><td>Il flexbox che conosci, con le classi</td></tr><tr><td><code>flex-column flex-md-row</code></td><td>In colonna sul telefono, in riga da 768px</td></tr><tr><td><code>text-center text-md-start</code></td><td>Testo centrato, poi a sinistra da 768px</td></tr><tr><td><code>bg-dark text-white</code>, <code>text-bg-dark</code></td><td>Sfondo e colore del testo</td></tr><tr><td><code>fw-bold</code>, <code>fs-4</code>, <code>text-uppercase</code></td><td>Peso, dimensione e maiuscole del testo</td></tr><tr><td><code>rounded</code>, <code>shadow</code>, <code>border</code></td><td>Angoli, ombra, bordo</td></tr><tr><td><code>w-100</code>, <code>h-100</code></td><td>Larghezza e altezza al 100%</td></tr></tbody></table></div>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Il breakpoint, quando c'è, sta <strong>in mezzo</strong>: <code>d-md-none</code>, <code>text-lg-start</code>, <code>p-lg-5</code>. "Non tutte le utility lo accettano: le larghezze <code>w-25</code>… <code>w-100</code> no, quindi <strong><code>w-md-50</code> non esiste</strong>. Per una larghezza che cambia si usano le colonne." (D §5)</p></aside>
+<p><em>Verificato:</em> nel CSS di Bootstrap 5.3.8 non c'è nessuna classe <code>w-md-…</code>; <code>d-none d-md-block</code> è nascosto a 767px e visibile a 768px; <code>flex-column flex-md-row</code> passa da colonna a riga a 768px.</p>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>Utility di spazio</strong>: <code>m</code>/<code>p</code> + lato + breakpoint + valore (0-5 o auto).</li><li><strong><code>start</code> / <code>end</code></strong> (+): sinistra / destra, nella scrittura da sinistra a destra.</li></ul>
+<hr>
+<h2 id="126-i-componenti">12.6 I componenti</h2>
+<p><strong>Fonti:</strong> D §6; L ("I componenti", "LAB 4 · Il catalogo").</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>I <strong>componenti</strong> sono pezzi di interfaccia già pronti. <strong>Non si imparano a memoria</strong>: si apre la pagina della documentazione, si copia l'esempio e si cambiano testi e colori. Quello che serve sapere è <strong>come si chiamano</strong>, per cercarli e per chiederli all'AI. (D §6)</p></aside>
+<div class="table-wrap"><table><thead><tr><th>Componente</th><th>Classe principale</th><th>Serve il JS?</th></tr></thead><tbody><tr><td>Button</td><td><code>btn btn-primary</code></td><td>No</td></tr><tr><td>Alert</td><td><code>alert alert-success</code></td><td>Solo per chiuderlo</td></tr><tr><td>Badge</td><td><code>badge text-bg-danger</code></td><td>No</td></tr><tr><td>Card</td><td><code>card</code>, <code>card-body</code>, <code>card-title</code></td><td>No</td></tr><tr><td>Navbar</td><td><code>navbar navbar-expand-lg</code></td><td>Sì, per l'hamburger</td></tr><tr><td>Accordion</td><td><code>accordion</code></td><td>Sì</td></tr><tr><td>Modal</td><td><code>modal</code></td><td>Sì</td></tr><tr><td>Form</td><td><code>form-control</code>, <code>form-label</code></td><td>No</td></tr></tbody></table></div>
+<p>(D §6) I <strong>colori</strong> hanno gli stessi nomi in tutti i componenti: <code>primary</code>, <code>secondary</code>, <code>success</code>, <code>danger</code>, <code>warning</code>, <code>info</code>, <code>light</code>, <code>dark</code>. Quindi <code>btn-danger</code>, <code>alert-danger</code> e <code>text-bg-danger</code> sono tutti rossi (D §6).</p>
+<figure class="code numbered"><figcaption><span>HTML</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&lt;<span class="t-kw">div</span> class=&quot;card&quot; style=&quot;max-width: 18rem&quot;&gt;</span><span class="ln">    &lt;<span class="t-kw">div</span> class=&quot;card-body&quot;&gt;</span><span class="ln">        &lt;<span class="t-kw">h5</span> class=&quot;card-title&quot;&gt;Pinco Pallo&lt;/<span class="t-kw">h5</span>&gt;</span><span class="ln">        &lt;<span class="t-kw">p</span> class=&quot;card-text&quot;&gt;Una card con titolo, testo e bottone.&lt;/<span class="t-kw">p</span>&gt;</span><span class="ln">        &lt;<span class="t-kw">a</span> href=&quot;#&quot; class=&quot;btn btn-primary&quot;&gt;Profilo&lt;/<span class="t-kw">a</span>&gt;</span><span class="ln">    &lt;/<span class="t-kw">div</span>&gt;</span><span class="ln">&lt;/<span class="t-kw">div</span>&gt;</span></code></pre></figure>
+<h3 id="la-navbar-e-il-javascript">La navbar e il JavaScript</h3>
+<p>"La <strong>navbar</strong> con <code>navbar-expand-lg</code> mostra il menu in riga da 992px; sotto diventa un hamburger. Se cliccandolo non succede niente, manca lo script <code>bootstrap.bundle.min.js</code>: il CSS disegna il bottone, ma aprire e chiudere è un <strong>comportamento</strong>, e serve JavaScript." (D §6) È la divisione dei ruoli del capitolo 1: HTML struttura, CSS aspetto, JavaScript comportamento.</p>
+<p>Il laboratorio "Il catalogo" mostra il codice di nove componenti (Button, Alert, Badge, Card, Navbar, Accordion, Modal, Progress, Form) con il link alla documentazione; nello stato iniziale la Navbar (L):</p>
+<figure class="code numbered"><figcaption><span>HTML</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&lt;<span class="t-kw">nav</span> class=&quot;navbar navbar-expand-lg bg-dark&quot; data-bs-theme=&quot;dark&quot;&gt;</span><span class="ln">  &lt;<span class="t-kw">div</span> class=&quot;container-fluid&quot;&gt;</span><span class="ln">    &lt;<span class="t-kw">a</span> class=&quot;navbar-brand&quot; href=&quot;#&quot;&gt;My App&lt;/<span class="t-kw">a</span>&gt;</span><span class="ln">    &lt;<span class="t-kw">button</span> class=&quot;navbar-toggler&quot; type=&quot;button&quot; data-bs-toggle=&quot;collapse&quot; data-bs-target=&quot;#menu&quot; aria-label=&quot;Apri il menu&quot;&gt;</span><span class="ln">      &lt;<span class="t-kw">span</span> class=&quot;navbar-toggler-icon&quot;&gt;&lt;/<span class="t-kw">span</span>&gt;</span><span class="ln">    &lt;/<span class="t-kw">button</span>&gt;</span><span class="ln">    &lt;<span class="t-kw">div</span> class=&quot;collapse navbar-collapse&quot; id=&quot;menu&quot;&gt;</span><span class="ln">      &lt;<span class="t-kw">ul</span> class=&quot;navbar-nav ms-auto&quot;&gt;</span><span class="ln">        &lt;<span class="t-kw">li</span> class=&quot;nav-item&quot;&gt;&lt;<span class="t-kw">a</span> class=&quot;nav-link active&quot; href=&quot;#&quot;&gt;Home&lt;/<span class="t-kw">a</span>&gt;&lt;/<span class="t-kw">li</span>&gt;</span><span class="ln">        &lt;<span class="t-kw">li</span> class=&quot;nav-item&quot;&gt;&lt;<span class="t-kw">a</span> class=&quot;nav-link&quot; href=&quot;#&quot;&gt;Servizi&lt;/<span class="t-kw">a</span>&gt;&lt;/<span class="t-kw">li</span>&gt;</span><span class="ln">        &lt;<span class="t-kw">li</span> class=&quot;nav-item&quot;&gt;&lt;<span class="t-kw">a</span> class=&quot;nav-link&quot; href=&quot;#&quot;&gt;Contatti&lt;/<span class="t-kw">a</span>&gt;&lt;/<span class="t-kw">li</span>&gt;</span><span class="ln">      &lt;/<span class="t-kw">ul</span>&gt;</span><span class="ln">    &lt;/<span class="t-kw">div</span>&gt;</span><span class="ln">  &lt;/<span class="t-kw">div</span>&gt;</span><span class="ln">&lt;/<span class="t-kw">nav</span>&gt;</span></code></pre></figure>
+<ul><li><strong>riga 1</strong>: la barra scura; <code>navbar-expand-lg</code> = menu in riga da 992px.</li><li><strong>riga 3</strong>: il marchio a sinistra.</li><li><strong>righe 4-6</strong>: il bottone hamburger; gli attributi <code>data-bs-…</code> dicono al JavaScript di Bootstrap quale elemento aprire (<code>#menu</code>).</li><li><strong>righe 7-13</strong>: il menu, che si apre e si chiude (<code>collapse</code>); <code>ms-auto</code> (margin-start auto) lo spinge a destra.</li></ul>
+<h3 id="chiedere-i-componenti-allai">Chiedere i componenti all'AI</h3>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"Sapere i nomi rende precise le richieste all'AI. 'Fammi un menu' è vago; 'una navbar Bootstrap scura, con il logo a sinistra, tre link a destra e l'hamburger sotto i 992px' dice esattamente cosa vuoi. E il codice che ti risponde lo sai leggere." (D §6)</p></aside>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p><code>aria-label="Apri il menu"</code> è un attributo di <strong>accessibilità</strong>: dà un nome al bottone per chi usa uno screen reader, visto che il bottone mostra solo un'icona. È lo stesso principio dell'<code>alt</code> delle immagini (capitolo 2).</p></aside>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>Componente Bootstrap</strong>: un pezzo d'interfaccia pronto, da copiare dalla documentazione.</li><li><strong>Colori di Bootstrap</strong>: primary, secondary, success, danger, warning, info, light, dark.</li><li><strong>Navbar</strong>: barra di navigazione; con <code>navbar-expand-lg</code> diventa hamburger sotto i 992px.</li></ul>
+<hr>
+<h2 id="127-tailwind-una-classe-per-proprietà">12.7 Tailwind: una classe per proprietà</h2>
+<p><strong>Fonti:</strong> D §7; L ("La stessa pagina in Tailwind", "LAB 5", "LAB 6 · Traduci la classe").</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>In Tailwind <strong>non ci sono card né navbar</strong>. <strong>Ogni classe è una proprietà CSS</strong>: <code>p-4</code> è un padding, <code>flex</code> è <code>display: flex</code>, <code>rounded-lg</code> è un <code>border-radius</code>. (D §7)</p></aside>
+<p>Per provarlo basta uno script nell'<code>&lt;head&gt;</code>: legge le classi della pagina e genera il CSS mentre la pagina si carica. "La documentazione lo chiama <strong>Play CDN</strong> e lo consiglia <strong>solo per le prove</strong>: in un progetto vero Tailwind si installa, per esempio con Vite." (D §7)</p>
+<figure class="code "><figcaption><span>HTML</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&lt;<span class="t-kw">script</span> src=&quot;https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4&quot;&gt;&lt;/<span class="t-kw">script</span>&gt;</span></code></pre></figure>
+<aside class="box box-fonti"><div class="box-label"><span aria-hidden="true">⚖️</span> Fonti diverse</div><p>La dispensa e il testo del laboratorio indicano <code>@tailwindcss/browser@4</code>; il codice della pagina del laboratorio carica in realtà <code>@tailwindcss/browser@4.3.3</code>. Con <code>@4</code> si ottiene l'ultima versione 4 disponibile; con <code>@4.3.3</code> una versione precisa (vedi l'approfondimento sulle versioni nella sezione 12.2).</p></aside>
+<div class="table-wrap"><table><thead><tr><th>Classe</th><th>CSS (D §7)</th></tr></thead><tbody><tr><td><code>p-4</code>, <code>px-4</code>, <code>mt-2</code></td><td><code>padding: 1rem</code>, padding a destra e a sinistra, <code>margin-top: 0.5rem</code>. <strong>Ogni unità vale 0.25rem</strong></td></tr><tr><td><code>bg-blue-600</code>, <code>text-gray-500</code></td><td>Colore di sfondo e del testo: nome e tonalità, da 50 (chiaro) a 950 (scuro)</td></tr><tr><td><code>text-2xl</code>, <code>font-bold</code></td><td><code>font-size: 1.5rem</code>, <code>font-weight: 700</code></td></tr><tr><td><code>rounded-lg</code>, <code>border</code></td><td><code>border-radius: 0.5rem</code>, bordo da 1px</td></tr><tr><td><code>flex items-center justify-between gap-4</code></td><td>Il flexbox, con <code>gap: 1rem</code></td></tr><tr><td><code>grid grid-cols-3 gap-6</code></td><td><code>display: grid</code>, <code>grid-template-columns: repeat(3, minmax(0, 1fr))</code>, <code>gap: 1.5rem</code></td></tr><tr><td><code>col-span-full</code></td><td><code>grid-column: 1 / -1</code></td></tr><tr><td><code>hidden</code></td><td><code>display: none</code></td></tr></tbody></table></div>
+<p>Il laboratorio "Traduci la classe" mostra il CSS di ogni classe; nello stato iniziale (<code>p-5</code>): <code>.p-5 { padding: 1.25rem; /* 5 × 0.25rem = 20px */ }</code> (L).</p>
+<h3 id="breakpoint-e-stati-davanti-con-i-due-punti">Breakpoint e stati: davanti, con i due punti</h3>
+<p>"Il breakpoint in Tailwind si scrive <strong>davanti</strong>, con i due punti, e vale per qualsiasi classe: <code>sm:grid-cols-2</code> vuol dire 'da 640px in su, due colonne'. Con la stessa scrittura si fanno gli stati: <code>hover:bg-blue-800</code> cambia lo sfondo al passaggio del mouse." (D §7)</p>
+<div class="table-wrap"><table><thead><tr><th>Prefisso</th><th><code>sm:</code></th><th><code>md:</code></th><th><code>lg:</code></th><th><code>xl:</code></th><th><code>2xl:</code></th></tr></thead><tbody><tr><td>Da</td><td>640px</td><td>768px</td><td>1024px</td><td>1280px</td><td>1536px</td></tr></tbody></table></div>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"Le soglie <strong>non sono quelle di Bootstrap</strong>: <code>lg</code> è 992px in Bootstrap e 1024px in Tailwind. E anche la scala degli spazi è diversa: <strong><code>p-3</code> è 1rem in Bootstrap e 0.75rem in Tailwind</strong>." (D §7)</p></aside>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p><code>minmax(0, 1fr)</code> (nella riga di <code>grid-cols-3</code>) è una versione "più sicura" di <code>1fr</code>: impedisce a una colonna di allargarsi per colpa di una parola lunga, il problema che hai visto con Flexbox nel capitolo 7. Le scritture con le parentesi quadre, come <code>bg-[gold]</code>, permettono di usare un valore preciso fuori dalla palette (D §7, esercizio 4).</p></aside>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>Tailwind CSS</strong>: framework di sole utility, una classe per proprietà.</li><li><strong>Play CDN</strong>: lo script che genera il CSS di Tailwind nel browser; solo per prove.</li><li><strong>Prefisso di breakpoint / di stato</strong>: <code>sm:</code>, <code>md:</code>… / <code>hover:</code>, scritto davanti alla classe.</li><li><strong>Vite</strong> (+): uno strumento per costruire progetti web; qui citato come modo di installare Tailwind.</li></ul>
+<hr>
+<h2 id="128-le-stesse-colonne-tre-scritture">12.8 Le stesse colonne, tre scritture</h2>
+<p><strong>Fonti:</strong> D §8; L.</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>La pagina di Pinco Pallo: 1 card per riga sul telefono, poi 2, 3 e 4. Con il nostro CSS servono una base e tre media query. Con un framework basta <strong>una riga di classi</strong> sul contenitore. (D §8)</p></aside>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">/* CSS nostro, con Grid */</span><span class="ln">.row { display: grid; gap: 24px; }</span><span class="ln">@media screen and (min-width: 676px) {</span><span class="ln">    .row { grid-template-columns: repeat(2, 1fr); }</span><span class="ln">}</span><span class="ln">@media screen and (min-width: 876px) {</span><span class="ln">    .row { grid-template-columns: repeat(3, 1fr); }</span><span class="ln">}</span><span class="ln">@media screen and (min-width: 1200px) {</span><span class="ln">    .row { grid-template-columns: repeat(4, 1fr); }</span><span class="ln">}</span></code></pre></figure>
+<figure class="code numbered"><figcaption><span>HTML</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln"><span class="t-com">&lt;<span class="t-kw">!--</span> Bootstrap: Flexbox e dodicesimi --&gt;</span></span><span class="ln">&lt;<span class="t-kw">div</span> class=&quot;row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-4&quot;&gt;</span><span class="ln">    &lt;<span class="t-kw">div</span> class=&quot;col&quot;&gt;…card…&lt;/<span class="t-kw">div</span>&gt;</span><span class="ln">&lt;/<span class="t-kw">div</span>&gt;</span><span class="ln"> </span><span class="ln"><span class="t-com">&lt;<span class="t-kw">!--</span> Tailwind: CSS Grid --&gt;</span></span><span class="ln">&lt;<span class="t-kw">div</span> class=&quot;grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4&quot;&gt;</span><span class="ln">    &lt;<span class="t-kw">div</span>&gt;…card…&lt;/<span class="t-kw">div</span>&gt;</span><span class="ln">&lt;/<span class="t-kw">div</span>&gt;</span></code></pre></figure>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Le tre versioni non cambiano <strong>esattamente</strong> alle stesse larghezze: il CSS del corso usa i nostri breakpoint (676, 876, 1200), Bootstrap i suoi (576, 992, 1200), Tailwind i suoi (640, 1024, 1280). Usando un framework si accettano le sue soglie.</p></aside>
+<h3 id="il-banner-a-tutta-riga">Il banner a tutta riga</h3>
+<p>"Il banner a tutta riga: in Grid è <code>grid-column: 1 / -1</code>, in Tailwind <code>col-span-full</code>, in Bootstrap <code>w-100</code>. In Bootstrap <strong>non va bene <code>col-12</code></strong>: le regole di <code>row-cols-*</code> vengono dopo nel file di Bootstrap e vincono." (D §8)</p>
+<aside class="box box-correzione"><div class="box-label"><span aria-hidden="true">⚠️</span> Correzione alla dispensa</div><p>La dispensa conclude che, con <code>col-12</code>, "da 992px il banner tornerebbe largo un terzo". È vero, ma succede <strong>già prima</strong>: con <code>row-cols-sm-2</code> il banner torna largo <strong>la metà già da 576px</strong>. <em>Verificato nel browser</em> (CSS di Bootstrap 5.3.8, riga <code>row-cols-1 row-cols-sm-2 row-cols-lg-3</code>): una colonna <code>col-12</code> è larga quanto la riga fino a 575px, la metà da 576px (270px su 540), un terzo da 992px (320px su 960). Con <code>w-100</code> invece è sempre larga quanto la riga. La conclusione della dispensa resta valida: <strong>usa <code>w-100</code></strong>.</p></aside>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Il motivo, con quello che sai dal capitolo 6: <code>.col-12</code> e <code>.row-cols-sm-2 &gt; *</code> hanno la stessa specificità (0-1-0), e nel file di Bootstrap la regola di <code>row-cols-sm-2</code> sta dentro la media query da 576px, <strong>scritta dopo</strong> <code>.col-12</code>: a parità vince quella scritta dopo. <code>w-100</code> invece ha <code>!important</code>.</p></aside>
+<hr>
+<h2 id="129-bootstrap-o-tailwind">12.9 Bootstrap o Tailwind?</h2>
+<p><strong>Fonti:</strong> D §9; L (tabella di confronto, cheatsheet).</p>
+<div class="table-wrap"><table><thead><tr><th></th><th>Bootstrap</th><th>Tailwind</th></tr></thead><tbody><tr><td><strong>Idea</strong></td><td>Componenti pronti + utility</td><td>Solo utility</td></tr><tr><td><strong>Colonne</strong></td><td>12 colonne in Flexbox: <code>row</code>, <code>col-md-6</code></td><td>CSS Grid: <code>grid grid-cols-2</code></td></tr><tr><td><strong>Breakpoint</strong></td><td>In mezzo: <code>d-md-none</code></td><td>Davanti: <code>md:hidden</code></td></tr><tr><td><strong>Soglie</strong></td><td>576, 768, 992, 1200, 1400</td><td>640, 768, 1024, 1280, 1536</td></tr><tr><td><strong><code>p-3</code></strong></td><td>1rem = 16px</td><td>0.75rem = 12px</td></tr><tr><td><strong>Componenti</strong></td><td>Sì, con il JS per quelli interattivi</td><td>No: si costruiscono con le utility</td></tr><tr><td><strong>Per cosa</strong></td><td>Un prototipo veloce, un pannello di amministrazione</td><td>Un design tutto su misura</td></tr></tbody></table></div>
+<p>(D §9; L) <em>Verificato nel browser per Bootstrap:</em> <code>p-3</code> = 16px.</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"Nel corso userete <strong>Bootstrap</strong>, anche con React. Tailwind lo incontrerete spesso nel codice generato dalle AI: ora sapete leggerlo. Una regola vale per entrambi: <strong>uno per progetto</strong>. Hanno classi con lo stesso nome (<code>container</code>, <code>p-3</code>, <code>hidden</code>) e valori diversi." (D §9; L: "lo userete con React ed Express")</p></aside>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"Documentazione: Bootstrap 5.3 · Tailwind CSS. In tutte e due c'è una ricerca in alto: si cerca la proprietà CSS che vi serve ('padding', 'grid columns') e si trova la classe." (L)</p></aside>
+<hr>
+<h2 id="1210-errori-comuni">12.10 Errori comuni</h2>
+<p><strong>Fonti:</strong> D §10; L ("Errori comuni").</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"Come sempre il browser non segnala niente. Apri l'inspector e clicca l'elemento: accanto a ogni classe vedi le regole che le corrispondono, e quale media query è accesa." (D §10)</p></aside>
+<div class="table-wrap"><table><thead><tr><th>Errore (D §10, L)</th><th>Correzione</th></tr></thead><tbody><tr><td>Le classi non fanno niente</td><td>Manca il <code>&lt;link&gt;</code> di Bootstrap o lo script di Tailwind, o l'indirizzo è sbagliato</td></tr><tr><td>L'hamburger non si apre</td><td>Manca <code>bootstrap.bundle.min.js</code> prima di <code>&lt;/body&gt;</code>. In Tailwind non si apre mai da solo: servirà JavaScript</td></tr><tr><td><code>md:d-none</code> in Bootstrap</td><td>È <code>d-md-none</code> (breakpoint in mezzo)</td></tr><tr><td><code>hidden-md</code> in Tailwind</td><td>È <code>md:hidden</code> (breakpoint davanti)</td></tr><tr><td><code>w-md-50</code></td><td>Non esiste: per una larghezza che cambia, le colonne (<code>col-md-6</code>)</td></tr><tr><td>Tre <code>col-5</code></td><td>15 dodicesimi: la terza va a capo</td></tr><tr><td><code>col</code> senza <code>row</code>, testo dentro la <code>row</code></td><td>Ordine: <code>container</code> &gt; <code>row</code> &gt; <code>col</code> &gt; contenuto</td></tr><tr><td>Lo sfondo della <code>col</code> copre il gutter</td><td>Il colore su un <code>div</code> dentro la col</td></tr><tr><td>Le tue <code>.card</code>, <code>.container</code>, <code>.row</code> cambiano da sole</td><td>Bootstrap usa gli stessi nomi e le regole si sommano: usa le sue classi o nomi diversi</td></tr><tr><td>Bootstrap e Tailwind insieme</td><td>"Si pestano i piedi": uno per progetto</td></tr></tbody></table></div>
+<hr>
+<h2 id="1211-esercizi">12.11 Esercizi</h2>
+<p>Gli esercizi <strong>(D)</strong> vengono dalla dispensa, <strong>(aggiunto)</strong> sono stati scritti per il manuale.</p>
+<h3 id="esercizio-1-conta-i-dodicesimi-d">Esercizio 1 · Conta i dodicesimi (D)</h3>
+<p>Vuoi una riga con una barra laterale stretta a sinistra e il contenuto a destra, grande il triplo della barra. Che classi dai alle due colonne?</p>
+<details>
+<summary>Soluzione commentata</summary>
+<p><code>col-3</code> e <code>col-9</code>: 3 + 9 = 12, e 9 è il triplo di 3 (D §3).</p>
+</details>
+<h3 id="esercizio-2-quante-per-riga-d">Esercizio 2 · Quante per riga? (D)</h3>
+<p>Le colonne hanno <code>col-6 col-lg-3</code>. Quante ce ne stanno in una riga a 500px, a 800px e a 1000px?</p>
+<details>
+<summary>Soluzione commentata</summary>
+<p>"A 500px e a 800px vale <code>col-6</code>: 12 / 6 = <strong>2</strong>. A 1000px, sopra i 992px, vale <code>col-lg-3</code>: 12 / 3 = <strong>4</strong>." (D §4) <em>Verificato nel browser:</em> 2 · 2 a 500 e 800px, 4 a 1000px.</p>
+</details>
+<h3 id="esercizio-3-leggi-le-classi-d">Esercizio 3 · Leggi le classi (D)</h3>
+<p>Cosa fa questo <code>div</code>? <code>&lt;div class="d-flex flex-column flex-md-row gap-3 p-3 bg-light"&gt;</code></p>
+<details>
+<summary>Soluzione commentata</summary>
+<p>"È un flex container con i figli uno sotto l'altro sul telefono e in riga da 768px. Tra i figli c'è 1rem di spazio (<code>gap-3</code>), dentro 1rem di padding, e lo sfondo è grigio chiaro." (D §5) <em>Verificato nel browser:</em> <code>column</code> fino a 767px, <code>row</code> da 768px; gap 16px.</p>
+</details>
+<h3 id="esercizio-4-traduci-in-tailwind-d">Esercizio 4 · Traduci in Tailwind (D)</h3>
+<p>Questo CSS è il banner di Pinco Pallo. Scrivi le classi Tailwind che fanno la stessa cosa.</p>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">.banner {</span><span class="ln">    padding: 1rem;</span><span class="ln">    background-color: gold;</span><span class="ln">    border-radius: 0.5rem;</span><span class="ln">    font-weight: bold;</span><span class="ln">    text-align: center;</span><span class="ln">}</span></code></pre></figure>
+<details>
+<summary>Soluzione commentata</summary>
+<figure class="code "><figcaption><span>HTML</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&lt;<span class="t-kw">div</span> class=&quot;p-4 bg-yellow-400 rounded-lg font-bold text-center&quot;&gt;…&lt;/<span class="t-kw">div</span>&gt;</span></code></pre></figure>
+<p>"<code>p-4</code> è 4 × 0.25rem = 1rem. Il colore non è identico: Tailwind ha una sua palette, e si sceglie la tonalità più vicina (<code>yellow-300</code>, <code>yellow-400</code>…). Per un colore preciso esiste la scrittura <code>bg-[gold]</code>, ma in un progetto si preferisce la palette." (D §7)</p>
+</details>
+<h3 id="esercizio-5-la-riga-dei-prodotti-d">Esercizio 5 · La riga dei prodotti (D)</h3>
+<p>Con Bootstrap, scrivi una riga di 8 card prodotto: 1 per riga sul telefono, 2 da 576px, 4 da 992px, con il gutter <code>g-3</code>. Ogni card ha un titolo, un prezzo in grassetto e un bottone verde "Compra" largo quanto la card.</p>
+<details>
+<summary>Soluzione commentata</summary>
+<figure class="code numbered"><figcaption><span>HTML</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&lt;<span class="t-kw">div</span> class=&quot;container py-4&quot;&gt;</span><span class="ln">    &lt;<span class="t-kw">div</span> class=&quot;row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3&quot;&gt;</span><span class="ln">        &lt;<span class="t-kw">div</span> class=&quot;col&quot;&gt;</span><span class="ln">            &lt;<span class="t-kw">div</span> class=&quot;card h-100&quot;&gt;</span><span class="ln">                &lt;<span class="t-kw">div</span> class=&quot;card-body&quot;&gt;</span><span class="ln">                    &lt;<span class="t-kw">h5</span> class=&quot;card-title&quot;&gt;Cuffie&lt;/<span class="t-kw">h5</span>&gt;</span><span class="ln">                    &lt;<span class="t-kw">p</span> class=&quot;card-text fw-bold&quot;&gt;€ 49&lt;/<span class="t-kw">p</span>&gt;</span><span class="ln">                    &lt;<span class="t-kw">a</span> href=&quot;#&quot; class=&quot;btn btn-success w-100&quot;&gt;Compra&lt;/<span class="t-kw">a</span>&gt;</span><span class="ln">                &lt;/<span class="t-kw">div</span>&gt;</span><span class="ln">            &lt;/<span class="t-kw">div</span>&gt;</span><span class="ln">        &lt;/<span class="t-kw">div</span>&gt;</span><span class="ln">        <span class="t-com">&lt;<span class="t-kw">!--</span> …altre 7 col uguali… --&gt;</span></span><span class="ln">    &lt;/<span class="t-kw">div</span>&gt;</span><span class="ln">&lt;/<span class="t-kw">div</span>&gt;</span></code></pre></figure>
+<ul><li><strong>riga 2</strong>: tutte le regole delle colonne sulla row: 1, 2 da 576px (<code>sm</code>), 4 da 992px (<code>lg</code>), gutter 3.</li><li><strong>riga 4</strong>: la card <strong>dentro</strong> la col (lo sfondo non copre il gutter); <code>h-100</code> "rende le card della stessa riga alte uguali" (D §11).</li><li><strong>riga 8</strong>: verde = <code>success</code>; <code>w-100</code> lo rende largo quanto la card.</li></ul>
+</details>
+<h3 id="esercizio-6-lo-stesso-in-tailwind-d">Esercizio 6 · Lo stesso in Tailwind (D)</h3>
+<p>Rifai la riga dei prodotti con Tailwind: 1 colonna, 2 da 640px, 4 da 1024px, 0.75rem di spazio tra le card. Per la card bastano sfondo bianco, bordo, angoli arrotondati e padding.</p>
+<details>
+<summary>Soluzione commentata</summary>
+<figure class="code numbered"><figcaption><span>HTML</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&lt;<span class="t-kw">div</span> class=&quot;mx-auto max-w-6xl p-6&quot;&gt;</span><span class="ln">    &lt;<span class="t-kw">div</span> class=&quot;grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4&quot;&gt;</span><span class="ln">        &lt;<span class="t-kw">div</span> class=&quot;rounded-lg border border-gray-300 bg-white p-4&quot;&gt;</span><span class="ln">            &lt;<span class="t-kw">h5</span> class=&quot;text-lg font-bold&quot;&gt;Cuffie&lt;/<span class="t-kw">h5</span>&gt;</span><span class="ln">            &lt;<span class="t-kw">p</span> class=&quot;mb-3 font-bold&quot;&gt;€ 49&lt;/<span class="t-kw">p</span>&gt;</span><span class="ln">            &lt;<span class="t-kw">a</span> href=&quot;#&quot; class=&quot;block rounded-lg bg-green-600 py-2 text-center text-white&quot;&gt;Compra&lt;/<span class="t-kw">a</span>&gt;</span><span class="ln">        &lt;/<span class="t-kw">div</span>&gt;</span><span class="ln">        <span class="t-com">&lt;<span class="t-kw">!--</span> …altre 7 card… --&gt;</span></span><span class="ln">    &lt;/<span class="t-kw">div</span>&gt;</span><span class="ln">&lt;/<span class="t-kw">div</span>&gt;</span></code></pre></figure>
+<p>"<code>gap-3</code> è 0.75rem. Il link diventa largo quanto la card con <code>block</code>: è un elemento inline, come sai dal box model. In Grid le card della stessa riga sono già alte uguali." (D §11) <em>(Non eseguito: Tailwind richiede la rete.)</em></p>
+</details>
+<h3 id="esercizio-7-da-bootstrap-a-css-aggiunto">Esercizio 7 · Da Bootstrap a CSS (aggiunto)</h3>
+<p>Scrivi il CSS "nostro" equivalente a queste classi Bootstrap: <code>&lt;div class="d-flex justify-content-between align-items-center px-4 py-2 bg-dark text-white"&gt;</code>.</p>
+<details>
+<summary>Soluzione commentata</summary>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">.barra {</span><span class="ln">    display: flex;</span><span class="ln">    justify-content: space-between;</span><span class="ln">    align-items: center;</span><span class="ln">    padding: 0.5rem 1.5rem;</span><span class="ln">    background-color: #212529;</span><span class="ln">    color: white;</span><span class="ln">}</span></code></pre></figure>
+<ul><li><code>d-flex</code> + <code>justify-content-between</code> + <code>align-items-center</code>: il flexbox del capitolo 7.</li><li><code>px-4</code> = 1.5rem ai lati, <code>py-2</code> = 0.5rem sopra e sotto: la shorthand a due valori del capitolo 4.</li><li><code>bg-dark</code> usa il grigio scuro di Bootstrap (<code>#212529</code> nel CSS di Bootstrap 5.3.8: approfondimento verificato sul file).</li></ul>
+</details>
+<hr>
+<h2 id="1212-domande-di-verifica">12.12 Domande di verifica</h2>
+<ol><li>Cos'è un framework CSS? Che differenza di idea c'è tra Bootstrap e Tailwind?</li><li>Quali due righe servono per Bootstrap, e dove vanno?</li><li>Quando serve <code>bootstrap.bundle.min.js</code>?</li><li>Perché la griglia di Bootstrap ha 12 colonne?</li><li>Cosa succede se in una row la somma delle colonne supera 12?</li><li>Cosa vuol dire <code>col-md-6</code>? Da quale larghezza vale?</li><li>Cosa fa <code>row-cols-md-3</code>? Dove si scrive?</li><li>Cos'è il gutter e perché lo sfondo di una <code>col</code> lo copre?</li><li>Leggi <code>mt-3</code>, <code>px-4</code>, <code>p-lg-5</code>.</li><li>Perché <code>w-md-50</code> non funziona?</li><li>Come si scrive "nascosto da 768px in su" in Bootstrap e in Tailwind?</li><li>Quanto vale <code>p-3</code> in Bootstrap e in Tailwind?</li><li>Come si fa un banner a tutta riga in Bootstrap con <code>row-cols-*</code>? Perché non <code>col-12</code>?</li><li>Perché non si usano Bootstrap e Tailwind insieme?</li></ol>
+<details>
+<summary>Risposte</summary>
+<ol><li>CSS già scritto, da usare con le classi. Bootstrap ha componenti pronti e utility; Tailwind solo utility, una classe per proprietà.</li><li>Il <code>&lt;link&gt;</code> al CSS nell'<code>&lt;head&gt;</code>; lo <code>&lt;script&gt;</code> del JavaScript prima di <code>&lt;/body&gt;</code>.</li><li>Solo per i componenti che si aprono e si chiudono: navbar (hamburger), accordion, modal, dropdown.</li><li>Perché 12 si divide per 2, 3, 4 e 6.</li><li>La colonna che non ci sta va a capo (la row ha <code>flex-wrap</code>).</li><li>6 dodicesimi (metà riga) da 768px in su; sotto vale la classe senza breakpoint.</li><li>Tre colonne per riga da 768px in su; si scrive sulla row, le colonne restano <code>col</code>.</li><li>Lo spazio tra le colonne; è fatto con il padding della colonna, quindi lo sfondo della col lo riempie.</li><li>Margin-top 1rem; padding sinistro e destro 1.5rem; padding 3rem da 992px.</li><li>Le utility di larghezza <code>w-*</code> non hanno la versione con breakpoint: si usano le colonne.</li><li><code>d-md-none</code> in Bootstrap; <code>md:hidden</code> in Tailwind.</li><li>1rem (16px) in Bootstrap, 0.75rem (12px) in Tailwind.</li><li>Con <code>w-100</code>; <code>col-12</code> perde contro le regole di <code>row-cols-*</code>, scritte dopo nel file di Bootstrap (già da 576px con <code>row-cols-sm-2</code>).</li><li>Hanno classi con lo stesso nome e valori diversi, che si sovrappongono.</li></ol>
+</details>
+<hr>
+<h2 id="1213-riepilogo">12.13 Riepilogo</h2>
+<ul><li>Un <strong>framework CSS</strong> è CSS già scritto, usato con le classi. <strong>Bootstrap</strong>: componenti + utility; <strong>Tailwind</strong>: solo utility.</li><li>Bootstrap dalla CDN: CSS nell'<code>&lt;head&gt;</code>, JS prima di <code>&lt;/body&gt;</code> solo per navbar, accordion, modal.</li><li><strong>Griglia a 12</strong>: <code>container</code> &gt; <code>row</code> &gt; <code>col</code>; <code>col-N</code>, <code>col-auto</code>; oltre 12 si va a capo.</li><li><strong>Breakpoint in mezzo</strong> (<code>col-md-6</code>, <code>d-md-none</code>), mobile first: sm 576, md 768, lg 992, xl 1200, xxl 1400. <code>row-cols-*</code> sulla row, gutter <code>g-*</code>.</li><li><strong>Utility di spazio</strong>: <code>m</code>/<code>p</code> + lato + breakpoint + valore (3 = 1rem). <code>w-md-50</code> non esiste.</li><li><strong>Componenti</strong>: se ne conosce il nome, si copiano dalla documentazione, si chiedono all'AI con precisione.</li><li><strong>Tailwind</strong>: una classe per proprietà, 1 unità = 0.25rem, <strong>breakpoint davanti</strong> (<code>sm:</code>, <code>md:</code>, <code>hover:</code>), soglie 640, 768, 1024; colonne con Grid (<code>grid-cols-*</code>, <code>col-span-full</code>); Play CDN solo per prove.</li><li><strong>Uno per progetto.</strong></li></ul>
+<hr>
+<h2 id="ripasso-a-colpo-docchio">Ripasso a colpo d'occhio</h2>
+<p>Tra i materiali della lezione del 10/11 c'è anche la pagina <strong>"Bootstrap e Tailwind, a colpo d'occhio"</strong> (<strong>C</strong> nelle sigle): un ripasso interattivo della lezione, ambientato nel <strong>bar di Pinco Pallo</strong>. Ogni sezione spiega un'idea in una o due frasi e chiede una <strong>prova</strong> (un pulsante, un cursore, un clic sul disegno); ogni prova vale un timbro sulla "Tessera del bar di Pinco Pallo". Alla fine c'è un esempio completo da far avanzare con "Passo avanti" e un riepilogo in poche mosse.</p>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p><em>Come leggere questo ripasso.</em> Il testo estratto della pagina mostra lo <strong>stato iniziale</strong>: i risultati delle prove e il codice degli esempi "Tutto insieme" compaiono solo usando la pagina (sono negli script, file <code>.scripts.txt</code>) e qui non li riporto. Le frasi tra virgolette sono copiate dal testo della pagina; il rimando tra parentesi dice dove l'argomento è spiegato per intero in questo manuale.</p></aside>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p><em>La metafora della pagina.</em> "Una classe è un cartellino che appendi a un elemento. Con un framework i cartellini sono già pronti: il CSS dietro l'ha scritto qualcun altro." E: "Bootstrap ti dà mobili già montati: un cartellino, un bottone intero. Tailwind ti dà i mattoncini: un cartellino, una regola sola."</p>
+<p>Legenda dei colori del disegno: classe (il cartellino), regola CSS (cosa fa), breakpoint (da che larghezza). (C)</p></aside>
+<p><strong>Le sezioni della pagina, una frase ciascuna</strong></p>
+<ul><li><strong>Si attacca con un link</strong> (§12.2): "Bootstrap è un file CSS su un server (CDN)." E: "Il tuo CSS va sotto il link: a parità di regola vince quella scritta dopo."</li><li><strong>Un pavimento da 12 piastrelle</strong> (§12.3): "Dentro un <code>container</code>, la <code>row</code> è una riga lunga 12 piastrelle. Ogni <code>col-N</code> ne prende N." L'ultima divisione da provare "è una trappola".</li><li><strong>Da quale larghezza</strong> (§12.4): "Il pezzo rosa nel nome (md, lg) dice da che larghezza vale la classe, in su. Senza pezzo rosa vale sempre."</li><li><strong>Il numero sulla row, lo spazio con g</strong> (§12.4): "<code>row-cols-N</code> scrive il numero di colonne una volta sola, sulla row. <code>g-N</code> mette lo spazio tra le colonne: il gutter."</li><li><strong>Utility: un cartellino, una regola</strong> (§12.5): "Le utility fanno una cosa sola: uno spazio, un colore, un allineamento. Hanno <code>!important</code>, quindi vincono."</li><li><strong>Componenti: mobili già montati</strong> (§12.6): "Un componente è un pezzo di pagina già pronto. Copi l'HTML dalla documentazione e cambi i testi."</li><li><strong>Il menu che non si apre</strong> (§12.6): "Navbar, accordion e modal si aprono con il JavaScript di Bootstrap. Senza lo script, il CSS c'è ma il clic non fa niente."</li><li><strong>Tailwind: i mattoncini</strong> (§12.7): "In Tailwind non ci sono mobili montati: ogni classe è una regola sola. Senza classi anche un <code>h2</code> è testo normale."</li><li><strong>Da Bootstrap a Tailwind</strong> (§12.7 e §12.8): "Stessa idea, cartellini diversi. In Tailwind il breakpoint va davanti, con i due punti: <code>md:block</code>."</li><li><strong>Tutto insieme: la pagina di Pinco Pallo</strong> (tutto il capitolo): "Un layout vero, di 24 righe, con le idee di oggi."</li></ul>
+<p><strong>Tutto in sei mosse</strong> (il riepilogo finale della pagina, C)</p>
+<ul><li><strong>Collego</strong>: <code>&lt;link href="…bootstrap.min.css"&gt;</code> e <code>&lt;script src="…bundle.min.js"&gt;</code></li><li><strong>Divido</strong>: <code>container</code> › <code>row</code> › <code>col-6</code></li><li><strong>Allargo</strong>: <code>col-12 col-md-6</code> e <code>row-cols-lg-3 g-4</code></li><li><strong>Ritocco</strong>: <code>p-3 bg-warning rounded</code> e <code>fw-bold text-center</code></li><li><strong>Monto</strong>: <code>btn btn-primary</code>; <code>card</code>, <code>navbar</code>, <code>alert</code></li><li><strong>Mattoncini</strong>: <code>p-4 rounded-xl shadow-md</code> e <code>md:grid-cols-3</code></li></ul>
+<hr>
+<h2 id="fonti-e-tracciabilità-del-capitolo">Fonti e tracciabilità del capitolo</h2>
+<ul><li><strong>C</strong> <code>2026-11-10/colpo_d_occhio__framework-a-colpo-d-occhio.md</code> (+ <code>.scripts.txt</code>): la pagina "Bootstrap e Tailwind, a colpo d'occhio", usata solo nella sezione "Ripasso a colpo d'occhio" (stato iniziale della pagina; risultati delle prove ed esempi "Tutto insieme" non riportati).</li><li><strong>D</strong> <code>2026-11-10/dispensa__css-bootstrap-tailwind.md</code>: 12 capitoli interni, esempi ed esercizi (riportati fedelmente).</li><li><strong>L</strong> <code>2026-11-10/laboratorio__framework-in-pratica</code>: 6 laboratori (stato iniziale), cheatsheet, errori comuni. Il gioco "Framework Arcade" non è stato usato.</li><li><strong>Verifiche:</strong> CSS di Bootstrap 5.3.8 estratto dalla pagina del laboratorio (<code>.scripts.txt</code>) e usato in locale in un browser Chromium, in riquadri da 500 a 1400px; Tailwind non verificato (rete). Dettagli in <code>reports/manuale_log.md</code>.</li></ul>
+<nav class="chap-pager nav-ui" aria-label="Capitolo precedente e successivo"><a class="prev" href="11-css-grid-aree-e-responsive.html" rel="prev"><small>← Capitolo precedente</small>11. CSS Grid: nomi, aree e responsive</a><a class="next" href="13-ai-concetti-e-uso-critico.html" rel="next"><small>Capitolo successivo →</small>13. Intelligenza artificiale: concetti e uso critico</a><a class="home" href="index.html"><small>Torna a</small>Indice del manuale</a></nav>
+<p class="doc-meta">Pagina generata il 17/12/2026 da <code>chapters/12-css-bootstrap-e-tailwind.md</code>
+con <code>manual/build_html.py</code>. Il testo di riferimento è il file Markdown.</p>
+</main>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='manuale-tema';
+  try{var t=localStorage.getItem(key); if(t) root.setAttribute('data-theme',t);}catch(e){}
+  var temaBtn=document.getElementById('tema');
+  if(temaBtn) temaBtn.addEventListener('click',function(){
+    var dark=root.getAttribute('data-theme')==='dark' ||
+      (!root.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches);
+    var next=dark?'light':'dark'; root.setAttribute('data-theme',next);
+    try{localStorage.setItem(key,next);}catch(e){}
+  });
+  var all=document.querySelectorAll('details'), btn=document.getElementById('soluzioni');
+  if(btn) btn.addEventListener('click',function(){
+    var open=btn.getAttribute('data-open')!=='1';
+    all.forEach(function(d){d.open=open;});
+    btn.setAttribute('data-open',open?'1':'0');
+    btn.textContent=open?'Chiudi le soluzioni':'Apri le soluzioni';
+  });
+  var sel=document.getElementById('vai-capitolo');
+  if(sel) sel.addEventListener('change',function(){ if(sel.value) location.href=sel.value; });
+  var idx=document.getElementById('indice');
+  if(idx) idx.addEventListener('click',function(){
+    document.querySelector('nav.toc').classList.toggle('open');
+  });
+  document.querySelectorAll('figure.code .copy').forEach(function(b){
+    b.addEventListener('click',function(){
+      var lines=b.closest('figure').querySelectorAll('.ln'), text=[];
+      lines.forEach(function(l){text.push(l.textContent);});
+      var done=function(){b.textContent='Copiato';setTimeout(function(){b.textContent='Copia';},1400);};
+      var pick=function(){  /* copia non permessa: seleziona il codice, poi Ctrl+C / Cmd+C */
+        try{var r=document.createRange();r.selectNodeContents(b.closest('figure').querySelector('pre')||b.closest('figure'));
+          var s=window.getSelection();s.removeAllRanges();s.addRange(r);
+          b.textContent='Selezionato: premi Ctrl+C';setTimeout(function(){b.textContent='Copia';},2500);}catch(e){}
+      };
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        try{navigator.clipboard.writeText(text.join('\n')).then(done,pick);}catch(e){pick();}
+      }else{pick();}
+    });
+  });
+  var links={}, heads=document.querySelectorAll('main h2[id]');
+  document.querySelectorAll('nav.toc a').forEach(function(a){links[a.getAttribute('href').slice(1)]=a;});
+  if('IntersectionObserver' in window){
+    var obs=new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){
+          Object.keys(links).forEach(function(k){links[k].classList.remove('active');});
+          var a=links[e.target.id]; if(a) a.classList.add('active');
+        }
+      });
+    },{rootMargin:'0px 0px -75% 0px'});
+    heads.forEach(function(h){obs.observe(h);});
+  }
+})();
+</script>
+</body>
+</html>

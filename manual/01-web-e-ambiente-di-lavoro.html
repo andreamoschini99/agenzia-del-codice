@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Come funziona il web e l&#x27;ambiente di lavoro</title>
+<style>
+:root{
+  --bg:#fbfaf7;--surface:#ffffff;--text:#1f2328;--muted:#5b6270;--border:#e3e0d8;--accent:#2f5fb3;
+  --code-bg:#f4f2ec;--code-text:#24292f;--inline-code:#efece4;
+  --t-com:#6a737d;--t-str:#0a7a3e;--t-kw:#8250df;--t-num:#b35900;
+  --b-corso:#2f5fb3;--b-corso-bg:#eef3fc;
+  --b-approf:#6b5bb5;--b-approf-bg:#f3f1fb;
+  --b-corr:#b4471c;--b-corr-bg:#fdf1ec;
+  --b-fonti:#8a6d00;--b-fonti-bg:#fbf6e3;
+  --b-gen:#5b6270;--b-gen-bg:#f1f2f4;
+  --shadow:0 1px 2px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15171b;--surface:#1c1f24;--text:#e6e6e6;--muted:#a3a9b4;--border:#2e333b;--accent:#7fa7ff;
+    --code-bg:#20242b;--code-text:#e1e4e8;--inline-code:#2a2f37;
+    --t-com:#8b949e;--t-str:#7ee2a8;--t-kw:#d2a8ff;--t-num:#ffb86b;
+    --b-corso:#7fa7ff;--b-corso-bg:#1b2436;
+    --b-approf:#b4a6ff;--b-approf-bg:#221f33;
+    --b-corr:#ff9a73;--b-corr-bg:#33211b;
+    --b-fonti:#e6c35c;--b-fonti-bg:#2d2817;
+    --b-gen:#a3a9b4;--b-gen-bg:#24272c;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15171b;--surface:#1c1f24;--text:#e6e6e6;--muted:#a3a9b4;--border:#2e333b;--accent:#7fa7ff;
+  --code-bg:#20242b;--code-text:#e1e4e8;--inline-code:#2a2f37;
+  --t-com:#8b949e;--t-str:#7ee2a8;--t-kw:#d2a8ff;--t-num:#ffb86b;
+  --b-corso:#7fa7ff;--b-corso-bg:#1b2436;
+  --b-approf:#b4a6ff;--b-approf-bg:#221f33;
+  --b-corr:#ff9a73;--b-corr-bg:#33211b;
+  --b-fonti:#e6c35c;--b-fonti-bg:#2d2817;
+  --b-gen:#a3a9b4;--b-gen-bg:#24272c;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.65 Charter,"Iowan Old Style",Georgia,"Times New Roman",serif}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);max-width:1180px;margin:0 auto;gap:40px;padding:0 24px}
+nav.toc{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:28px 0;
+  font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+nav.toc .toc-title{font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-size:12px;margin:0 0 10px}
+nav.toc ol{list-style:none;margin:0;padding:0}
+nav.toc a{display:block;padding:5px 10px;border-left:2px solid transparent;color:var(--muted);text-decoration:none;border-radius:0 6px 6px 0}
+nav.toc a:hover{color:var(--text);background:var(--surface)}
+nav.toc a.active{color:var(--accent);border-left-color:var(--accent);background:var(--surface)}
+nav.toc code{font-size:.92em;background:none;padding:0}
+.toc-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.toc-tools button{font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:6px 10px;border-radius:6px;
+  border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+.toc-tools button:hover{border-color:var(--accent)}
+main{min-width:0;padding:28px 0 80px;max-width:780px}
+h1{font-size:2.1rem;line-height:1.2;margin:.3em 0 .4em}
+h2{font-size:1.55rem;line-height:1.25;margin:2.2em 0 .6em;padding-top:.4em;border-top:1px solid var(--border)}
+h3{font-size:1.2rem;margin:1.8em 0 .5em}
+h1,h2,h3,h4{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:-.01em}
+hr{border:0;border-top:1px solid var(--border);margin:2em 0}
+h2+hr,hr+h2{border-top:0}
+a{color:var(--accent)}
+p,li{hyphens:auto}
+ul,ol{padding-left:1.4em}
+li{margin:.25em 0}
+strong{font-weight:650}
+code{font:.86em/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--inline-code);padding:.1em .35em;border-radius:4px;hyphens:none;-webkit-hyphens:none}
+p code,li code,blockquote code,summary code,h1 code,h2 code,h3 code,h4 code{overflow-wrap:anywhere}
+.table-wrap{overflow-x:auto;margin:1em 0;border:1px solid var(--border);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+th,td{padding:8px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--border)}
+th{background:var(--code-bg);font-weight:600}
+tr:last-child td{border-bottom:0}
+figure.code{margin:1em 0;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--code-bg)}
+figure.code figcaption{display:flex;justify-content:space-between;align-items:center;padding:4px 10px;
+  font:12px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--muted);border-bottom:1px solid var(--border)}
+figure.code .copy{font:inherit;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:5px;padding:2px 8px;cursor:pointer}
+figure.code .copy:hover{color:var(--text)}
+pre{margin:0;padding:12px 0;overflow-x:auto;color:var(--code-text)}
+pre code{display:block;background:none;padding:0;font-size:14px;line-height:1.55;counter-reset:ln}
+pre .ln{display:block;padding:0 16px;white-space:pre}
+figure.numbered pre .ln{padding-left:0}
+figure.numbered pre .ln::before{counter-increment:ln;content:counter(ln);display:inline-block;width:3.2em;padding-right:1em;
+  margin-right:.2em;text-align:right;color:var(--t-com);opacity:.7;user-select:none;-webkit-user-select:none}
+.t-com{color:var(--t-com);font-style:italic}.t-str{color:var(--t-str)}.t-kw{color:var(--t-kw)}.t-num{color:var(--t-num)}
+.box,blockquote{margin:1.3em 0;padding:12px 18px;border-radius:8px;border-left:4px solid var(--border);background:var(--surface);box-shadow:var(--shadow)}
+.box>:last-child,blockquote>:last-child{margin-bottom:0}
+.box>p:first-of-type{margin-top:.3em}
+.box-label{font:600 12px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;text-transform:uppercase;letter-spacing:.07em;margin:4px 0 6px}
+.box-corso{border-left-color:var(--b-corso);background:var(--b-corso-bg)}.box-corso .box-label{color:var(--b-corso)}
+.box-approfondimento{border-left-color:var(--b-approf);background:var(--b-approf-bg)}.box-approfondimento .box-label{color:var(--b-approf)}
+.box-correzione{border-left-color:var(--b-corr);background:var(--b-corr-bg)}.box-correzione .box-label{color:var(--b-corr)}
+.box-fonti{border-left-color:var(--b-fonti);background:var(--b-fonti-bg)}.box-fonti .box-label{color:var(--b-fonti)}
+.box-generato{border-left-color:var(--b-gen);background:var(--b-gen-bg)}.box-generato .box-label{color:var(--b-gen)}
+.box figure.code{background:var(--surface)}
+details{margin:1em 0;border:1px solid var(--border);border-radius:8px;background:var(--surface);padding:0 16px}
+details>summary{cursor:pointer;padding:10px 0;font:600 15px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--accent)}
+details[open]>summary{border-bottom:1px solid var(--border);margin-bottom:.6em}
+details[open]{padding-bottom:8px}
+.doc-meta{color:var(--muted);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;border-top:1px solid var(--border);margin-top:4em;padding-top:1em}
+.toc-toggle{display:none;font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:6px 10px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+.nav-ui{font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.home-link{display:inline-block;margin:0 0 12px;color:var(--accent);text-decoration:none;font-weight:600}
+.home-link:hover{text-decoration:underline}
+.jump{display:block;width:100%;margin:0 0 18px;padding:6px 8px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.chap-top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;margin:0 0 18px;padding-bottom:10px;border-bottom:1px solid var(--border);color:var(--muted)}
+.chap-top a{color:var(--accent);text-decoration:none}.chap-top a:hover{text-decoration:underline}
+.chap-pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:3em 0 0}
+.chap-pager a{display:block;padding:14px 16px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);text-decoration:none}
+.chap-pager a:hover{border-color:var(--accent)}
+.chap-pager small{display:block;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-size:11.5px;margin-bottom:3px}
+.chap-pager .next{text-align:right;grid-column:2}
+.chap-pager .home{grid-column:1 / -1;text-align:center}
+.idx-part{margin:2.2em 0 .6em}
+.idx-list{list-style:none;margin:0;padding:0}
+.idx-list li{margin:0 0 10px}
+.idx-list a,.idx-list .todo{display:grid;grid-template-columns:3.2em 1fr;gap:4px 10px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);text-decoration:none}
+.idx-list a:hover{border-color:var(--accent)}
+.idx-list .num{font-weight:700;color:var(--accent);font-size:1.15em}
+.idx-list .t{font-weight:600}
+.idx-list .meta{grid-column:2;color:var(--muted);font-size:13px}
+.idx-list .todo{opacity:.65}
+.idx-tools{display:flex;gap:8px;margin:0 0 1em}
+.idx-tools button{font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:6px 10px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+@media (max-width:560px){.chap-pager{grid-template-columns:1fr}.chap-pager .next{grid-column:1}}
+@media (max-width:900px){
+  .layout{display:block;padding:0 16px}
+  nav.toc{position:static;max-height:none;padding:16px 0 0}
+  nav.toc ol{display:none}
+  nav.toc.open ol{display:block}
+  .toc-toggle{display:inline-block}
+  body{font-size:16.5px}
+  h1{font-size:1.7rem}
+}
+@media print{
+  nav.toc{display:none}.layout{display:block}
+  details{border:0;padding:0}details>summary{display:none}
+  figure.code .copy{display:none}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc" aria-label="Indice del capitolo">
+  <div class="nav-ui"><a class="home-link" href="index.html">← Indice del manuale</a>
+  <label class="toc-title" for="vai-capitolo">Vai al capitolo</label>
+  <select class="jump" id="vai-capitolo"><option value="01-web-e-ambiente-di-lavoro.html" selected>1. Come funziona il web e l&#x27;ambiente di lavoro</option><option value="02-html-struttura-e-contenuti.html">2. HTML: struttura e contenuti</option><option value="03-git-e-github.html">3. Git e GitHub</option><option value="04-css-basi-e-box-model.html">4. Basi di CSS e box model</option><option value="05-css-proprieta-comuni-e-position.html">5. Proprietà comuni e position</option><option value="06-css-selettori-ereditarieta-specificita.html">6. Selettori avanzati, ereditarietà e specificità</option><option value="07-css-flexbox.html">7. Flexbox</option><option value="08-css-layout-container-e-colonne.html">8. Layout: container e incolonnamento</option><option value="09-css-media-query.html">9. Media query e responsive design</option><option value="10-css-grid.html">10. CSS Grid: la griglia</option><option value="11-css-grid-aree-e-responsive.html">11. CSS Grid: nomi, aree e responsive</option><option value="12-css-bootstrap-e-tailwind.html">12. Framework CSS: Bootstrap e Tailwind</option><option value="13-ai-concetti-e-uso-critico.html">13. Intelligenza artificiale: concetti e uso critico</option><option value="14-prompt-design-e-vibe-coding.html">14. Prompt design e vibe coding</option><option value="15-ai-ide-mcp-e-skill.html">15. L&#x27;AI nell&#x27;IDE e nel design: agenti, MCP e skill</option><option value="16-js-variabili-e-tipi.html">16. Primi passi in JavaScript: come ragiona un computer, variabili e tipi</option><option value="17-js-condizioni-e-dati-utente.html">17. Condizioni, confronti e dati dall&#x27;utente</option><option value="18-js-cicli-for-e-while.html">18. I cicli: for, while e do / while</option><option value="19-js-array.html">19. Gli array</option><option value="20-js-funzioni.html">20. Le funzioni</option><option value="21-js-scope-e-arrow-function.html">21. Scope e arrow function</option><option value="22-js-metodi-degli-array.html">22. I metodi degli array</option><option value="23-js-dom-selezionare-e-modificare.html">23. Selezionare e modificare il DOM</option><option value="24-js-dom-liste-e-form.html">24. Liste e form nel DOM</option><option value="25-js-oggetti.html">25. Gli oggetti</option><option value="26-js-oggetti-scorciatoie.html">26. Oggetti parte 2: scorciatoie, destructuring, spread e rest</option><option value="27-js-localstorage.html">27. Il localStorage: la memoria del browser</option><option value="28-js-http-ajax-api.html">28. HTTP, chiamate AJAX e API</option><option value="29-js-timing-functions-e-async-await.html">29. Timing functions, try/catch e async/await</option><option value="30-ai-custom-agent-e-richiesta-llm.html">30. Custom Agent e prima richiesta a un LLM</option><option value="31-ai-boolzapp-e-gestione-errori.html">31. Boolzapp AI e la gestione degli errori</option><option value="32-node-pnpm-e-package-json.html">32. Node, pnpm e il package.json</option><option value="33-react-vite-componenti-e-jsx.html">33. React: Vite, i componenti e il JSX</option></select></div>
+  <p class="toc-title">Indice del capitolo</p>
+  <button type="button" class="toc-toggle toc-tools-btn" id="indice">Mostra/nascondi indice</button>
+  <ol><li><a href="#come-leggere-questo-capitolo">Come leggere questo capitolo</a></li><li><a href="#obiettivi-del-capitolo">Obiettivi del capitolo</a></li><li><a href="#11-come-funziona-internet-client-e-server">1.1 Come funziona internet: client e server</a></li><li><a href="#12-indirizzi-ip-dns-e-hosting">1.2 Indirizzi: IP, DNS e hosting</a></li><li><a href="#13-html-css-e-javascript-tre-ruoli">1.3 HTML, CSS e JavaScript: tre ruoli</a></li><li><a href="#14-leditor-e-live-server">1.4 L'editor e Live Server</a></li><li><a href="#15-usare-lai-con-consapevolezza">1.5 Usare l'AI con consapevolezza</a></li><li><a href="#16-errori-comuni">1.6 Errori comuni</a></li><li><a href="#17-esercizi">1.7 Esercizi</a></li><li><a href="#18-domande-di-verifica">1.8 Domande di verifica</a></li><li><a href="#19-riepilogo">1.9 Riepilogo</a></li><li><a href="#fonti-e-tracciabilità-del-capitolo">Fonti e tracciabilità del capitolo</a></li></ol>
+  <div class="toc-tools">
+    <button type="button" id="soluzioni" data-open="0">Apri le soluzioni</button>
+    <button type="button" id="tema">Chiaro/scuro</button>
+  </div>
+</nav>
+<main>
+<div class="chap-top nav-ui"><span>Capitolo 1 di 33</span><span><a href="index.html">Indice del manuale</a> · <a href="02-html-struttura-e-contenuti.html" rel="next">Cap. 2 →</a></span></div>
+<h1 id="capitolo-1-come-funziona-il-web-e-lambiente-di-lavoro">Capitolo 1. Come funziona il web e l'ambiente di lavoro</h1>
+<p><strong>Parte I · Fondamenta</strong> · Lezione di martedì 13/10/2026, "Intro corso e Setup"</p>
+<hr>
+<aside class="box box-generato"><div class="box-label"><span aria-hidden="true">🤖</span> Generato</div><p><strong>Questo capitolo non si basa su materiali del corso.</strong> Per la lezione del 13/10 il sito del corso non ha pubblicato né dispensa, né laboratorio, né presentazione. Il testo è costruito su due fonti:</p>
+<ul><li>i <strong>quattro punti</strong> che <code>argomenti.md</code> elenca per questa lezione (scritti dall'autore del sito: sono l'unica traccia di cosa è stato fatto in aula);</li><li>la <strong>dispensa integrativa generata</strong> <code>_integrazioni/2026-10-13/dispensa__intro-corso-e-setup.md</code>, scritta da Claude a partire da quei quattro punti. <strong>Non è materiale del corso.</strong></li></ul>
+<p>Dove i materiali del corso delle lezioni successive dicono qualcosa sugli stessi argomenti (l'editor, Live Server, l'inspector, l'uso dell'AI), lo riporto in un riquadro 📘 DAL CORSO con la fonte precisa. <strong>Confronta questo capitolo con i tuoi appunti del 13/10: dove dicono cose diverse, valgono i tuoi appunti.</strong></p></aside>
+<h2 id="come-leggere-questo-capitolo">Come leggere questo capitolo</h2>
+<p>Le etichette dei riquadri sono le stesse di tutto il manuale:</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Contenuto preso dai materiali del corso (dispense, laboratori, presentazioni), con la fonte precisa.</p></aside>
+<aside class="box box-generato"><div class="box-label"><span aria-hidden="true">🤖</span> Generato</div><p>Contenuto della dispensa integrativa generata per le lezioni senza materiali. In questo capitolo <strong>tutto il testo normale</strong> appartiene a questa categoria, anche quando non è dentro un riquadro.</p></aside>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Informazioni aggiunte da chi ha scritto il manuale, oltre alla dispensa integrativa.</p></aside>
+<aside class="box box-fonti"><div class="box-label"><span aria-hidden="true">⚖️</span> Fonti diverse</div><p>Due fonti dicono cose diverse: il riquadro le riporta tutte e due.</p></aside>
+<p><strong>Sigle delle fonti</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Sigla</th><th>File</th><th>Cos'è</th></tr></thead><tbody><tr><td><strong>A</strong></td><td><code>extracted-content/_sito/argomenti.md</code></td><td>Elenco degli argomenti per data, scritto dall'autore del sito (fonte secondaria)</td></tr><tr><td><strong>G</strong></td><td><code>extracted-content/_integrazioni/2026-10-13/dispensa__intro-corso-e-setup.md</code></td><td>Dispensa integrativa <strong>generata</strong> (5 capitoli interni, G §1…G §5)</td></tr><tr><td><strong>S</strong></td><td><code>extracted-content/_sito/pagina_sito__tutor.md</code></td><td>Pagina "Tutor AI" del sito del corso</td></tr><tr><td><strong>L24</strong></td><td><code>extracted-content/2026-10-24/laboratorio__css-in-pratica.md</code></td><td>Laboratorio del corso del 24/10</td></tr><tr><td><strong>D24</strong></td><td><code>extracted-content/2026-10-24/dispensa__css-intro.md</code></td><td>Dispensa del corso del 24/10</td></tr><tr><td><strong>L12</strong></td><td><code>extracted-content/2026-11-12/laboratorio__ai-design-in-pratica.md</code></td><td>Laboratorio del corso del 12/11</td></tr><tr><td><strong>D14</strong> / <strong>L14</strong></td><td><code>extracted-content/2026-11-14/dispensa__js-variabili.md</code>, <code>laboratorio__js-primi-passi-in-pratica.md</code></td><td>Dispensa e laboratorio del corso del 14/11</td></tr></tbody></table></div>
+<p><strong>Argomenti della lezione secondo A (13/10):</strong></p>
+<ol><li>come funziona internet: client, server, indirizzo IP, DNS, hosting;</li><li>a cosa servono HTML (struttura), CSS (aspetto) e JavaScript (comportamento): solo il ruolo, il linguaggio JavaScript non è ancora stato fatto;</li><li>Google Antigravity come editor, estensione Live Server;</li><li>uso consapevole dell'AI e attenzione ai dati personali.</li></ol>
+<hr>
+<h2 id="obiettivi-del-capitolo">Obiettivi del capitolo</h2>
+<p>Alla fine del capitolo sarai in grado di:</p>
+<ol><li>descrivere cosa succede, passo per passo, quando apri una pagina web;</li><li>distinguere <strong>client</strong> e <strong>server</strong>, <strong>richiesta</strong> e <strong>risposta</strong>;</li><li>spiegare cosa sono un <strong>indirizzo IP</strong>, il <strong>DNS</strong> e l'<strong>hosting</strong>, e come lavorano insieme;</li><li>dire a quale dei tre linguaggi (HTML, CSS, JavaScript) appartiene un compito;</li><li>sapere a cosa servono un <strong>editor di codice</strong> e l'estensione <strong>Live Server</strong>, e quando <em>non</em> usare Live Server;</li><li>usare un assistente AI in modo consapevole: controllare quello che produce e non condividere dati personali o segreti.</li></ol>
+<p><strong>Cosa serve sapere prima:</strong> niente. È il primo capitolo.</p>
+<hr>
+<h2 id="11-come-funziona-internet-client-e-server">1.1 Come funziona internet: client e server</h2>
+<p><strong>Fonti:</strong> A punto 1; G §1.</p>
+<aside class="box box-generato"><div class="box-label"><span aria-hidden="true">🤖</span> Generato</div><p>Internet è una rete enorme di computer collegati tra loro. Quando visiti un sito, due computer si parlano: il <strong>client</strong> chiede, il <strong>server</strong> risponde. (G §1)</p></aside>
+<ul><li>Il <strong>client</strong> è il programma che fa la richiesta: di solito il <strong>browser</strong> sul tuo computer o sul telefono.</li><li>Il <strong>server</strong> è un computer sempre acceso, da qualche parte nel mondo, che conserva i file del sito e li invia a chi li chiede.</li></ul>
+<p>La dispensa integrativa usa l'immagine del <strong>ristorante</strong>: tu (il cliente) dai l'ordine; la cucina, che ha tutto ciò che serve, prepara il piatto e te lo porta. Tu non entri in cucina e non sai come funziona: ti arriva il risultato. Con un sito è lo stesso: il browser chiede una pagina, il server la prepara e la manda indietro.</p>
+<h3 id="i-cinque-passi-di-ogni-visita">I cinque passi di ogni visita</h3>
+<p>Ogni volta che apri un sito succedono questi passi, sempre nello stesso ordine (G §1):</p>
+<ol><li>scrivi un indirizzo nel browser, per esempio <code>example.com</code>;</li><li>il browser scopre <strong>a quale computer</strong> corrisponde quell'indirizzo (sezione 1.2);</li><li>il browser invia al server una <strong>richiesta</strong>: "dammi la pagina";</li><li>il server invia una <strong>risposta</strong> con i file della pagina;</li><li>il browser legge i file e <strong>disegna</strong> la pagina sullo schermo.</li></ol>
+<figure class="code numbered"><figcaption><span>Testo</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">   TU                 BROWSER (client)                       SERVER</span><span class="ln">   │  scrivi l&#x27;indirizzo  │                                     │</span><span class="ln">   │ ───────────────────► │        richiesta: &quot;dammi la pagina&quot; │</span><span class="ln">   │                      │ ──────────────────────────────────► │</span><span class="ln">   │                      │        risposta: i file della pagina│</span><span class="ln">   │                      │ ◄────────────────────────────────── │</span><span class="ln">   │  vedi la pagina      │                                     │</span><span class="ln">   │ ◄─────────────────── │                                     │</span></code></pre></figure>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Il disegno qui sopra è stato fatto per il manuale. Il passo 2 (trovare il computer giusto) è omesso nel disegno: lo vedi nella sezione 1.2.</p></aside>
+<aside class="box box-generato"><div class="box-label"><span aria-hidden="true">🤖</span> Generato</div><p><em>Approfondimento della dispensa integrativa.</em> Richiesta e risposta seguono regole condivise, chiamate <strong>protocollo</strong>. Quello del web si chiama <strong>HTTP</strong>, e la sua versione protetta <strong>HTTPS</strong>: è il motivo per cui molti indirizzi iniziano con <code>https://</code>. (G §1)</p></aside>
+<h3 id="una-pagina-non-è-un-solo-file">Una pagina non è un solo file</h3>
+<p>Quando il browser apre una pagina, chiede al server <strong>molti file</strong>, non uno solo: il file HTML con il contenuto, i file CSS per l'aspetto, i file JavaScript per il comportamento, le immagini, i caratteri (i <em>font</em>). Li chiede uno alla volta e li mette insieme per mostrarti la pagina completa (G §1, soluzione dell'esercizio).</p>
+<p>Puoi vederlo con i tuoi occhi negli <strong>strumenti per sviluppatori</strong> del browser (G §1):</p>
+<ol><li>apri un sito qualsiasi;</li><li>premi <code>F12</code> (oppure cerca nel menu del browser "Strumenti per sviluppatori");</li><li>apri la scheda <strong>Rete</strong> (in inglese <em>Network</em>);</li><li>ricarica la pagina: compare la lista di tutti i file che il browser ha chiesto al server, uno per riga.</li></ol>
+<p>Il nome esatto delle schede cambia da browser a browser, ma lo strumento c'è in tutti.</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Gli strumenti per sviluppatori torneranno di continuo nel corso. Nelle lezioni CSS li chiamerete <strong>inspector</strong>: "L'inspector del browser (tasto destro → Ispeziona) è l'unica fonte di verità" (D24); si apre con "<code>F12</code> o tasto destro → <strong>Ispeziona</strong>" (L24). Nelle lezioni JavaScript userete la scheda <strong>Console</strong> (D14: "Si apre con <strong>F12</strong> e la scheda <strong>Console</strong>").</p></aside>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>Internet</strong> (+): la rete mondiale di computer collegati tra loro.</li><li><strong>Web</strong> (+): l'insieme delle pagine e dei siti che si raggiungono su internet con un browser. Internet è la rete; il web è uno dei servizi che ci viaggiano sopra (come la posta elettronica).</li><li><strong>Client</strong>: il programma che fa la richiesta, di solito il browser.</li><li><strong>Server</strong>: un computer sempre acceso che conserva i file di un sito e li invia a chi li chiede.</li><li><strong>Browser</strong> (+): il programma con cui si visitano i siti (Chrome, Firefox, Safari, Edge…).</li><li><strong>Richiesta / risposta</strong>: il messaggio con cui il client chiede un file e quello con cui il server lo manda.</li><li><strong>Protocollo</strong>: l'insieme di regole condivise per comunicare; per il web si chiama HTTP (HTTPS la versione protetta).</li><li><strong>Strumenti per sviluppatori</strong> (+): gli strumenti integrati nel browser per esaminare una pagina (inspector, console, rete…); si aprono con F12.</li></ul>
+<hr>
+<h2 id="12-indirizzi-ip-dns-e-hosting">1.2 Indirizzi: IP, DNS e hosting</h2>
+<p><strong>Fonti:</strong> A punto 1; G §2.</p>
+<aside class="box box-generato"><div class="box-label"><span aria-hidden="true">🤖</span> Generato</div><p>(G §2)</p>
+<ul><li>Ogni computer collegato a internet ha un <strong>indirizzo IP</strong>: una sequenza di numeri che lo identifica, come l'indirizzo di casa per il postino.</li><li>Gli indirizzi IP sono difficili da ricordare, quindi usiamo dei <strong>nomi</strong>, come <code>example.com</code>. Il <strong>DNS</strong> (<em>Domain Name System</em>) è l'elenco che traduce il nome nell'indirizzo IP corrispondente.</li><li>L'<strong>hosting</strong> è il servizio che ti affitta un server dove tenere i file del tuo sito.</li></ul></aside>
+<h3 id="lindirizzo-ip">L'indirizzo IP</h3>
+<p>Un indirizzo IP ha un aspetto di questo tipo:</p>
+<figure class="code "><figcaption><span>Testo</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">203.0.113.25</span></code></pre></figure>
+<p>È un indirizzo <strong>inventato</strong>, riservato agli esempi: non appartiene a nessun sito vero (G §2). Sono quattro numeri separati da punti.</p>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Questo formato si chiama <strong>IPv4</strong>: ognuno dei quattro numeri va da 0 a 255, cioè sta in un byte (il byte lo incontrerai nel capitolo 16). I numeri disponibili in questo formato non bastano più per tutti i dispositivi del mondo, per questo esiste anche un formato più lungo, <strong>IPv6</strong>, scritto con lettere e numeri separati da due punti. Anche il nome <code>example.com</code> usato negli esempi è riservato apposta per la documentazione.</p></aside>
+<h3 id="il-dns-la-rubrica-di-internet">Il DNS, la rubrica di internet</h3>
+<p>Il DNS funziona come la <strong>rubrica del telefono</strong>: tu non ricordi il numero di un amico, cerchi il suo nome e il telefono compone il numero per te. Quando scrivi <code>example.com</code>, il browser chiede al DNS "a quale indirizzo IP corrisponde questo nome?", riceve la risposta e <strong>solo dopo</strong> contatta il server (G §2).</p>
+<h3 id="lhosting">L'hosting</h3>
+<p>L'hosting risponde a un'altra domanda: <strong>dove stanno i file del sito?</strong> Il tuo computer non può restare acceso giorno e notte per rispondere a chiunque, quindi i siti vivono su server di aziende specializzate, che li tengono accesi e collegati. <strong>Pubblicare un sito</strong> significa, in sostanza, mettere i suoi file su uno di questi server (G §2).</p>
+<aside class="box box-generato"><div class="box-label"><span aria-hidden="true">🤖</span> Generato</div><p><em>Approfondimento della dispensa integrativa.</em> Il <strong>dominio</strong> (il nome, come <code>example.com</code>) e l'<strong>hosting</strong> (il server) sono due cose separate, e spesso si comprano separatamente. Il nome punta all'indirizzo IP del server tramite il DNS. (G §2)</p></aside>
+<h3 id="tutto-insieme">Tutto insieme</h3>
+<p>Cosa succede quando scrivi <code>example.com</code> e premi Invio, con i termini di questo capitolo (G §2, esempio):</p>
+<figure class="code numbered"><figcaption><span>Testo</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">1. Il browser (client) chiede al DNS: qual è l&#x27;IP di example.com?</span><span class="ln">2. Il DNS risponde con un indirizzo IP.</span><span class="ln">3. Il browser invia una richiesta al server che ha quell&#x27;IP.</span><span class="ln">4. Il server (che sta su un hosting) risponde con i file.</span><span class="ln">5. Il browser mostra la pagina.</span></code></pre></figure>
+<p>Riga per riga:</p>
+<ul><li><strong>riga 1</strong>: il browser conosce solo il <strong>nome</strong>; per contattare il server gli serve il <strong>numero</strong>.</li><li><strong>riga 2</strong>: il DNS fa da rubrica e restituisce l'indirizzo IP.</li><li><strong>riga 3</strong>: ora il browser sa a quale computer scrivere e gli manda la richiesta.</li><li><strong>riga 4</strong>: il server, tenuto acceso dall'azienda di hosting, risponde con HTML, CSS, JavaScript e immagini.</li><li><strong>riga 5</strong>: il browser mette insieme i file e disegna la pagina.</li></ul>
+<div class="table-wrap"><table><thead><tr><th>Concetto</th><th>Domanda a cui risponde</th><th>Paragone (G)</th></tr></thead><tbody><tr><td>Indirizzo IP</td><td>Qual è il numero del computer?</td><td>L'indirizzo di casa per il postino</td></tr><tr><td>DNS</td><td>Quale numero corrisponde a questo nome?</td><td>La rubrica del telefono</td></tr><tr><td>Hosting</td><td>Dove stanno, sempre accesi, i file del sito?</td><td>— (un'azienda che affitta server)</td></tr><tr><td>Dominio</td><td>Che nome ha il sito?</td><td>—</td></tr></tbody></table></div>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>Indirizzo IP</strong>: il numero che identifica un computer collegato a internet.</li><li><strong>DNS</strong> (<em>Domain Name System</em>): il sistema che traduce il nome di un sito nell'indirizzo IP del suo server.</li><li><strong>Dominio</strong>: il nome di un sito, come <code>example.com</code>.</li><li><strong>Hosting</strong>: il servizio che affitta un server acceso e collegato, dove tenere i file di un sito.</li><li><strong>Pubblicare un sito</strong> (+): mettere i suoi file su un server raggiungibile da internet.</li></ul>
+<hr>
+<h2 id="13-html-css-e-javascript-tre-ruoli">1.3 HTML, CSS e JavaScript: tre ruoli</h2>
+<p><strong>Fonti:</strong> A punto 2; G §3; confermato da L14 e D14.</p>
+<aside class="box box-generato"><div class="box-label"><span aria-hidden="true">🤖</span> Generato</div><p>Una pagina web è fatta di tre ingredienti, ciascuno con un compito diverso (G §3):</p>
+<ul><li><strong>HTML</strong> dà la <strong>struttura</strong>: cosa c'è nella pagina (titoli, paragrafi, immagini, link).</li><li><strong>CSS</strong> dà l'<strong>aspetto</strong>: come appare (colori, dimensioni, posizione).</li><li><strong>JavaScript</strong> dà il <strong>comportamento</strong>: cosa succede quando l'utente fa qualcosa.</li></ul></aside>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>La stessa divisione dei ruoli si ritrova nei materiali del corso: "HTML dà la struttura, CSS l'aspetto. Da oggi JavaScript dà il comportamento" (L14); "HTML è la struttura della pagina, CSS il suo aspetto, JavaScript il comportamento" (D14 §3).</p></aside>
+<p>La dispensa integrativa usa l'immagine della <strong>casa</strong>: l'HTML sono i muri e le stanze, il CSS è la vernice e l'arredamento, il JavaScript è l'impianto elettrico che fa accendere le luci quando premi un interruttore.</p>
+<p>In questa lezione ti serve <strong>solo capire a cosa servono</strong>: non devi ancora scriverli. A ricorda esplicitamente che "il linguaggio JavaScript non è ancora stato fatto": lo affronterai nei capitoli 16 e 17.</p>
+<h3 id="i-tre-linguaggi-in-azione">I tre linguaggi in azione</h3>
+<p>Una pagina minima, divisa nei tre ruoli (G §3):</p>
+<figure class="code numbered"><figcaption><span>HTML</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln"><span class="t-com">&lt;<span class="t-kw">!--</span> HTML: la struttura --&gt;</span></span><span class="ln">&lt;<span class="t-kw">h1</span>&gt;Ciao!&lt;/<span class="t-kw">h1</span>&gt;</span><span class="ln">&lt;<span class="t-kw">p</span>&gt;Questa è la mia prima pagina.&lt;/<span class="t-kw">p</span>&gt;</span></code></pre></figure>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">/* CSS: l&#x27;aspetto */</span><span class="ln">h1 {</span><span class="ln">    color: blue;</span><span class="ln">}</span></code></pre></figure>
+<figure class="code numbered"><figcaption><span>JavaScript</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln"><span class="t-com">// JavaScript: il comportamento</span></span><span class="ln">alert(<span class="t-str">&quot;Benvenuto!&quot;</span>);</span></code></pre></figure>
+<p>Come leggerli, senza preoccuparti di ogni dettaglio:</p>
+<ul><li><strong>HTML</strong>: la riga 1 è un commento (una nota che il browser ignora); la riga 2 crea un titolo con il testo "Ciao!"; la riga 3 un paragrafo. È il <em>contenuto</em>.</li><li><strong>CSS</strong>: la riga 1 è un commento; le righe 2-4 dicono "i titoli <code>h1</code> devono essere blu". È l'<em>aspetto</em>.</li><li><strong>JavaScript</strong>: la riga 1 è un commento; la riga 2 apre una finestrella con il messaggio "Benvenuto!". È il <em>comportamento</em>.</li></ul>
+<p>Nota che ognuno dei tre linguaggi scrive i <strong>commenti</strong> in modo diverso: <code>&lt;!-- --&gt;</code> in HTML, <code>/* */</code> in CSS, <code>//</code> in JavaScript. Li incontrerai di nuovo nei capitoli 2, 4 e 16.</p>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Nel capitolo 14 (vibe coding) dovrai <strong>riconoscere</strong> questi tre linguaggi nel codice generato da un'AI e separarli in file diversi. Gli indizi più semplici: l'HTML è fatto di <strong>tag</strong> tra parentesi angolari (<code>&lt;h1&gt;</code>), il CSS di <strong>regole</strong> con graffe e due punti (<code>h1 { color: blue; }</code>), il JavaScript di <strong>istruzioni</strong> che spesso finiscono con il punto e virgola (<code>alert("Benvenuto!");</code>).</p></aside>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>HTML</strong> (<em>HyperText Markup Language</em>): il linguaggio che descrive la struttura e il contenuto di una pagina.</li><li><strong>CSS</strong> (<em>Cascading Style Sheets</em>): il linguaggio che descrive l'aspetto della pagina.</li><li><strong>JavaScript</strong>: il linguaggio che descrive il comportamento della pagina.</li><li><strong>Commento</strong>: una nota nel codice che il browser ignora.</li></ul>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Le sigle sciolte (HyperText Markup Language, Cascading Style Sheets) non compaiono nelle fonti di questa lezione: le aggiungo perché le troverai ovunque. "Markup" vuol dire che l'HTML <em>marca</em> (etichetta) i pezzi di testo: questo è un titolo, questo è un paragrafo.</p></aside>
+<hr>
+<h2 id="14-leditor-e-live-server">1.4 L'editor e Live Server</h2>
+<p><strong>Fonti:</strong> A punto 3; G §4; per i comandi, solo materiali del corso successivi (L24, D14, L14, L12, S).</p>
+<aside class="box box-generato"><div class="box-label"><span aria-hidden="true">🤖</span> Generato</div><p>Il codice si scrive in un file di testo, e per farlo comodamente si usa un <strong>editor di codice</strong>: un programma pensato per scrivere codice, che colora le parole, completa le parole che stai scrivendo e ti aiuta a trovare gli errori. In questo corso si usa <strong>Google Antigravity</strong>.</p>
+<p><strong>Live Server</strong> è un'estensione dell'editor: apre la tua pagina in un piccolo server sul tuo computer e aggiorna il browser da solo ogni volta che salvi il file. (G §4)</p></aside>
+<p>Un'<strong>estensione</strong> è un programma aggiuntivo che si installa nell'editor per dargli una funzione in più. Senza Live Server dovresti salvare il file e <strong>ricaricare a mano</strong> la pagina nel browser dopo ogni modifica; con Live Server vedi il risultato appena salvi (G §4).</p>
+<p>Nota il collegamento con la sezione 1.1: Live Server è un <strong>server</strong> vero e proprio, ma piccolo e <strong>sul tuo computer</strong>. Il browser (client) gli chiede la pagina e lui risponde, esattamente come un server su internet.</p>
+<h3 id="cosa-dicono-i-materiali-del-corso-su-antigravity-e-live-server">Cosa dicono i materiali del corso su Antigravity e Live Server</h3>
+<p>La dispensa integrativa <strong>non</strong> contiene i passaggi di installazione, perché non si sa come sono stati mostrati in aula. Nelle lezioni successive, però, i materiali del corso danno alcune indicazioni pratiche:</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Indicazioni pratiche sparse nei materiali del corso:</p>
+<ul><li><strong>Aprire un progetto</strong>: "in Antigravity <strong>File → Open Folder</strong> e scegli la cartella" (L24). La pagina del tutor precisa di aprire "proprio quella" cartella del progetto, "non una cartella che la contiene" (S).</li><li><strong>Avviare Live Server</strong>: "Apri <code>index.html</code> con Live Server (tasto destro → <strong>Open with Live Server</strong>)" (L24).</li><li><strong>Commentare il codice</strong>: "In Antigravity li metti e li togli con Ctrl+/ (Mac: Cmd+/)" (D14).</li><li><strong>Lavorare con l'inspector</strong>: "Lavora in Antigravity con l'inspector sempre aperto" (L24).</li><li><strong>Antigravity è "l'IDE del corso"</strong>, con un pannello dell'<strong>agente</strong> (un assistente AI integrato) e, nel piano gratuito, "una quota settimanale di richieste" (L12). Ha anche un <strong>terminale</strong> in cui si lanciano comandi come <code>git pull</code> (S).</li><li><strong>Suggerimenti AI spenti</strong>: per JavaScript "I suggerimenti AI di Antigravity restano spenti fino a React: le righe le scrivete voi" (L14).</li></ul></aside>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p><strong>IDE</strong> (<em>Integrated Development Environment</em>, "ambiente di sviluppo integrato") è il nome che si dà a un editor di codice che integra anche altri strumenti: terminale, gestione dei file, estensioni, assistente AI. Antigravity è un IDE: per questo L12 lo chiama così.</p></aside>
+<h3 id="quando-non-usare-live-server">Quando <strong>non</strong> usare Live Server</h3>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"Con <code>alert</code> e <code>prompt</code> niente Live Server. Bloccano la pagina, e Live Server la ricarica a ogni salvataggio: le finestre si accavallano e non si capisce più cosa succede. Apri il file <code>index.html</code> con un doppio clic e ricarica a mano con F5 (Mac: Cmd+R)." (D14 §4)</p></aside>
+<p>Ne riparlerai nei capitoli 16 e 17. Per ora ricorda che una pagina si può aprire in <strong>due modi</strong>:</p>
+<div class="table-wrap"><table><thead><tr><th>Modo</th><th>Come</th><th>Si aggiorna da sola?</th><th>Quando</th></tr></thead><tbody><tr><td><strong>Doppio clic</strong> sul file <code>index.html</code></td><td>Dal Finder (Mac) o da Esplora file (Windows)</td><td>No: ricarichi tu con F5 / Cmd+R</td><td>Sempre possibile; obbligatorio con <code>alert</code> e <code>prompt</code></td></tr><tr><td><strong>Live Server</strong></td><td>Tasto destro su <code>index.html</code> → <em>Open with Live Server</em></td><td>Sì, a ogni salvataggio</td><td>HTML e CSS</td></tr></tbody></table></div>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Con il doppio clic, nella barra degli indirizzi vedrai un indirizzo che inizia con <code>file://</code> seguito dal percorso del file sul tuo computer: il browser legge il file direttamente dal disco, senza nessun server. Con Live Server vedrai invece un indirizzo come <code>http://127.0.0.1:</code> seguito da un numero: <code>127.0.0.1</code> è l'indirizzo IP che indica <strong>il tuo stesso computer</strong>. Il numero dopo i due punti (la <em>porta</em>) può cambiare.</p></aside>
+<aside class="box box-generato"><div class="box-label"><span aria-hidden="true">🤖</span> Generato</div><p><strong>Da completare con i tuoi appunti</strong> (G §4). I passaggi per <strong>installare</strong> Antigravity e l'estensione Live Server dipendono dalla versione del programma e dal sistema operativo, e non si sa come sono stati mostrati a lezione. Scrivi qui i tuoi passaggi: dove hai scaricato l'editor, dove si trovano le estensioni, come hai installato Live Server.</p>
+<p><em>I miei appunti:</em> …</p></aside>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>Editor di codice</strong>: un programma pensato per scrivere codice (colora, completa, aiuta a trovare errori).</li><li><strong>IDE</strong> (+): un editor che integra altri strumenti (terminale, estensioni, AI).</li><li><strong>Google Antigravity</strong>: l'editor (IDE) usato nel corso.</li><li><strong>Estensione</strong>: un programma aggiuntivo che si installa nell'editor per dargli una funzione in più.</li><li><strong>Live Server</strong>: l'estensione che apre la pagina in un piccolo server sul tuo computer e la ricarica a ogni salvataggio.</li><li><strong>Cartella di progetto</strong> (+): la cartella che contiene tutti i file di un sito; è quella che si apre in Antigravity.</li><li><strong>Terminale</strong> (+): una finestra in cui si scrivono comandi testuali (lo userai con Git, capitolo 3).</li></ul>
+<hr>
+<h2 id="15-usare-lai-con-consapevolezza">1.5 Usare l'AI con consapevolezza</h2>
+<p><strong>Fonti:</strong> A punto 4; G §5; S; L12.</p>
+<aside class="box box-generato"><div class="box-label"><span aria-hidden="true">🤖</span> Generato</div><p>Un assistente AI può aiutarti a scrivere e capire il codice, ma <strong>non è infallibile e non è privato</strong>. Quello che gli scrivi lo invii a un servizio esterno: ciò che non vuoi che esca dal tuo computer, non va incollato in una chat. (G §5)</p></aside>
+<h3 id="tre-abitudini">Tre abitudini</h3>
+<p>Il tuo obiettivo è <strong>imparare</strong>, non solo avere una risposta pronta. Per questo, quando usi l'AI (G §5):</p>
+<ol><li><strong>Controlla sempre il risultato.</strong> L'AI può sbagliare e spiegare l'errore con grande sicurezza. Prova il codice e verifica che faccia davvero ciò che ti aspetti.</li><li><strong>Chiedi una spiegazione, non solo la soluzione.</strong> Se copi codice che non capisci, al prossimo problema non saprai da dove partire.</li><li><strong>Fai domande piccole.</strong> Una richiesta alla volta dà risposte più facili da controllare.</li></ol>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>La pagina del Tutor AI del sito ribadisce la prima abitudine come <strong>regola del corso</strong>: "<strong>valida il codice che ti dà un'AI</strong>, anche quello del tutor" (S). Il Tutor AI è un file di istruzioni che trasforma l'AI che usi (l'agente di Antigravity, oppure Gemini, Claude o ChatGPT) in una guida che "non fa l'esercizio al posto tuo" e aiuta per gradi: prima una domanda, poi il concetto con il link alla dispensa, infine un esempio diverso di al massimo 5 righe (S). Lo ritroverai negli esercizi dei capitoli CSS.</p></aside>
+<h3 id="chiedere-aiuto-bene">Chiedere aiuto bene</h3>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"'Non funziona' non basta, né a un tutor umano né a un'AI." La pagina del tutor propone uno schema da copiare e riempire (S):</p>
+<figure class="code numbered"><figcaption><span>Testo</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">Sto facendo: [esercizio e punto, per esempio &quot;htmlcss-discord-mobile, header&quot;]</span><span class="ln">Cosa volevo ottenere: [cosa dovrebbe succedere nella pagina]</span><span class="ln">Cosa ho provato: [incolla il codice che hai scritto]</span><span class="ln">Cosa vedo nell&#x27;inspector: [le regole applicate, quelle barrate, le misure nel box model]</span></code></pre></figure></aside>
+<p>Alcune parole dello schema (inspector, regole barrate, box model) le imparerai nei capitoli CSS: lo schema vale anche adesso, nella forma "cosa sto facendo, cosa volevo, cosa ho provato, cosa vedo".</p>
+<h3 id="i-dati-personali">I dati personali</h3>
+<p>I <strong>dati personali</strong> sono tutte le informazioni che identificano una persona: nome e cognome, indirizzo, numero di telefono, email, codice fiscale, foto. <strong>Non incollarli in una chat con un'AI, nemmeno quelli di altre persone</strong> (G §5).</p>
+<aside class="box box-generato"><div class="box-label"><span aria-hidden="true">🤖</span> Generato</div><p><em>Approfondimento della dispensa integrativa.</em> Anche <strong>password, chiavi di accesso e token</strong> non vanno mai incollati in una chat con un'AI. Se compaiono dentro un file che vuoi mostrare, cancellali o sostituiscili con una scritta finta prima di inviarlo. (G §5)</p></aside>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Lo stesso principio torna nella lezione del 12/11, a proposito della chiave per collegare Penpot all'agente: "<strong>La chiave MCP è come una password.</strong> Chi ha l'URL può modificare i vostri file. Non incollatela su Discord, in un repo o in uno screenshot." (L12) E nella pagina del giorno: la chiave "non si mostra, non si committa, si rigenera se esce".</p></aside>
+<p><strong>Tabella: cosa puoi condividere con un'AI</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Cosa</th><th>Si può?</th><th>Perché</th></tr></thead><tbody><tr><td>Il messaggio d'errore della console</td><td>Sì</td><td>Non contiene dati personali ed è proprio ciò che serve per farsi aiutare (se contiene il tuo nome utente in un percorso, puoi cancellarlo).</td></tr><tr><td>Il tuo codice dell'esercizio</td><td>Sì</td><td>Purché non contenga password o chiavi.</td></tr><tr><td>Password, chiavi, token</td><td><strong>Mai</strong></td><td>Danno accesso ai tuoi account o ai tuoi file.</td></tr><tr><td>Nomi, email, telefoni (tuoi o di altri)</td><td>No</td><td>Sono dati personali; quelli degli altri non hai il diritto di condividerli.</td></tr></tbody></table></div>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>Assistente AI</strong> (+): un programma di intelligenza artificiale con cui si dialoga per scritto (una chat o un agente dentro l'editor).</li><li><strong>Dati personali</strong>: informazioni che identificano una persona (nome, indirizzo, telefono, email, codice fiscale, foto).</li><li><strong>Password / chiave di accesso / token</strong>: segreti che danno accesso a un account o a un servizio.</li><li><strong>Validare il codice</strong> (+): controllare, provandolo, che il codice faccia davvero ciò che deve.</li></ul>
+<hr>
+<h2 id="16-errori-comuni">1.6 Errori comuni</h2>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Questa sezione è stata scritta per il manuale, raccogliendo i problemi indicati nelle fonti.</p></aside>
+<div class="table-wrap"><table><thead><tr><th>Problema</th><th>Causa probabile</th><th>Cosa fare</th></tr></thead><tbody><tr><td>La pagina non si aggiorna dopo una modifica</td><td>Il file non è stato salvato, oppure la pagina è aperta con doppio clic</td><td>Salva; ricarica con F5 / Cmd+R, oppure usa Live Server (G §5, esercizio finale)</td></tr><tr><td>Live Server non trova la pagina giusta</td><td>In Antigravity è aperta una cartella diversa da quella del progetto</td><td>File → Open Folder sulla cartella che contiene <code>index.html</code> (L24, S)</td></tr><tr><td>Il file si chiama <code>index.html.txt</code> su Windows</td><td>Esplora file nasconde le estensioni</td><td>Attiva <strong>Visualizza &gt; Mostra &gt; Estensioni nomi file</strong> e rinomina (S, a proposito di <code>AGENTS.md</code>)</td></tr><tr><td>Con <code>alert</code> la pagina impazzisce</td><td>È aperta con Live Server</td><td>Apri il file con doppio clic (D14)</td></tr><tr><td>Hai incollato una chiave in una chat</td><td>—</td><td>Considerala esposta: rigenerala (pagina del giorno 12/11: "si rigenera se esce")</td></tr></tbody></table></div>
+<hr>
+<h2 id="17-esercizi">1.7 Esercizi</h2>
+<p>Gli esercizi segnati <strong>(G)</strong> vengono dalla dispensa integrativa generata, <strong>(aggiunto)</strong> sono stati scritti per il manuale.</p>
+<h3 id="esercizio-1-quanti-file-g">Esercizio 1 · Quanti file? (G)</h3>
+<p>Visita un sito qualsiasi, apri gli strumenti per sviluppatori (F12) e la scheda <strong>Rete</strong>. Ricarica la pagina e conta quanti file ha chiesto il browser. Perché sono molti di più di uno?</p>
+<details>
+<summary>Soluzione commentata</summary>
+<p>Il numero cambia da sito a sito, ma è quasi sempre molto più di uno. Una pagina non è un solo file: c'è il file HTML con il contenuto, ma anche i file CSS per l'aspetto, i file JavaScript per il comportamento, le immagini e i caratteri. Il browser li chiede uno alla volta e li mette insieme (G §1).</p>
+<p>Collegamento con la sezione 1.3: nella lista vedrai proprio i tre ingredienti, HTML, CSS e JavaScript, più le immagini.</p>
+</details>
+<h3 id="esercizio-2-ip-dns-hosting-g">Esercizio 2 · IP, DNS, hosting (G)</h3>
+<p>Scrivi con parole tue la differenza tra <strong>indirizzo IP</strong>, <strong>DNS</strong> e <strong>hosting</strong>, in una frase ciascuno.</p>
+<details>
+<summary>Soluzione commentata</summary>
+<ul><li><strong>Indirizzo IP:</strong> il numero che identifica un computer collegato a internet.</li><li><strong>DNS:</strong> l'elenco che traduce il nome di un sito (<code>example.com</code>) nell'indirizzo IP del suo server.</li><li><strong>Hosting:</strong> il servizio che ti affitta un server acceso e collegato, dove tenere i file del tuo sito.</li></ul>
+<p>Un trucco per non confonderli: l'IP è un <strong>numero</strong>, il DNS è una <strong>rubrica</strong>, l'hosting è un <strong>posto</strong>.</p>
+</details>
+<h3 id="esercizio-3-in-ordine-aggiunto">Esercizio 3 · In ordine (aggiunto)</h3>
+<p>Metti in ordine questi passi:</p>
+<figure class="code numbered"><figcaption><span>Testo</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">A. Il server invia i file della pagina.</span><span class="ln">B. Scrivi example.com e premi Invio.</span><span class="ln">C. Il browser disegna la pagina.</span><span class="ln">D. Il DNS risponde con l&#x27;indirizzo IP.</span><span class="ln">E. Il browser invia la richiesta al server.</span><span class="ln">F. Il browser chiede al DNS l&#x27;indirizzo IP di example.com.</span></code></pre></figure>
+<details>
+<summary>Soluzione commentata</summary>
+<p><strong>B → F → D → E → A → C</strong></p>
+<ul><li><strong>B</strong>: tutto parte da te.</li><li><strong>F, D</strong>: prima di poter contattare il server, il browser deve trasformare il nome in un numero.</li><li><strong>E, A</strong>: richiesta e risposta.</li><li><strong>C</strong>: solo alla fine il browser mostra la pagina.</li></ul>
+<p>Se metti E prima di F/D, il browser non saprebbe a chi mandare la richiesta.</p>
+</details>
+<h3 id="esercizio-4-html-css-o-javascript-g-aggiunto">Esercizio 4 · HTML, CSS o JavaScript? (G + aggiunto)</h3>
+<p>Per ciascuna frase, di' se riguarda HTML, CSS o JavaScript:</p>
+<ol><li>"Il titolo della pagina deve essere rosso."</li><li>"Nella pagina ci sono un titolo e due paragrafi."</li><li>"Quando clicco il pulsante compare un messaggio."</li><li>"Le immagini devono avere gli angoli arrotondati." <em>(aggiunta)</em></li><li>"Sotto il titolo c'è un link alla pagina dei contatti." <em>(aggiunta)</em></li><li>"Se l'utente scrive un'età minore di 18, compare un avviso." <em>(aggiunta)</em></li></ol>
+<details>
+<summary>Soluzione commentata</summary>
+<ol><li><strong>CSS</strong>: il colore è aspetto.</li><li><strong>HTML</strong>: cosa c'è nella pagina è struttura.</li><li><strong>JavaScript</strong>: una reazione a un'azione è comportamento.</li><li><strong>CSS</strong>: la forma degli angoli è aspetto (la proprietà si chiama <code>border-radius</code>, capitolo 5).</li><li><strong>HTML</strong>: il link è un elemento del contenuto (il tag <code>a</code>, capitolo 2).</li><li><strong>JavaScript</strong>: è una decisione presa in base a un dato dell'utente (capitolo 17).</li></ol>
+<p>La domanda da farsi: <em>cosa c'è</em> (HTML), <em>come appare</em> (CSS), <em>cosa succede</em> (JavaScript).</p>
+</details>
+<h3 id="esercizio-5-perché-live-server-g">Esercizio 5 · Perché Live Server? (G)</h3>
+<p>Spiega con parole tue perché Live Server è utile mentre scrivi una pagina. Poi indica un caso in cui <strong>non</strong> va usato.</p>
+<details>
+<summary>Soluzione commentata</summary>
+<p>Perché evita di ricaricare la pagina a mano dopo ogni modifica: appena salvi il file, il browser si aggiorna da solo e vedi subito l'effetto di ciò che hai scritto. Così provi le modifiche una alla volta e capisci subito se qualcosa non funziona (G §4).</p>
+<p>Non va usato con <code>alert</code> e <code>prompt</code>: bloccano la pagina e Live Server la ricarica a ogni salvataggio, così le finestre si accavallano. In quel caso si apre il file con doppio clic (D14). <em>(La seconda parte della domanda è aggiunta.)</em></p>
+</details>
+<h3 id="esercizio-6-cosa-si-può-incollare-g">Esercizio 6 · Cosa si può incollare? (G)</h3>
+<p>Quali di queste cose puoi incollare in una chat con un'AI e quali no? Motiva.</p>
+<ol><li>Un errore che il tuo codice mostra nella console.</li><li>La tua password di GitHub.</li><li>Una lista con nomi ed email dei compagni di corso.</li><li>Lo screenshot di un file di configurazione in cui si legge una chiave di accesso. <em>(aggiunta)</em></li></ol>
+<details>
+<summary>Soluzione commentata</summary>
+<ol><li><strong>Sì</strong>: un messaggio di errore non contiene dati personali, ed è proprio ciò che serve per farsi aiutare. Se contiene percorsi con il tuo nome utente, puoi cancellarli.</li><li><strong>No</strong>: le password non vanno mai incollate.</li><li><strong>No</strong>: sono dati personali di altre persone, che non hai il diritto di condividere.</li><li><strong>No</strong>: una chiave è come una password, anche dentro un'immagine. I materiali del 12/11 lo dicono esplicitamente per la chiave MCP: niente Discord, niente repo, niente screenshot (L12). Se è già successo, la chiave va rigenerata.</li></ol>
+</details>
+<h3 id="esercizio-finale-la-prima-pagina-g">Esercizio finale · La prima pagina (G)</h3>
+<p>Crea sul tuo computer una cartella <code>primo-sito</code> e dentro un file <code>index.html</code> con questo contenuto:</p>
+<figure class="code numbered"><figcaption><span>HTML</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&lt;<span class="t-kw">!DOCTYPE</span> html&gt;</span><span class="ln">&lt;<span class="t-kw">html</span> lang=&quot;it&quot;&gt;</span><span class="ln">&lt;<span class="t-kw">head</span>&gt;</span><span class="ln">    &lt;<span class="t-kw">meta</span> charset=&quot;UTF-8&quot;&gt;</span><span class="ln">    &lt;<span class="t-kw">title</span>&gt;Il mio primo sito&lt;/<span class="t-kw">title</span>&gt;</span><span class="ln">&lt;/<span class="t-kw">head</span>&gt;</span><span class="ln">&lt;<span class="t-kw">body</span>&gt;</span><span class="ln">    &lt;<span class="t-kw">h1</span>&gt;Ciao, mondo!&lt;/<span class="t-kw">h1</span>&gt;</span><span class="ln">    &lt;<span class="t-kw">p</span>&gt;Questa è la mia prima pagina.&lt;/<span class="t-kw">p</span>&gt;</span><span class="ln">&lt;/<span class="t-kw">body</span>&gt;</span><span class="ln">&lt;/<span class="t-kw">html</span>&gt;</span></code></pre></figure>
+<ol><li>Aprila nel browser con un <strong>doppio clic</strong>.</li><li>Apri la cartella in Antigravity (<strong>File → Open Folder</strong>) e avvia la pagina con Live Server (tasto destro su <code>index.html</code> → <strong>Open with Live Server</strong>).</li><li>Cambia la scritta del titolo, salva e controlla che il browser si aggiorni da solo.</li><li>Guarda la barra degli indirizzi nei due casi: cosa cambia? <em>(domanda aggiunta)</em></li></ol>
+<details>
+<summary>Soluzione commentata</summary>
+<ul><li><strong>Passo 1</strong>: con il doppio clic il file si apre nel browser. Se lo modifichi, devi ricaricare a mano.</li><li><strong>Passi 2-3</strong>: con Live Server, ogni volta che salvi il file la pagina si ricarica da sola (G §5). I comandi di Antigravity sono quelli indicati nei materiali del corso (L24).</li><li><strong>Passo 4</strong>: con il doppio clic l'indirizzo inizia con <code>file://</code> (il browser legge il file dal disco); con Live Server inizia con <code>http://127.0.0.1:</code> più un numero (un piccolo server sul tuo computer). Vedi l'approfondimento della sezione 1.4.</li></ul>
+<p>Se non succede nulla, controlla tre cose (G §5): di aver <strong>salvato</strong> il file, che il nome sia proprio <code>index.html</code> e che la cartella sia quella <strong>aperta nell'editor</strong>.</p>
+<p>Il significato di ogni riga dell'HTML lo vedrai nel capitolo 2. Per ora nota solo le parti già incontrate: <code>&lt;h1&gt;</code> è il titolo e <code>&lt;p&gt;</code> il paragrafo della sezione 1.3.</p>
+</details>
+<hr>
+<h2 id="18-domande-di-verifica">1.8 Domande di verifica</h2>
+<ol><li>Chi fa la richiesta e chi risponde, quando apri un sito?</li><li>Perché esiste il DNS?</li><li>Che differenza c'è tra dominio e hosting?</li><li>Perché una pagina web è fatta di molti file?</li><li>Quale dei tre linguaggi decide il colore di un titolo? E cosa succede quando clicchi un pulsante?</li><li>Che cos'è un'estensione dell'editor? Fai un esempio.</li><li>Perché Live Server è un "server", se gira sul tuo computer?</li><li>In quale caso si apre la pagina con un doppio clic invece che con Live Server?</li><li>Quali sono le tre abitudini per usare bene l'AI?</li><li>Perché una chiave di accesso non va mai incollata in una chat, nemmeno in uno screenshot?</li></ol>
+<details>
+<summary>Risposte</summary>
+<ol><li>Il client (il browser) fa la richiesta; il server risponde con i file.</li><li>Perché gli indirizzi IP sono numeri difficili da ricordare: il DNS traduce il nome che scriviamo nell'IP del server.</li><li>Il dominio è il nome del sito; l'hosting è il server, sempre acceso, che conserva i file. Spesso si comprano separatamente.</li><li>Perché il contenuto (HTML), l'aspetto (CSS), il comportamento (JavaScript), le immagini e i caratteri stanno in file diversi, che il browser chiede uno alla volta e mette insieme.</li><li>Il CSS decide il colore; il JavaScript decide cosa succede al clic.</li><li>Un programma aggiuntivo che dà all'editor una funzione in più; per esempio Live Server.</li><li>Perché si comporta come un server: il browser gli chiede la pagina e lui la invia. Solo che sta sul tuo computer invece che su internet.</li><li>Quando la pagina usa <code>alert</code> o <code>prompt</code> (capitoli 16-17): bloccano la pagina e Live Server la ricaricherebbe di continuo.</li><li>Controllare (validare) sempre il risultato; chiedere spiegazioni e non solo soluzioni; fare domande piccole.</li><li>Perché chi ha la chiave può entrare nei tuoi account o modificare i tuoi file, e quello che invii a un servizio esterno esce dal tuo controllo.</li></ol>
+</details>
+<hr>
+<h2 id="19-riepilogo">1.9 Riepilogo</h2>
+<ul><li>Quando apri un sito, il <strong>client</strong> (browser) manda una <strong>richiesta</strong> e il <strong>server</strong> risponde con i file della pagina.</li><li>Il <strong>DNS</strong> traduce il nome del sito (dominio) nell'<strong>indirizzo IP</strong> del server; l'<strong>hosting</strong> tiene i file su un server sempre acceso.</li><li>Una pagina è fatta di molti file: <strong>HTML</strong> (struttura), <strong>CSS</strong> (aspetto), <strong>JavaScript</strong> (comportamento), immagini.</li><li>Nel corso si lavora in <strong>Google Antigravity</strong>: si apre la cartella del progetto con <strong>File → Open Folder</strong>; la pagina si avvia con <strong>Live Server</strong>, che la ricarica a ogni salvataggio. Con <code>alert</code> e <code>prompt</code> si apre invece con un doppio clic.</li><li>L'AI aiuta ma sbaglia: <strong>valida sempre il codice</strong>, chiedi spiegazioni, fai domande piccole.</li><li><strong>Mai</strong> dati personali, password, chiavi o token in una chat con un'AI, nemmeno in uno screenshot.</li></ul>
+<hr>
+<h2 id="fonti-e-tracciabilità-del-capitolo">Fonti e tracciabilità del capitolo</h2>
+<ul><li><strong>Base del capitolo:</strong> A (13/10, 4 punti) e G (dispensa integrativa generata, tutti e 5 i capitoli interni). Tutto il testo che deriva da G è contenuto generato, non del corso.</li><li><strong>Materiali del corso citati</strong> (lezioni successive): L24 (righe 16 e 347: Antigravity, Open Folder, Live Server, inspector), D24 (riga 162: inspector), D14 §3-§4 (ruoli, console, Ctrl+/, niente Live Server con alert), L14 (riga 36: suggerimenti AI spenti; introduzione: ruoli), L12 (righe 139 e 161: Antigravity IDE, quota, chiave MCP), pagina del giorno 12/11 (chiave che "si rigenera se esce"), S (Tutor AI: regola "valida il codice", schema per chiedere aiuto, Open Folder, estensioni dei file su Windows).</li><li><strong>Codice:</strong> gli esempi HTML/CSS/JavaScript vengono da G; non contengono logica da eseguire. L'esempio JavaScript è stato eseguito (con <code>alert</code> simulato) senza errori.</li><li>Il dettaglio di approfondimenti e dubbi è in <code>reports/manuale_log.md</code>.</li></ul>
+<nav class="chap-pager nav-ui" aria-label="Capitolo precedente e successivo"><a class="next" href="02-html-struttura-e-contenuti.html" rel="next"><small>Capitolo successivo →</small>2. HTML: struttura e contenuti</a><a class="home" href="index.html"><small>Torna a</small>Indice del manuale</a></nav>
+<p class="doc-meta">Pagina generata il 17/12/2026 da <code>chapters/01-web-e-ambiente-di-lavoro.md</code>
+con <code>manual/build_html.py</code>. Il testo di riferimento è il file Markdown.</p>
+</main>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='manuale-tema';
+  try{var t=localStorage.getItem(key); if(t) root.setAttribute('data-theme',t);}catch(e){}
+  var temaBtn=document.getElementById('tema');
+  if(temaBtn) temaBtn.addEventListener('click',function(){
+    var dark=root.getAttribute('data-theme')==='dark' ||
+      (!root.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches);
+    var next=dark?'light':'dark'; root.setAttribute('data-theme',next);
+    try{localStorage.setItem(key,next);}catch(e){}
+  });
+  var all=document.querySelectorAll('details'), btn=document.getElementById('soluzioni');
+  if(btn) btn.addEventListener('click',function(){
+    var open=btn.getAttribute('data-open')!=='1';
+    all.forEach(function(d){d.open=open;});
+    btn.setAttribute('data-open',open?'1':'0');
+    btn.textContent=open?'Chiudi le soluzioni':'Apri le soluzioni';
+  });
+  var sel=document.getElementById('vai-capitolo');
+  if(sel) sel.addEventListener('change',function(){ if(sel.value) location.href=sel.value; });
+  var idx=document.getElementById('indice');
+  if(idx) idx.addEventListener('click',function(){
+    document.querySelector('nav.toc').classList.toggle('open');
+  });
+  document.querySelectorAll('figure.code .copy').forEach(function(b){
+    b.addEventListener('click',function(){
+      var lines=b.closest('figure').querySelectorAll('.ln'), text=[];
+      lines.forEach(function(l){text.push(l.textContent);});
+      var done=function(){b.textContent='Copiato';setTimeout(function(){b.textContent='Copia';},1400);};
+      var pick=function(){  /* copia non permessa: seleziona il codice, poi Ctrl+C / Cmd+C */
+        try{var r=document.createRange();r.selectNodeContents(b.closest('figure').querySelector('pre')||b.closest('figure'));
+          var s=window.getSelection();s.removeAllRanges();s.addRange(r);
+          b.textContent='Selezionato: premi Ctrl+C';setTimeout(function(){b.textContent='Copia';},2500);}catch(e){}
+      };
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        try{navigator.clipboard.writeText(text.join('\n')).then(done,pick);}catch(e){pick();}
+      }else{pick();}
+    });
+  });
+  var links={}, heads=document.querySelectorAll('main h2[id]');
+  document.querySelectorAll('nav.toc a').forEach(function(a){links[a.getAttribute('href').slice(1)]=a;});
+  if('IntersectionObserver' in window){
+    var obs=new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){
+          Object.keys(links).forEach(function(k){links[k].classList.remove('active');});
+          var a=links[e.target.id]; if(a) a.classList.add('active');
+        }
+      });
+    },{rootMargin:'0px 0px -75% 0px'});
+    heads.forEach(function(h){obs.observe(h);});
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>React: Vite, i componenti e il JSX</title>
+<style>
+:root{
+  --bg:#fbfaf7;--surface:#ffffff;--text:#1f2328;--muted:#5b6270;--border:#e3e0d8;--accent:#2f5fb3;
+  --code-bg:#f4f2ec;--code-text:#24292f;--inline-code:#efece4;
+  --t-com:#6a737d;--t-str:#0a7a3e;--t-kw:#8250df;--t-num:#b35900;
+  --b-corso:#2f5fb3;--b-corso-bg:#eef3fc;
+  --b-approf:#6b5bb5;--b-approf-bg:#f3f1fb;
+  --b-corr:#b4471c;--b-corr-bg:#fdf1ec;
+  --b-fonti:#8a6d00;--b-fonti-bg:#fbf6e3;
+  --b-gen:#5b6270;--b-gen-bg:#f1f2f4;
+  --shadow:0 1px 2px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15171b;--surface:#1c1f24;--text:#e6e6e6;--muted:#a3a9b4;--border:#2e333b;--accent:#7fa7ff;
+    --code-bg:#20242b;--code-text:#e1e4e8;--inline-code:#2a2f37;
+    --t-com:#8b949e;--t-str:#7ee2a8;--t-kw:#d2a8ff;--t-num:#ffb86b;
+    --b-corso:#7fa7ff;--b-corso-bg:#1b2436;
+    --b-approf:#b4a6ff;--b-approf-bg:#221f33;
+    --b-corr:#ff9a73;--b-corr-bg:#33211b;
+    --b-fonti:#e6c35c;--b-fonti-bg:#2d2817;
+    --b-gen:#a3a9b4;--b-gen-bg:#24272c;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15171b;--surface:#1c1f24;--text:#e6e6e6;--muted:#a3a9b4;--border:#2e333b;--accent:#7fa7ff;
+  --code-bg:#20242b;--code-text:#e1e4e8;--inline-code:#2a2f37;
+  --t-com:#8b949e;--t-str:#7ee2a8;--t-kw:#d2a8ff;--t-num:#ffb86b;
+  --b-corso:#7fa7ff;--b-corso-bg:#1b2436;
+  --b-approf:#b4a6ff;--b-approf-bg:#221f33;
+  --b-corr:#ff9a73;--b-corr-bg:#33211b;
+  --b-fonti:#e6c35c;--b-fonti-bg:#2d2817;
+  --b-gen:#a3a9b4;--b-gen-bg:#24272c;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.65 Charter,"Iowan Old Style",Georgia,"Times New Roman",serif}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);max-width:1180px;margin:0 auto;gap:40px;padding:0 24px}
+nav.toc{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:28px 0;
+  font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+nav.toc .toc-title{font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-size:12px;margin:0 0 10px}
+nav.toc ol{list-style:none;margin:0;padding:0}
+nav.toc a{display:block;padding:5px 10px;border-left:2px solid transparent;color:var(--muted);text-decoration:none;border-radius:0 6px 6px 0}
+nav.toc a:hover{color:var(--text);background:var(--surface)}
+nav.toc a.active{color:var(--accent);border-left-color:var(--accent);background:var(--surface)}
+nav.toc code{font-size:.92em;background:none;padding:0}
+.toc-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.toc-tools button{font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:6px 10px;border-radius:6px;
+  border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+.toc-tools button:hover{border-color:var(--accent)}
+main{min-width:0;padding:28px 0 80px;max-width:780px}
+h1{font-size:2.1rem;line-height:1.2;margin:.3em 0 .4em}
+h2{font-size:1.55rem;line-height:1.25;margin:2.2em 0 .6em;padding-top:.4em;border-top:1px solid var(--border)}
+h3{font-size:1.2rem;margin:1.8em 0 .5em}
+h1,h2,h3,h4{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:-.01em}
+hr{border:0;border-top:1px solid var(--border);margin:2em 0}
+h2+hr,hr+h2{border-top:0}
+a{color:var(--accent)}
+p,li{hyphens:auto}
+ul,ol{padding-left:1.4em}
+li{margin:.25em 0}
+strong{font-weight:650}
+code{font:.86em/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--inline-code);padding:.1em .35em;border-radius:4px;hyphens:none;-webkit-hyphens:none}
+p code,li code,blockquote code,summary code,h1 code,h2 code,h3 code,h4 code{overflow-wrap:anywhere}
+.table-wrap{overflow-x:auto;margin:1em 0;border:1px solid var(--border);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+th,td{padding:8px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--border)}
+th{background:var(--code-bg);font-weight:600}
+tr:last-child td{border-bottom:0}
+figure.code{margin:1em 0;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--code-bg)}
+figure.code figcaption{display:flex;justify-content:space-between;align-items:center;padding:4px 10px;
+  font:12px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--muted);border-bottom:1px solid var(--border)}
+figure.code .copy{font:inherit;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:5px;padding:2px 8px;cursor:pointer}
+figure.code .copy:hover{color:var(--text)}
+pre{margin:0;padding:12px 0;overflow-x:auto;color:var(--code-text)}
+pre code{display:block;background:none;padding:0;font-size:14px;line-height:1.55;counter-reset:ln}
+pre .ln{display:block;padding:0 16px;white-space:pre}
+figure.numbered pre .ln{padding-left:0}
+figure.numbered pre .ln::before{counter-increment:ln;content:counter(ln);display:inline-block;width:3.2em;padding-right:1em;
+  margin-right:.2em;text-align:right;color:var(--t-com);opacity:.7;user-select:none;-webkit-user-select:none}
+.t-com{color:var(--t-com);font-style:italic}.t-str{color:var(--t-str)}.t-kw{color:var(--t-kw)}.t-num{color:var(--t-num)}
+.box,blockquote{margin:1.3em 0;padding:12px 18px;border-radius:8px;border-left:4px solid var(--border);background:var(--surface);box-shadow:var(--shadow)}
+.box>:last-child,blockquote>:last-child{margin-bottom:0}
+.box>p:first-of-type{margin-top:.3em}
+.box-label{font:600 12px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;text-transform:uppercase;letter-spacing:.07em;margin:4px 0 6px}
+.box-corso{border-left-color:var(--b-corso);background:var(--b-corso-bg)}.box-corso .box-label{color:var(--b-corso)}
+.box-approfondimento{border-left-color:var(--b-approf);background:var(--b-approf-bg)}.box-approfondimento .box-label{color:var(--b-approf)}
+.box-correzione{border-left-color:var(--b-corr);background:var(--b-corr-bg)}.box-correzione .box-label{color:var(--b-corr)}
+.box-fonti{border-left-color:var(--b-fonti);background:var(--b-fonti-bg)}.box-fonti .box-label{color:var(--b-fonti)}
+.box-generato{border-left-color:var(--b-gen);background:var(--b-gen-bg)}.box-generato .box-label{color:var(--b-gen)}
+.box figure.code{background:var(--surface)}
+details{margin:1em 0;border:1px solid var(--border);border-radius:8px;background:var(--surface);padding:0 16px}
+details>summary{cursor:pointer;padding:10px 0;font:600 15px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--accent)}
+details[open]>summary{border-bottom:1px solid var(--border);margin-bottom:.6em}
+details[open]{padding-bottom:8px}
+.doc-meta{color:var(--muted);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;border-top:1px solid var(--border);margin-top:4em;padding-top:1em}
+.toc-toggle{display:none;font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:6px 10px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+.nav-ui{font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.home-link{display:inline-block;margin:0 0 12px;color:var(--accent);text-decoration:none;font-weight:600}
+.home-link:hover{text-decoration:underline}
+.jump{display:block;width:100%;margin:0 0 18px;padding:6px 8px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.chap-top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;margin:0 0 18px;padding-bottom:10px;border-bottom:1px solid var(--border);color:var(--muted)}
+.chap-top a{color:var(--accent);text-decoration:none}.chap-top a:hover{text-decoration:underline}
+.chap-pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:3em 0 0}
+.chap-pager a{display:block;padding:14px 16px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);text-decoration:none}
+.chap-pager a:hover{border-color:var(--accent)}
+.chap-pager small{display:block;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-size:11.5px;margin-bottom:3px}
+.chap-pager .next{text-align:right;grid-column:2}
+.chap-pager .home{grid-column:1 / -1;text-align:center}
+.idx-part{margin:2.2em 0 .6em}
+.idx-list{list-style:none;margin:0;padding:0}
+.idx-list li{margin:0 0 10px}
+.idx-list a,.idx-list .todo{display:grid;grid-template-columns:3.2em 1fr;gap:4px 10px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);text-decoration:none}
+.idx-list a:hover{border-color:var(--accent)}
+.idx-list .num{font-weight:700;color:var(--accent);font-size:1.15em}
+.idx-list .t{font-weight:600}
+.idx-list .meta{grid-column:2;color:var(--muted);font-size:13px}
+.idx-list .todo{opacity:.65}
+.idx-tools{display:flex;gap:8px;margin:0 0 1em}
+.idx-tools button{font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:6px 10px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+@media (max-width:560px){.chap-pager{grid-template-columns:1fr}.chap-pager .next{grid-column:1}}
+@media (max-width:900px){
+  .layout{display:block;padding:0 16px}
+  nav.toc{position:static;max-height:none;padding:16px 0 0}
+  nav.toc ol{display:none}
+  nav.toc.open ol{display:block}
+  .toc-toggle{display:inline-block}
+  body{font-size:16.5px}
+  h1{font-size:1.7rem}
+}
+@media print{
+  nav.toc{display:none}.layout{display:block}
+  details{border:0;padding:0}details>summary{display:none}
+  figure.code .copy{display:none}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc" aria-label="Indice del capitolo">
+  <div class="nav-ui"><a class="home-link" href="index.html">← Indice del manuale</a>
+  <label class="toc-title" for="vai-capitolo">Vai al capitolo</label>
+  <select class="jump" id="vai-capitolo"><option value="01-web-e-ambiente-di-lavoro.html">1. Come funziona il web e l&#x27;ambiente di lavoro</option><option value="02-html-struttura-e-contenuti.html">2. HTML: struttura e contenuti</option><option value="03-git-e-github.html">3. Git e GitHub</option><option value="04-css-basi-e-box-model.html">4. Basi di CSS e box model</option><option value="05-css-proprieta-comuni-e-position.html">5. Proprietà comuni e position</option><option value="06-css-selettori-ereditarieta-specificita.html">6. Selettori avanzati, ereditarietà e specificità</option><option value="07-css-flexbox.html">7. Flexbox</option><option value="08-css-layout-container-e-colonne.html">8. Layout: container e incolonnamento</option><option value="09-css-media-query.html">9. Media query e responsive design</option><option value="10-css-grid.html">10. CSS Grid: la griglia</option><option value="11-css-grid-aree-e-responsive.html">11. CSS Grid: nomi, aree e responsive</option><option value="12-css-bootstrap-e-tailwind.html">12. Framework CSS: Bootstrap e Tailwind</option><option value="13-ai-concetti-e-uso-critico.html">13. Intelligenza artificiale: concetti e uso critico</option><option value="14-prompt-design-e-vibe-coding.html">14. Prompt design e vibe coding</option><option value="15-ai-ide-mcp-e-skill.html">15. L&#x27;AI nell&#x27;IDE e nel design: agenti, MCP e skill</option><option value="16-js-variabili-e-tipi.html">16. Primi passi in JavaScript: come ragiona un computer, variabili e tipi</option><option value="17-js-condizioni-e-dati-utente.html">17. Condizioni, confronti e dati dall&#x27;utente</option><option value="18-js-cicli-for-e-while.html">18. I cicli: for, while e do / while</option><option value="19-js-array.html">19. Gli array</option><option value="20-js-funzioni.html">20. Le funzioni</option><option value="21-js-scope-e-arrow-function.html">21. Scope e arrow function</option><option value="22-js-metodi-degli-array.html">22. I metodi degli array</option><option value="23-js-dom-selezionare-e-modificare.html">23. Selezionare e modificare il DOM</option><option value="24-js-dom-liste-e-form.html">24. Liste e form nel DOM</option><option value="25-js-oggetti.html">25. Gli oggetti</option><option value="26-js-oggetti-scorciatoie.html">26. Oggetti parte 2: scorciatoie, destructuring, spread e rest</option><option value="27-js-localstorage.html">27. Il localStorage: la memoria del browser</option><option value="28-js-http-ajax-api.html">28. HTTP, chiamate AJAX e API</option><option value="29-js-timing-functions-e-async-await.html">29. Timing functions, try/catch e async/await</option><option value="30-ai-custom-agent-e-richiesta-llm.html">30. Custom Agent e prima richiesta a un LLM</option><option value="31-ai-boolzapp-e-gestione-errori.html">31. Boolzapp AI e la gestione degli errori</option><option value="32-node-pnpm-e-package-json.html">32. Node, pnpm e il package.json</option><option value="33-react-vite-componenti-e-jsx.html" selected>33. React: Vite, i componenti e il JSX</option></select></div>
+  <p class="toc-title">Indice del capitolo</p>
+  <button type="button" class="toc-toggle toc-tools-btn" id="indice">Mostra/nascondi indice</button>
+  <ol><li><a href="#come-leggere-questo-capitolo">Come leggere questo capitolo</a></li><li><a href="#obiettivi-del-capitolo">Obiettivi del capitolo</a></li><li><a href="#331-il-problema-che-react-risolve">33.1 Il problema che React risolve</a></li><li><a href="#332-a-che-cosa-serve-vite">33.2 A che cosa serve Vite</a></li><li><a href="#333-creare-il-progetto">33.3 Creare il progetto</a></li><li><a href="#334-il-giro-dei-file">33.4 Il giro dei file</a></li><li><a href="#335-ripulire-il-template">33.5 Ripulire il template</a></li><li><a href="#336-i-componenti">33.6 I componenti</a></li><li><a href="#337-le-graffe-javascript-dentro-il-jsx">33.7 Le graffe: JavaScript dentro il JSX</a></li><li><a href="#338-jsx-le-regole">33.8 JSX: le regole</a></li><li><a href="#339-immagini-e-stile">33.9 Immagini e stile</a></li><li><a href="#3310-errori-comuni">33.10 Errori comuni</a></li><li><a href="#3311-esercizi">33.11 Esercizi</a></li><li><a href="#3312-domande-di-verifica">33.12 Domande di verifica</a></li><li><a href="#3313-riepilogo">33.13 Riepilogo</a></li><li><a href="#ripasso-a-colpo-docchio">Ripasso a colpo d'occhio</a></li><li><a href="#fonti-e-tracciabilità-del-capitolo">Fonti e tracciabilità del capitolo</a></li></ol>
+  <div class="toc-tools">
+    <button type="button" id="soluzioni" data-open="0">Apri le soluzioni</button>
+    <button type="button" id="tema">Chiaro/scuro</button>
+  </div>
+</nav>
+<main>
+<div class="chap-top nav-ui"><span>Capitolo 33 di 33</span><span><a href="32-node-pnpm-e-package-json.html" rel="prev">← Cap. 32</a> · <a href="index.html">Indice del manuale</a></span></div>
+<h1 id="capitolo-33-react-vite-i-componenti-e-il-jsx">Capitolo 33. React: Vite, i componenti e il JSX</h1>
+<p><strong>Parte V · Node e React</strong> · Lezione di giovedì 17/12/2026 (19:00-21:00), seconda parte: "Node, Vite e React JSX"</p>
+<hr>
+<h2 id="come-leggere-questo-capitolo">Come leggere questo capitolo</h2>
+<p>Il testo normale del capitolo <strong>spiega i contenuti dei materiali del corso</strong> della lezione. All'inizio di ogni sezione c'è una riga <strong>Fonti</strong> che dice da dove viene quello che leggi. Tutto quello che <em>non</em> viene da quei materiali sta in un riquadro con un'etichetta fissa:</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Una regola o una definizione importante, riportata così come la danno i materiali del corso (con la fonte precisa).</p></aside>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Informazioni aggiunte da chi ha scritto il manuale: <strong>non sono nei materiali del corso</strong>. Servono a capire meglio, ma per l'esame e per gli esercizi del corso valgono le regole del corso.</p></aside>
+<aside class="box box-fonti"><div class="box-label"><span aria-hidden="true">⚖️</span> Fonti diverse</div><p>Due materiali del corso dicono cose diverse (anche solo nei dettagli). Il riquadro riporta tutte e due le versioni senza sceglierne una in silenzio.</p></aside>
+<aside class="box box-correzione"><div class="box-label"><span aria-hidden="true">⚠️</span> Correzione</div><p>Un errore trovato in una slide, una dispensa o un laboratorio, con la versione corretta.</p></aside>
+<p>Nelle liste di definizioni il segno <strong>(+)</strong> indica una definizione aggiunta dal manuale; senza segno, la definizione viene dai materiali del corso.</p>
+<p><strong>Sigle delle fonti usate nel capitolo</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Sigla</th><th>File</th><th>Cos'è</th></tr></thead><tbody><tr><td><strong>DR</strong></td><td><code>extracted-content/2026-12-17/dispensa__react-intro.md</code></td><td>Dispensa "Vite, componenti e JSX" (12 capitoli interni, DR §1…DR §12, più l'esercizio finale, DR EF)</td></tr><tr><td><strong>SR</strong></td><td><code>extracted-content/_slides/reactjs-intro-132-d3a7b8.md</code></td><td>Presentazione "ReactJS - Intro (Components &amp; JSX)" (22 slide)</td></tr><tr><td><strong>SV</strong></td><td><code>extracted-content/_slides/vite-intro-6745c4.md</code></td><td>Presentazione "React - Node, npm e Vite": qui le slide 16-39</td></tr><tr><td><strong>L</strong></td><td><code>extracted-content/2026-12-17/laboratorio__node-react-in-pratica.md</code> (+ <code>.scripts.txt</code>)</td><td>Laboratorio "Node, Vite e React in pratica": qui i Laboratori 5-7</td></tr><tr><td><strong>A</strong></td><td><code>extracted-content/2026-12-17/pagina_giorno__2026-12-17.md</code></td><td>Pagina del giorno: l'elenco "Cosa abbiamo visto"</td></tr><tr><td><strong>C</strong></td><td><code>extracted-content/2026-12-17/colpo_d_occhio__node-react-a-colpo-d-occhio.md</code></td><td>Pagina "Node e React, a colpo d'occhio", usata nel ripasso</td></tr></tbody></table></div>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p><em>Sul laboratorio e sul codice.</em> Il testo estratto del laboratorio mostra lo <strong>stato iniziale</strong> degli esempi: "Terminale, pnpm e Vite in questa pagina sono simulati, ma gli output sono quelli veri" (L). I componenti di questo capitolo sono stati provati con React, controllando l'HTML che producono. Il progetto con Vite <strong>non</strong> è stato creato davvero, perché scarica i pacchetti dalla rete: domande del wizard, output e messaggi d'errore di Vite sono quelli delle fonti.</p></aside>
+<hr>
+<h2 id="obiettivi-del-capitolo">Obiettivi del capitolo</h2>
+<p>Alla fine del capitolo sarai in grado di:</p>
+<ol><li>spiegare che problema risolve <strong>React</strong> rispetto al DOM scritto a mano;</li><li>spiegare a che cosa serve <strong>Vite</strong>;</li><li>creare un progetto React con pnpm, accenderlo e spegnerlo;</li><li>seguire il giro dei file: <code>index.html</code> → <code>main.jsx</code> → <code>App.jsx</code>;</li><li>scrivere un <strong>componente</strong>, esportarlo, importarlo e usarlo come un tag;</li><li>stampare variabili e calcoli con le <strong>graffe</strong>;</li><li>rispettare le regole del <strong>JSX</strong> e riconoscere i suoi messaggi d'errore;</li><li>usare immagini da <code>public/</code> e uno stile globale.</li></ol>
+<p><strong>Cosa serve sapere prima:</strong> Node, pnpm, <code>import</code> e gli script (capitolo 32); <code>createElement</code>, <code>append</code> e <code>innerHTML</code> (capitoli 23 e 24); funzioni e oggetti (capitoli 20 e 25); le classi CSS (capitolo 4).</p>
+<hr>
+<h2 id="331-il-problema-che-react-risolve">33.1 Il problema che React risolve</h2>
+<p><strong>Fonti:</strong> DR §1; SR 3-4; SV 35-38.</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"React è una libreria JavaScript per costruire <strong>interfacce</strong>: quello che l'utente vede nella pagina. Invece di dare ordini al DOM uno per uno, <strong>descriviamo</strong> come deve essere la pagina, divisa in pezzi chiamati <strong>componenti</strong>." (DR §1)</p></aside>
+<p>Con il DOM, per aggiungere una voce al menu del bar servono quattro passi: prendere la lista, creare l'elemento, riempirlo, appenderlo. E per ogni voce si ricomincia.</p>
+<figure class="code numbered"><figcaption><span>JavaScript</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln"><span class="t-kw">const</span> listaMenu = document.querySelector(<span class="t-str">&#x27;.lista-menu&#x27;</span>);</span><span class="ln"> </span><span class="ln"><span class="t-kw">const</span> voceEspresso = document.createElement(<span class="t-str">&#x27;li&#x27;</span>);</span><span class="ln">voceEspresso.className = <span class="t-str">&#x27;voce-menu&#x27;</span>;</span><span class="ln">voceEspresso.innerHTML = <span class="t-str">`</span></span><span class="ln"><span class="t-str">  &lt;h3 class=&quot;nome-voce&quot;&gt;Espresso&lt;/h3&gt;</span></span><span class="ln"><span class="t-str">  &lt;span class=&quot;prezzo-voce&quot;&gt;1,20 €&lt;/span&gt;</span></span><span class="ln"><span class="t-str">`</span>;</span><span class="ln">listaMenu.append(voceEspresso);</span></code></pre></figure>
+<p>Funziona, ma "l'HTML sta dentro una stringa (nessun colore, nessun aiuto dall'editor) e, quando i dati cambiano, tocca a noi ricordarci quali elementi aggiornare" (DR §1). In React la stessa voce è:</p>
+<figure class="code numbered"><figcaption><span>JSX</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&lt;<span class="t-kw">li</span> className=<span class="t-str">&quot;voce-menu&quot;</span>&gt;</span><span class="ln">  &lt;<span class="t-kw">h3</span> className=<span class="t-str">&quot;nome-voce&quot;</span>&gt;Espresso&lt;<span class="t-kw">/h3</span>&gt;</span><span class="ln">  &lt;<span class="t-kw">span</span> className=<span class="t-str">&quot;prezzo-voce&quot;</span>&gt;<span class="t-num">1</span>,<span class="t-num">20</span> €&lt;<span class="t-kw">/span</span>&gt;</span><span class="ln">&lt;<span class="t-kw">/li</span>&gt;</span></code></pre></figure>
+<p>Sembra HTML, ma sta in un file JavaScript: si chiama <strong>JSX</strong>. Il <code>createElement</code> e l'<code>append</code> li fa React.</p>
+<h3 id="pensare-a-pezzi">Pensare a pezzi</h3>
+<p>La pagina si guarda come un insieme di <strong>componenti</strong>. Il menu del bar ne ha due: un'<strong>intestazione</strong> (logo, nome, orari) e un <strong>menu</strong> (le voci e l'offerta). Ogni pezzo sta nel suo file.</p>
+<p>Dividere una pagina in componenti dà tre vantaggi (SR 12):</p>
+<ol><li>un pezzo si <strong>riusa</strong> senza riscriverlo;</li><li>c'è <strong>un unico punto</strong> dove fare le modifiche;</li><li>il codice di ogni pezzo è <strong>isolato</strong> nel suo file, più pulito e facile da mantenere.</li></ol>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>React</strong>: "una libreria JavaScript utilizzata per creare interfacce utente" (SR 4).</li><li><strong>Interfaccia</strong> (UI, <em>user interface</em>): quello che l'utente vede nella pagina (DR §1).</li><li><strong>Componente</strong>: una parte indipendente e riutilizzabile dell'interfaccia (SR 6).</li><li><strong>JSX</strong> (<em>JavaScript XML</em>): "un'estensione della sintassi JavaScript che permette di scrivere la struttura dei vari componenti usando una sintassi simile al linguaggio HTML" (SR 15).</li></ul>
+<hr>
+<h2 id="332-a-che-cosa-serve-vite">33.2 A che cosa serve Vite</h2>
+<p><strong>Fonti:</strong> DR §2; SV 17-21; L; A.</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"Il browser <strong>non capisce il JSX</strong>: <code>&lt;h1&gt;</code> in mezzo al JavaScript, per lui, è un errore di sintassi. Vite traduce i file <code>.jsx</code> in JavaScript normale e ci dà un <strong>server di sviluppo</strong> per vedere la pagina." (DR §2)</p></aside>
+<p>Vite è un programma Node: lo installa pnpm nel progetto e lo lancia uno script del <code>package.json</code>. Fa tre lavori:</p>
+<ul><li><strong>traduce</strong> i file <code>.jsx</code> in JavaScript che il browser sa leggere;</li><li><strong>fa da server</strong>: la pagina si apre su <code>http://localhost:5173/</code>. <code>localhost</code> è il tuo computer, <code>5173</code> è la <strong>porta</strong>;</li><li><strong>aggiorna la pagina da solo</strong> a ogni salvataggio, come Live Server.</li></ul>
+<p>Quando il sito è finito, <code>pnpm build</code> prepara nella cartella <code>dist/</code> i file da pubblicare. Per ora basta il server di sviluppo.</p>
+<p>Si pronuncia "vit", "dal francese - che significa "veloce"", e l'ha ideato Evan You nel 2019 (SV 20).</p>
+<aside class="box box-fonti"><div class="box-label"><span aria-hidden="true">⚖️</span> Fonti diverse</div><p><em>La porta.</em> Una slide usa come esempio <code>http://localhost:8080</code> per spiegare la forma <code>indirizzo:porta</code> (SV 5). Vite usa la <strong>5173</strong> (DR §2, A). Vale l'indirizzo che Vite scrive nel terminale.</p></aside>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>Server di sviluppo</strong>: il programma che serve la pagina sul tuo computer mentre la scrivi (DR §2).</li><li><strong>Compilare</strong>: trasformare i file come <code>.jsx</code> "in formati che il browser conosce (.html, .css, .js)" (SV 20).</li><li><strong>Porta</strong> (+): il numero dopo i due punti in un indirizzo; permette a più programmi di rispondere sullo stesso computer.</li></ul>
+<hr>
+<h2 id="333-creare-il-progetto">33.3 Creare il progetto</h2>
+<p><strong>Fonti:</strong> DR §3; SV 18-26; L, cheatsheet; A.</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"Tre comandi: <code>pnpm create vite</code> crea la cartella del progetto, <code>pnpm install</code> scarica i pacchetti, <code>pnpm dev</code> accende il server." (DR §3)</p></aside>
+<p>Apri il terminale nella cartella dove tieni i progetti, <strong>non dentro un altro progetto</strong>:</p>
+<figure class="code "><figcaption><span>Terminale</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">pnpm create vite</span></code></pre></figure>
+<p>Parte un <strong>wizard</strong>, una procedura a domande: ci si muove con le frecce e si conferma con Invio.</p>
+<div class="table-wrap"><table><thead><tr><th>Domanda</th><th>Risposta</th></tr></thead><tbody><tr><td>Project name</td><td><code>lc-menu-bar</code> (diventa il nome della cartella)</td></tr><tr><td>Select a framework</td><td>React</td></tr><tr><td>Select a variant</td><td>JavaScript (la prima della lista è TypeScript: scendi con le frecce)</td></tr><tr><td>Which linter to use?</td><td>Oxlint</td></tr><tr><td>Add Vite DevTools?</td><td>No</td></tr><tr><td>Install with pnpm and start now?</td><td>No: i due comandi li scriviamo noi</td></tr></tbody></table></div>
+<p>(DR §3) Le domande possono cambiare: le interfacce di questo tipo "cambiano in continuazione, quindi non vi stupite se le domande che vi verranno poste ad ogni step saranno diverse" (SV 19).</p>
+<p>Poi:</p>
+<figure class="code numbered"><figcaption><span>Terminale</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">cd lc-menu-bar</span><span class="ln">pnpm install</span><span class="ln">pnpm dev</span></code></pre></figure>
+<figure class="code numbered"><figcaption><span>text</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">  VITE v8.4.4  ready in 122 ms</span><span class="ln"> </span><span class="ln">  ➜  Local:   http://localhost:5173/</span><span class="ln">  ➜  Network: use --host to expose</span></code></pre></figure>
+<ul><li><strong><code>cd</code></strong>: entra nella cartella appena creata. Se lo dimentichi, <code>pnpm dev</code> risponde <code>ERR_PNPM_NO_SCRIPT</code>;</li><li><strong><code>pnpm install</code></strong>: legge il <code>package.json</code> e crea <code>node_modules/</code> e <code>pnpm-lock.yaml</code>;</li><li><strong><code>pnpm dev</code></strong>: lancia lo script <code>dev</code>, cioè Vite. L'indirizzo si apre con Ctrl+clic sul link (Cmd+clic su Mac).</li></ul>
+<p>Il terminale resta <strong>occupato</strong>: il server gira finché non premi <strong>Ctrl+C</strong> (Ctrl anche su Mac). Per altri comandi apri un secondo terminale. Se la 5173 è già usata da un altro progetto acceso, Vite passa alla 5174 e lo scrive: non è un errore.</p>
+<h3 id="il-metodo-breve">Il metodo breve</h3>
+<figure class="code "><figcaption><span>Terminale</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">pnpm create vite lc-menu-bar --template react</span></code></pre></figure>
+<p>Nome e tipo di progetto sono già nel comando: il wizard salta le prime tre domande.</p>
+<aside class="box box-fonti"><div class="box-label"><span aria-hidden="true">⚖️</span> Fonti diverse</div><p><em>L'ultima domanda del wizard.</em> La dispensa e il laboratorio rispondono <strong>No</strong> a "Install with pnpm and start now?" e scrivono a mano i due comandi. La pagina del giorno elenca "Install and start now" fra le scelte e poi comunque <code>pnpm install</code> e <code>pnpm dev</code> (A). Con "Sì" partono da soli: il risultato è lo stesso.</p></aside>
+<aside class="box box-fonti"><div class="box-label"><span aria-hidden="true">⚖️</span> Fonti diverse</div><p><em>Con npm.</em> Le slide usano <code>npm create vite@latest</code>, <code>npm install</code> e <code>npm run dev</code>. Nel metodo breve npm vuole <strong>due trattini</strong> in più: <code>npm create vite@latest my-react-app -- --template react</code> (SV 25). Con pnpm i due trattini non servono.</p></aside>
+<aside class="box box-fonti"><div class="box-label"><span aria-hidden="true">⚖️</span> Fonti diverse</div><p><em>L'editor.</em> Le slide configurano <strong>VS Code</strong>: l'estensione "ES7+ React/Redux/React-Native snippets" e l'opzione <strong>Format On Save</strong>, che riordina il codice a ogni salvataggio (SV 30-32). Le dispense usano <strong>Antigravity</strong>. Il manuale non ha verificato i menu di nessuno dei due.</p></aside>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>CLI</strong> (<em>Command Line Interface</em>): qui, "un'interfaccia a step per la creazione e configurazione di un progetto" (SV 18), con le domande nel terminale.</li><li><strong>Scaffolding</strong>: la "struttura di base" di cartelle e file creata in automatico (SV 28).</li><li><strong>Template</strong> (+): il modello di partenza da cui nasce il progetto.</li></ul>
+<hr>
+<h2 id="334-il-giro-dei-file">33.4 Il giro dei file</h2>
+<p><strong>Fonti:</strong> DR §4; SV 29; SR 6; L (Laboratorio 5); A.</p>
+<figure class="code numbered"><figcaption><span>text</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">lc-menu-bar/</span><span class="ln">├── node_modules/       i pacchetti installati (non si toccano)</span><span class="ln">├── public/             file serviti così come sono</span><span class="ln">├── src/                il nostro codice</span><span class="ln">│   ├── assets/</span><span class="ln">│   ├── App.css</span><span class="ln">│   ├── App.jsx</span><span class="ln">│   ├── index.css</span><span class="ln">│   └── main.jsx</span><span class="ln">├── .gitignore</span><span class="ln">├── .oxlintrc.json</span><span class="ln">├── index.html</span><span class="ln">├── package.json</span><span class="ln">├── pnpm-lock.yaml</span><span class="ln">├── README.md</span><span class="ln">└── vite.config.js</span></code></pre></figure>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"La pagina parte da <code>index.html</code>, passa per <code>src/main.jsx</code> e arriva a <code>src/App.jsx</code>, il <strong>componente radice</strong>: tutto quello che vediamo parte da lì." (DR §4)</p></aside>
+<p><strong>1. <code>index.html</code></strong> è quasi vuoto. Nel <code>body</code> ci sono un <code>div</code> e uno script:</p>
+<figure class="code numbered"><figcaption><span>HTML</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&lt;<span class="t-kw">div</span> id=&quot;root&quot;&gt;&lt;/<span class="t-kw">div</span>&gt;</span><span class="ln">&lt;<span class="t-kw">script</span> type=&quot;module&quot; src=&quot;/src/main.jsx&quot;&gt;&lt;/<span class="t-kw">script</span>&gt;</span></code></pre></figure>
+<p><strong>2. <code>src/main.jsx</code></strong> riempie quel <code>div</code>:</p>
+<figure class="code numbered"><figcaption><span>JSX</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln"><span class="t-kw">import</span> { StrictMode } from <span class="t-str">&#x27;react&#x27;</span></span><span class="ln"><span class="t-kw">import</span> { createRoot } from <span class="t-str">&#x27;react-dom/client&#x27;</span></span><span class="ln"><span class="t-kw">import</span> <span class="t-str">&#x27;./index.css&#x27;</span></span><span class="ln"><span class="t-kw">import</span> App from <span class="t-str">&#x27;./App.jsx&#x27;</span></span><span class="ln"> </span><span class="ln">createRoot(document.getElementById(<span class="t-str">&#x27;root&#x27;</span>)).render(</span><span class="ln">  &lt;<span class="t-kw">StrictMode</span>&gt;</span><span class="ln">    &lt;<span class="t-kw">App</span> /&gt;</span><span class="ln">  &lt;<span class="t-kw">/StrictMode</span>&gt;,</span><span class="ln">)</span></code></pre></figure>
+<ul><li><strong>righe 1-2</strong>: due strumenti presi dai pacchetti <code>react</code> e <code>react-dom</code>;</li><li><strong>riga 3</strong>: lo stile di tutta la pagina;</li><li><strong>riga 4</strong>: il nostro componente <code>App</code>;</li><li><strong>riga 6</strong>: <code>document.getElementById('root')</code> lo conosci: è il <code>div</code> di <code>index.html</code>. <code>render</code> ci mette dentro quello che segue;</li><li><strong>righe 7-9</strong>: <code>&lt;App /&gt;</code>, avvolto in <code>StrictMode</code>, "un controllo in più che React fa durante lo sviluppo".</li></ul>
+<p>"Questo file non lo tocchiamo" (DR §4).</p>
+<p><strong>3. <code>src/App.jsx</code></strong> è il componente radice: è qui che si scrive, mettendo dentro gli altri componenti.</p>
+<p>Gli altri file:</p>
+<div class="table-wrap"><table><thead><tr><th>File</th><th>A che cosa serve</th></tr></thead><tbody><tr><td><code>public/</code></td><td>immagini e file che il browser riceve così come sono (33.8)</td></tr><tr><td><code>package.json</code></td><td>dipendenze (<code>react</code>, <code>react-dom</code>), dipendenze di sviluppo (<code>vite</code>, <code>oxlint</code>…), script</td></tr><tr><td><code>.oxlintrc.json</code></td><td>le regole del linter Oxlint</td></tr><tr><td><code>vite.config.js</code></td><td>la configurazione di Vite: non serve toccarla</td></tr></tbody></table></div>
+<p>Gli script del progetto, da lanciare con <code>pnpm</code>:</p>
+<div class="table-wrap"><table><thead><tr><th>Script</th><th>Che cosa fa</th></tr></thead><tbody><tr><td><code>pnpm dev</code></td><td>accende il server di sviluppo</td></tr><tr><td><code>pnpm build</code></td><td>prepara la cartella <code>dist/</code></td></tr><tr><td><code>pnpm lint</code></td><td>controlla il codice</td></tr><tr><td><code>pnpm preview</code></td><td>apre la versione di <code>dist/</code></td></tr></tbody></table></div>
+<aside class="box box-fonti"><div class="box-label"><span aria-hidden="true">⚖️</span> Fonti diverse</div><p><em>Il linter.</em> Nel <code>package.json</code> della slide c'è <strong>ESLint</strong> (SV 13); il progetto della lezione usa <strong>Oxlint</strong>, che "fa lo stesso lavoro di ESLint, più veloce" (DR §4).</p></aside>
+<hr>
+<h2 id="335-ripulire-il-template">33.5 Ripulire il template</h2>
+<p><strong>Fonti:</strong> DR §5; A.</p>
+<p>La pagina di benvenuto di Vite è un esempio: si cancella e si riparte.</p>
+<ol><li>Cancella <code>src/App.css</code>, la cartella <code>src/assets/</code>, <code>public/icons.svg</code> e <code>public/favicon.svg</code>.</li><li><strong>Svuota</strong> <code>src/index.css</code>, ma non cancellarlo: <code>main.jsx</code> lo importa.</li><li>Sostituisci tutto <code>src/App.jsx</code> con:</li></ol>
+<figure class="code numbered"><figcaption><span>JSX</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln"><span class="t-kw">export</span> <span class="t-kw">default</span> <span class="t-kw">function</span> App() {</span><span class="ln">  <span class="t-kw">return</span> &lt;<span class="t-kw">h1</span>&gt;Il menu del bar&lt;<span class="t-kw">/h1</span>&gt;;</span><span class="ln">}</span></code></pre></figure>
+<ol><li>In <code>index.html</code> metti <code>lang="it"</code> e <code>&lt;title&gt;Il menu del bar&lt;/title&gt;</code>, e togli per ora la riga <code>&lt;link rel="icon" …&gt;</code>.</li></ol>
+<p>Salva: con il server acceso la pagina si aggiorna da sola. Se in <code>App.jsx</code> è rimasto <code>import './App.css'</code>, Vite copre la pagina con un riquadro rosso, <code>Failed to resolve import "./App.css"</code>: il file non c'è più, togli la riga.</p>
+<hr>
+<h2 id="336-i-componenti">33.6 I componenti</h2>
+<p><strong>Fonti:</strong> DR §6; SR 5-12; L (Laboratori 5 e 7); A.</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"Un componente è una <strong>funzione</strong> che restituisce JSX. Il nome è in <strong>PascalCase</strong> (iniziale maiuscola), si esporta con <code>export default</code>, si importa dove serve e si usa come un tag: <code>&lt;Intestazione /&gt;</code>." (DR §6)</p></aside>
+<p>I componenti stanno in <code>src/components/</code>, uno per file. Il file si chiama come il componente.</p>
+<p><code>src/components/Intestazione.jsx</code></p>
+<figure class="code numbered"><figcaption><span>JSX</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln"><span class="t-kw">export</span> <span class="t-kw">default</span> <span class="t-kw">function</span> Intestazione() {</span><span class="ln">  <span class="t-kw">const</span> nomeDelBar = <span class="t-str">&#x27;Bar Pinco Pallo&#x27;</span>;</span><span class="ln">  <span class="t-kw">const</span> orarioApertura = <span class="t-str">&#x27;7:00&#x27;</span>;</span><span class="ln">  <span class="t-kw">const</span> orarioChiusura = <span class="t-str">&#x27;20:00&#x27;</span>;</span><span class="ln"> </span><span class="ln">  <span class="t-kw">return</span> (</span><span class="ln">    &lt;<span class="t-kw">header</span> className=<span class="t-str">&quot;intestazione&quot;</span>&gt;</span><span class="ln">      &lt;<span class="t-kw">h1</span>&gt;{nomeDelBar}&lt;<span class="t-kw">/h1</span>&gt;</span><span class="ln">      &lt;<span class="t-kw">p</span> className=<span class="t-str">&quot;orari&quot;</span>&gt;</span><span class="ln">        Aperto dalle {orarioApertura} alle {orarioChiusura}</span><span class="ln">      &lt;<span class="t-kw">/p</span>&gt;</span><span class="ln">    &lt;<span class="t-kw">/header</span>&gt;</span><span class="ln">  );</span><span class="ln">}</span></code></pre></figure>
+<ul><li><strong>riga 1</strong>: una funzione normale. <code>export default</code> la rende disponibile agli altri file;</li><li><strong>righe 2-4</strong>: le costanti si dichiarano <strong>dentro</strong> la funzione, prima del <code>return</code>;</li><li><strong>riga 6</strong>: se il JSX occupa più righe, va tra <strong>tonde</strong>;</li><li><strong>riga 8</strong>: le graffe stampano il valore della variabile (33.7).</li></ul>
+<p><code>src/App.jsx</code></p>
+<figure class="code numbered"><figcaption><span>JSX</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln"><span class="t-kw">import</span> Intestazione from <span class="t-str">&#x27;./components/Intestazione.jsx&#x27;</span>;</span><span class="ln"> </span><span class="ln"><span class="t-kw">export</span> <span class="t-kw">default</span> <span class="t-kw">function</span> App() {</span><span class="ln">  <span class="t-kw">return</span> (</span><span class="ln">    &lt;&gt;</span><span class="ln">      &lt;<span class="t-kw">Intestazione</span> /&gt;</span><span class="ln">    &lt;/&gt;</span><span class="ln">  );</span><span class="ln">}</span></code></pre></figure>
+<ul><li><strong>riga 1</strong>: il percorso parte dalla cartella del file che importa: <code>./</code> è <code>src/</code>;</li><li><strong>riga 6</strong>: il componente si usa come un tag, e si chiude con <code>/&gt;</code>;</li><li><strong>righe 5 e 7</strong>: <code>&lt;&gt;</code> e <code>&lt;/&gt;</code> sono il <strong>Fragment</strong> (33.8).</li></ul>
+<p>Nell'inspector (F12) il componente non c'è: c'è il suo HTML, <code>&lt;header class="intestazione"&gt;</code>.</p>
+<h3 id="perché-la-maiuscola">Perché la maiuscola</h3>
+<p>React distingue così un tag HTML da un componente. Con <code>&lt;intestazione /&gt;</code> cerca un tag HTML che si chiama così: la pagina mostra un elemento vuoto e la console avvisa <code>The tag &lt;intestazione&gt; is unrecognized in this browser. If you meant to render a React component, start its name with an uppercase letter.</code></p>
+<div class="table-wrap"><table><thead><tr><th>Cosa</th><th>Come si scrive</th><th>Esempio</th></tr></thead><tbody><tr><td>componenti e i loro file</td><td>PascalCase</td><td><code>MenuDelBar</code>, <code>MenuDelBar.jsx</code></td></tr><tr><td>variabili</td><td>camelCase</td><td><code>nomeDelBar</code></td></tr><tr><td>classi CSS</td><td>kebab-case</td><td><code>voce-menu</code></td></tr></tbody></table></div>
+<aside class="box box-fonti"><div class="box-label"><span aria-hidden="true">⚖️</span> Fonti diverse</div><p><em>L'estensione nell'import.</em> Una slide importa senza estensione, <code>"./components/Header"</code> (SR 7); quella dopo con l'estensione (SR 11). La dispensa la scrive <strong>sempre</strong>: "Vite troverebbe il file anche senza, ma così si legge subito che file è" (DR §6).</p></aside>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>Componente radice</strong>: <code>App.jsx</code>, che "contiene la struttura di base e organizza gli altri componenti" (SR 6).</li><li><strong>PascalCase</strong>: ogni parola inizia con la maiuscola, anche la prima (DR §6).</li><li><strong><code>export default</code></strong>: rende la funzione disponibile agli altri file (DR §6).</li></ul>
+<hr>
+<h2 id="337-le-graffe-javascript-dentro-il-jsx">33.7 Le graffe: JavaScript dentro il JSX</h2>
+<p><strong>Fonti:</strong> DR §7; SR 15; L (Laboratorio 7); A.</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"Dentro il JSX, le graffe <code>{ }</code> aprono una finestra sul JavaScript: ci va qualsiasi <strong>espressione</strong>, cioè qualcosa che produce un valore. React lo scrive nella pagina." (DR §7)</p></aside>
+<div class="table-wrap"><table><thead><tr><th>Scrivi</th><th>Nella pagina</th></tr></thead><tbody><tr><td><code>&lt;h1&gt;{nomeDelBar}&lt;/h1&gt;</code></td><td>Bar Pinco Pallo</td></tr><tr><td><code>&lt;h1&gt;{nomeDelBar.toUpperCase()}&lt;/h1&gt;</code></td><td>BAR PINCO PALLO</td></tr><tr><td><code>&lt;p&gt;{(1.5 + 1.5) * 2} €&lt;/p&gt;</code></td><td>6 €</td></tr></tbody></table></div>
+<p>Il secondo componente del progetto, <code>src/components/MenuDelBar.jsx</code>:</p>
+<figure class="code numbered"><figcaption><span>JSX</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln"><span class="t-kw">export</span> <span class="t-kw">default</span> <span class="t-kw">function</span> MenuDelBar() {</span><span class="ln">  <span class="t-kw">const</span> prezzoCappuccino = <span class="t-num">1.5</span>;</span><span class="ln">  <span class="t-kw">const</span> prezzoCornetto = <span class="t-num">1.5</span>;</span><span class="ln"> </span><span class="ln">  <span class="t-kw">return</span> (</span><span class="ln">    &lt;<span class="t-kw">main</span> className=<span class="t-str">&quot;menu&quot;</span>&gt;</span><span class="ln">      &lt;<span class="t-kw">h2</span>&gt;Il menu&lt;<span class="t-kw">/h2</span>&gt;</span><span class="ln"> </span><span class="ln">      &lt;<span class="t-kw">ul</span> className=<span class="t-str">&quot;lista-menu&quot;</span>&gt;</span><span class="ln">        &lt;<span class="t-kw">li</span> className=<span class="t-str">&quot;voce-menu&quot;</span>&gt;</span><span class="ln">          &lt;<span class="t-kw">h3</span> className=<span class="t-str">&quot;nome-voce&quot;</span>&gt;Espresso&lt;<span class="t-kw">/h3</span>&gt;</span><span class="ln">          &lt;<span class="t-kw">p</span> className=<span class="t-str">&quot;descrizione-voce&quot;</span>&gt;Corto e cremoso, come al banco.&lt;<span class="t-kw">/p</span>&gt;</span><span class="ln">          &lt;<span class="t-kw">span</span> className=<span class="t-str">&quot;prezzo-voce&quot;</span>&gt;<span class="t-num">1</span>,<span class="t-num">20</span> €&lt;<span class="t-kw">/span</span>&gt;</span><span class="ln">        &lt;<span class="t-kw">/li</span>&gt;</span><span class="ln">        {<span class="t-com">/* … Cappuccino, Cornetto e Spremuta d&#x27;arancia, scritti allo stesso modo */</span>}</span><span class="ln">      &lt;<span class="t-kw">/ul</span>&gt;</span><span class="ln"> </span><span class="ln">      &lt;<span class="t-kw">p</span> className=<span class="t-str">&quot;offerta&quot;</span>&gt;</span><span class="ln">        Colazione per due (<span class="t-num">2</span> cappuccini e <span class="t-num">2</span> cornetti): {(prezzoCappuccino + prezzoCornetto) * <span class="t-num">2</span>} €</span><span class="ln">      &lt;<span class="t-kw">/p</span>&gt;</span><span class="ln">    &lt;<span class="t-kw">/main</span>&gt;</span><span class="ln">  );</span><span class="ln">}</span></code></pre></figure>
+<ul><li><strong>righe 2-3</strong>: i prezzi come <strong>numeri</strong>, per fare i conti;</li><li><strong>righe 10-14</strong>: una voce scritta a mano. Il suo prezzo è testo;</li><li><strong>riga 15</strong>: un commento dentro il JSX (33.8);</li><li><strong>riga 19</strong>: il calcolo. "Il calcolo lo fa JavaScript, nella pagina arriva il risultato" (DR §7): <code>6 €</code>.</li></ul>
+<p>In <code>App</code> si aggiunge l'import e <code>&lt;MenuDelBar /&gt;</code> sotto <code>&lt;Intestazione /&gt;</code>:</p>
+<figure class="code numbered"><figcaption><span>JSX</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln"><span class="t-kw">import</span> Intestazione from <span class="t-str">&#x27;./components/Intestazione.jsx&#x27;</span>;</span><span class="ln"><span class="t-kw">import</span> MenuDelBar from <span class="t-str">&#x27;./components/MenuDelBar.jsx&#x27;</span>;</span><span class="ln"> </span><span class="ln"><span class="t-kw">export</span> <span class="t-kw">default</span> <span class="t-kw">function</span> App() {</span><span class="ln">  <span class="t-kw">return</span> (</span><span class="ln">    &lt;&gt;</span><span class="ln">      &lt;<span class="t-kw">Intestazione</span> /&gt;</span><span class="ln">      &lt;<span class="t-kw">MenuDelBar</span> /&gt;</span><span class="ln">    &lt;/&gt;</span><span class="ln">  );</span><span class="ln">}</span></code></pre></figure>
+<h3 id="le-graffe-negli-attributi">Le graffe negli attributi</h3>
+<figure class="code "><figcaption><span>JSX</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&lt;<span class="t-kw">img</span> className=<span class="t-str">&quot;logo&quot;</span> src=<span class="t-str">&quot;/tazzina.svg&quot;</span> alt={<span class="t-str">`Logo del ${nomeDelBar}`</span>} /&gt;</span></code></pre></figure>
+<p>Virgolette per un testo fisso (<code>"logo"</code>), graffe per un valore calcolato. Qui <code>alt</code> diventa "Logo del Bar Pinco Pallo".</p>
+<h3 id="un-oggetto-intero-non-si-stampa">Un oggetto intero non si stampa</h3>
+<figure class="code numbered"><figcaption><span>JSX</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln"><span class="t-kw">const</span> voceDelMenu = { nome: <span class="t-str">&#x27;Espresso&#x27;</span>, prezzo: <span class="t-num">1.2</span> };</span><span class="ln"> </span><span class="ln"><span class="t-com">// SBAGLIATO: l&#x27;oggetto intero</span></span><span class="ln">&lt;<span class="t-kw">p</span>&gt;{voceDelMenu}&lt;<span class="t-kw">/p</span>&gt;</span><span class="ln"> </span><span class="ln"><span class="t-com">// GIUSTO: una sua proprietà, nella pagina &quot;Espresso&quot;</span></span><span class="ln">&lt;<span class="t-kw">p</span>&gt;{voceDelMenu.nome}&lt;<span class="t-kw">/p</span>&gt;</span></code></pre></figure>
+<p>(sono pezzi di codice da mettere al loro posto: la costante prima del <code>return</code>, i paragrafi nel JSX)</p>
+<p>Con l'oggetto intero la pagina diventa <strong>bianca</strong> e la console scrive <code>Objects are not valid as a React child (found: object with keys {nome, prezzo})</code>. Si stampano le proprietà, una per una.</p>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p><em>Espressione o istruzione?</em> Tra le graffe va qualcosa che <strong>vale</strong> qualcosa: una variabile, un calcolo, la chiamata di una funzione. Un <code>if</code> o un <code>for</code> sono istruzioni: non valgono niente, e tra le graffe danno errore. Prova a metterlo a destra di un <code>=</code>: se si può scrivere <code>const x = …</code>, va bene anche tra le graffe.</p></aside>
+<hr>
+<h2 id="338-jsx-le-regole">33.8 JSX: le regole</h2>
+<p><strong>Fonti:</strong> DR §8; SR 14-18; L (Laboratorio 6); A.</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"Il JSX sembra HTML ma diventa JavaScript, e per questo è più severo: <code>className</code> al posto di <code>class</code>, ogni tag chiuso, un solo elemento esterno, i commenti tra graffe." (DR §8)</p></aside>
+<div class="table-wrap"><table><thead><tr><th>In HTML</th><th>In JSX</th><th>Se sbagli</th></tr></thead><tbody><tr><td><code>class="logo"</code></td><td><code>className="logo"</code></td><td>la pagina funziona, la console avvisa <code>Invalid DOM property `class`. Did you mean `className`?</code></td></tr><tr><td><code>&lt;img src="…"&gt;</code></td><td><code>&lt;img src="…" /&gt;</code></td><td>Vite si ferma: <code>Expected corresponding JSX closing tag for 'img'</code></td></tr><tr><td>più elementi affiancati</td><td>un solo elemento esterno</td><td>Vite si ferma: <code>Adjacent JSX elements must be wrapped in an enclosing tag</code></td></tr><tr><td><code>&lt;!-- commento --&gt;</code></td><td><code>{/* commento */}</code></td><td>un <code>/* … */</code> senza graffe compare nella pagina come testo</td></tr></tbody></table></div>
+<h3 id="classname">className</h3>
+<p><code>class</code> in JavaScript è una parola riservata. Nell'HTML che arriva al browser torna <code>class</code>, e il CSS la trova.</p>
+<h3 id="ogni-tag-si-chiude">Ogni tag si chiude</h3>
+<p><code>img</code>, <code>br</code>, <code>hr</code>, <code>input</code> e i componenti senza contenuto finiscono con <code>/&gt;</code>.</p>
+<h3 id="un-solo-elemento-esterno-il-fragment">Un solo elemento esterno: il Fragment</h3>
+<figure class="code numbered"><figcaption><span>JSX</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln"><span class="t-com">// SBAGLIATO</span></span><span class="ln"><span class="t-kw">return</span> (</span><span class="ln">  &lt;<span class="t-kw">h1</span>&gt;Il menu del bar&lt;<span class="t-kw">/h1</span>&gt;</span><span class="ln">  &lt;<span class="t-kw">p</span>&gt;Benvenuti&lt;<span class="t-kw">/p</span>&gt;</span><span class="ln">);</span></code></pre></figure>
+<figure class="code numbered"><figcaption><span>JSX</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln"><span class="t-com">// GIUSTO</span></span><span class="ln"><span class="t-kw">return</span> (</span><span class="ln">  &lt;&gt;</span><span class="ln">    &lt;<span class="t-kw">h1</span>&gt;Il menu del bar&lt;<span class="t-kw">/h1</span>&gt;</span><span class="ln">    &lt;<span class="t-kw">p</span>&gt;Benvenuti&lt;<span class="t-kw">/p</span>&gt;</span><span class="ln">  &lt;/&gt;</span><span class="ln">);</span></code></pre></figure>
+<p>Il <strong>Fragment</strong> (<code>&lt;&gt;…&lt;/&gt;</code>) "è un contenitore che tiene insieme gli elementi senza aggiungere nessun tag alla pagina" (DR §8). Un <code>&lt;div&gt;</code> funzionerebbe, ma ne aggiungerebbe uno inutile.</p>
+<h3 id="i-commenti">I commenti</h3>
+<p>Tra i tag: <code>{/* … */}</code>. Fuori dal JSX, sopra il <code>return</code>, i soliti <code>//</code>.</p>
+<aside class="box box-correzione"><div class="box-label"><span aria-hidden="true">⚠️</span> Correzione</div><p><em>I commenti nella slide 11.</em> Gli esempi <code>Header</code>, <code>Main</code> e <code>Footer</code> della pizzeria scrivono <code>&lt;header&gt; /* contenuto qui */ &lt;/header&gt;</code> (SR 11). Tra i tag <strong>non</strong> è un commento: nella pagina si legge <code>/* contenuto qui */</code>. La forma giusta è <code>{/* contenuto qui */}</code>.</p></aside>
+<aside class="box box-fonti"><div class="box-label"><span aria-hidden="true">⚖️</span> Fonti diverse</div><p><em><code>&lt;React.Fragment&gt;</code>.</em> La slide mostra prima la forma lunga <code>&lt;React.Fragment&gt;</code> (SR 18). La dispensa avverte che senza <code>import React from 'react'</code> la pagina diventa bianca, <code>React is not defined</code>, e usa solo <code>&lt;&gt;</code> (DR §8). Anche la slide dice che <code>&lt;&gt;</code> è la forma "più utilizzata".</p></aside>
+<h3 id="lo-stile-scritto-nel-tag">Lo stile scritto nel tag</h3>
+<p>Solo nelle slide: in JSX l'attributo <code>style</code> "non si aspetta una stringa, ma un oggetto con una lista di proprietà CSS scritte in formato camelCase" (SR 16):</p>
+<figure class="code "><figcaption><span>JSX</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&lt;<span class="t-kw">div</span> className=<span class="t-str">&quot;card&quot;</span> style={{ textAlign: <span class="t-str">&quot;center&quot;</span> }}&gt;&lt;<span class="t-kw">/div</span>&gt;</span></code></pre></figure>
+<p>Le graffe sono doppie perché le esterne aprono il JavaScript e le interne sono l'oggetto: <code>text-align</code> diventa <code>textAlign</code>.</p>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>Fragment</strong> (<code>&lt;&gt;…&lt;/&gt;</code>): un contenitore che non aggiunge nessun tag alla pagina (DR §8).</li></ul>
+<hr>
+<h2 id="339-immagini-e-stile">33.9 Immagini e stile</h2>
+<p><strong>Fonti:</strong> DR §9, §10; SR 20-21; A.</p>
+<h3 id="le-immagini-da-public">Le immagini da public/</h3>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"Quello che sta in <code>public/</code> si raggiunge dalla radice del sito, <code>/</code>, <strong>senza scrivere</strong> <code>public</code>: <code>public/tazzina.svg</code> diventa <code>src="/tazzina.svg"</code>." (DR §9)</p></aside>
+<figure class="code "><figcaption><span>JSX</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&lt;<span class="t-kw">img</span> className=<span class="t-str">&quot;logo&quot;</span> src=<span class="t-str">&quot;/tazzina.svg&quot;</span> alt={<span class="t-str">`Logo del ${nomeDelBar}`</span>} /&gt;</span></code></pre></figure>
+<p>La stessa immagine può fare da icona della scheda. <code>index.html</code> è HTML normale, non JSX:</p>
+<figure class="code "><figcaption><span>HTML</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&lt;<span class="t-kw">link</span> rel=&quot;icon&quot; type=&quot;image/svg+xml&quot; href=&quot;/tazzina.svg&quot; /&gt;</span></code></pre></figure>
+<h3 id="lo-stile-globale">Lo stile globale</h3>
+<p><code>src/index.css</code> è importato da <code>main.jsx</code> e vale per <strong>tutti</strong> i componenti. È il CSS di sempre:</p>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">.intestazione {</span><span class="ln">  padding: 2rem 1rem;</span><span class="ln">  text-align: center;</span><span class="ln">  background-color: #6b3e26;</span><span class="ln">  color: #fdf6ec;</span><span class="ln">}</span><span class="ln"> </span><span class="ln">.voce-menu {</span><span class="ln">  padding: 1rem;</span><span class="ln">  background-color: white;</span><span class="ln">  border-left: 6px solid #c9a27e;</span><span class="ln">  border-radius: 8px;</span><span class="ln">}</span></code></pre></figure>
+<p>Le classi sono quelle scritte con <code>className</code>.</p>
+<h3 id="i-css-modules-solo-nominati">I CSS Modules, solo nominati</h3>
+<p>Un file <code>.module.css</code> contiene classi che valgono per <strong>un solo componente</strong>. In classe sono "stati solo nominati" (A), e nel progetto non si usano. Le slide ne danno un esempio:</p>
+<figure class="code numbered"><figcaption><span>JSX</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln"><span class="t-kw">import</span> style from <span class="t-str">&quot;./Button.module.css&quot;</span>;</span><span class="ln"> </span><span class="ln"><span class="t-kw">export</span> <span class="t-kw">default</span> <span class="t-kw">function</span> Button() {</span><span class="ln">  <span class="t-kw">return</span> &lt;<span class="t-kw">button</span> className={style.btn}&gt;Add to cart&lt;<span class="t-kw">/button</span>&gt;;</span><span class="ln">}</span></code></pre></figure>
+<ul><li><strong>riga 1</strong>: l'import dà un oggetto, <code>style</code>, con le classi del file;</li><li><strong>riga 4</strong>: <code>style.btn</code> è la classe <code>.btn</code> di quel file, e solo di quello (SR 21).</li></ul>
+<hr>
+<h2 id="3310-errori-comuni">33.10 Errori comuni</h2>
+<p><strong>Fonti:</strong> DR §11; L, errori comuni.</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"Gli errori di scrittura del JSX li segnala Vite con un riquadro rosso sopra la pagina; gli altri sono in console (F12). Pagina bianca? Guardate sempre la console." (DR §11)</p></aside>
+<div class="table-wrap"><table><thead><tr><th>Messaggio</th><th>Che cosa è successo</th><th>Rimedio</th></tr></thead><tbody><tr><td><code>Adjacent JSX elements must be wrapped in an enclosing tag.</code></td><td>due elementi senza contenitore</td><td><code>&lt;&gt;…&lt;/&gt;</code></td></tr><tr><td><code>Expected corresponding JSX closing tag for 'img'</code></td><td>un tag non chiuso</td><td><code>/&gt;</code></td></tr><tr><td><code>Invalid DOM property `class`.</code></td><td><code>class</code> al posto di <code>className</code></td><td><code>className</code></td></tr><tr><td><code>Objects are not valid as a React child</code></td><td>un oggetto tra graffe</td><td><code>{voceDelMenu.nome}</code></td></tr><tr><td><code>React is not defined</code></td><td><code>&lt;React.Fragment&gt;</code> senza import</td><td><code>&lt;&gt;</code></td></tr><tr><td><code>The tag &lt;intestazione&gt; is unrecognized in this browser.</code></td><td>componente in minuscolo</td><td><code>&lt;Intestazione /&gt;</code></td></tr><tr><td><code>does not provide an export named 'default'</code></td><td>manca <code>export default</code></td><td>aggiungilo davanti alla funzione</td></tr><tr><td><code>Intestazione is not defined</code></td><td>manca l'<code>import</code></td><td>importa il componente</td></tr><tr><td><code>Failed to resolve import "./App.css"</code></td><td>importi un file cancellato</td><td>togli la riga</td></tr><tr><td><code>ERR_PNPM_NO_SCRIPT</code></td><td>sei nella cartella sbagliata</td><td><code>cd lc-menu-bar</code></td></tr><tr><td><code>vite: not found</code>, <code>Cannot find module</code></td><td>manca <code>node_modules/</code></td><td><code>pnpm install</code></td></tr></tbody></table></div>
+<p>Senza messaggio:</p>
+<ul><li><strong>un commento <code>/* … */</code> nudo</strong> compare nella pagina come testo;</li><li><strong>l'immagine non si vede</strong>: hai scritto <code>/public/tazzina.svg</code>. Il percorso è <code>/tazzina.svg</code>;</li><li><strong>la pagina non si aggiorna</strong>: il server è spento. Di nuovo <code>pnpm dev</code>.</li></ul>
+<hr>
+<h2 id="3311-esercizi">33.11 Esercizi</h2>
+<p>Gli esercizi 1-7 vengono dalla dispensa, con la sua soluzione; i commenti sono del manuale. Quello segnato con <strong>(+)</strong> è aggiunto dal manuale. L'ultimo è l'esercizio finale della dispensa, che non ha una soluzione ufficiale.</p>
+<h3 id="esercizio-1-un-progetto-di-prova-dr-3">Esercizio 1 · Un progetto di prova (DR §3)</h3>
+<p>Vuoi un progetto chiamato <code>prova-bar</code>, con React e JavaScript, senza passare dalle prime domande del wizard. Scrivi i comandi per crearlo, installarlo e accenderlo. Come lo spegni?</p>
+<details>
+<summary>Soluzione commentata</summary>
+<figure class="code numbered"><figcaption><span>Terminale</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">pnpm create vite prova-bar --template react</span><span class="ln">cd prova-bar</span><span class="ln">pnpm install</span><span class="ln">pnpm dev</span></code></pre></figure>
+<p>Si spegne con Ctrl+C nel terminale dove gira il server.</p>
+</details>
+<h3 id="esercizio-2-tre-domande-sul-progetto-dr-4">Esercizio 2 · Tre domande sul progetto (DR §4)</h3>
+<p>1) Con quale comando lanci lo script <code>lint</code>, con pnpm e con npm? 2) Se cancelli <code>node_modules/</code>, come la recuperi? 3) In quale file si decide quale componente finisce dentro <code>&lt;div id="root"&gt;</code>?</p>
+<details>
+<summary>Soluzione commentata</summary>
+<p>1) <code>pnpm lint</code>; con npm <code>npm run lint</code>. 2) Con <code>pnpm install</code>, "che rilegge <code>package.json</code> e <code>pnpm-lock.yaml</code>". 3) In <code>src/main.jsx</code> (DR §4).</p>
+</details>
+<h3 id="esercizio-3-il-componente-avviso-dr-6">Esercizio 3 · Il componente Avviso (DR §6)</h3>
+<p>Crea un componente <code>Avviso</code> che mostra un paragrafo con la classe <code>avviso</code> e il testo "Domenica il bar è chiuso." Mettilo in <code>App</code> sotto <code>&lt;Intestazione /&gt;</code>.</p>
+<details>
+<summary>Soluzione commentata</summary>
+<p><code>src/components/Avviso.jsx</code></p>
+<figure class="code numbered"><figcaption><span>JSX</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln"><span class="t-kw">export</span> <span class="t-kw">default</span> <span class="t-kw">function</span> Avviso() {</span><span class="ln">  <span class="t-kw">return</span> &lt;<span class="t-kw">p</span> className=<span class="t-str">&quot;avviso&quot;</span>&gt;Domenica il bar è chiuso.&lt;<span class="t-kw">/p</span>&gt;;</span><span class="ln">}</span></code></pre></figure>
+<p><code>src/App.jsx</code></p>
+<figure class="code numbered"><figcaption><span>JSX</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln"><span class="t-kw">import</span> Intestazione from <span class="t-str">&#x27;./components/Intestazione.jsx&#x27;</span>;</span><span class="ln"><span class="t-kw">import</span> Avviso from <span class="t-str">&#x27;./components/Avviso.jsx&#x27;</span>;</span><span class="ln"> </span><span class="ln"><span class="t-kw">export</span> <span class="t-kw">default</span> <span class="t-kw">function</span> App() {</span><span class="ln">  <span class="t-kw">return</span> (</span><span class="ln">    &lt;&gt;</span><span class="ln">      &lt;<span class="t-kw">Intestazione</span> /&gt;</span><span class="ln">      &lt;<span class="t-kw">Avviso</span> /&gt;</span><span class="ln">    &lt;/&gt;</span><span class="ln">  );</span><span class="ln">}</span></code></pre></figure>
+<ul><li><strong>Avviso.jsx, riga 2</strong>: un elemento solo, su una riga: le tonde non servono;</li><li><strong>App.jsx, riga 2</strong>: senza l'import, <code>Avviso is not defined</code>;</li><li><strong>righe 6 e 9</strong>: i componenti ora sono due, e il Fragment li tiene insieme.</li></ul>
+</details>
+<h3 id="esercizio-4-spremuta-e-cornetto-dr-7">Esercizio 4 · Spremuta e cornetto (DR §7)</h3>
+<p>In <code>MenuDelBar</code> aggiungi una costante <code>prezzoSpremuta</code> con valore <code>3</code> e, sotto l'offerta, un secondo paragrafo con classe <code>offerta</code>: "Spremuta e cornetto:" seguito dal prezzo calcolato e da "€". Che cosa compare?</p>
+<details>
+<summary>Soluzione commentata</summary>
+<figure class="code numbered"><figcaption><span>JSX</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln"><span class="t-kw">const</span> prezzoSpremuta = <span class="t-num">3</span>;</span><span class="ln"> </span><span class="ln">&lt;<span class="t-kw">p</span> className=<span class="t-str">&quot;offerta&quot;</span>&gt;</span><span class="ln">  Spremuta e cornetto: {prezzoSpremuta + prezzoCornetto} €</span><span class="ln">&lt;<span class="t-kw">/p</span>&gt;</span></code></pre></figure>
+<p>La costante va prima del <code>return</code>, il paragrafo nel JSX. Compare "Spremuta e cornetto: 4.5 €": "JavaScript scrive i numeri con il punto e senza lo zero finale" (DR §7).</p>
+</details>
+<h3 id="esercizio-5-quattro-errori-dr-8">Esercizio 5 · Quattro errori (DR §8)</h3>
+<p>Trovali e correggi il codice.</p>
+<figure class="code numbered"><figcaption><span>JSX</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln"><span class="t-kw">export</span> <span class="t-kw">default</span> <span class="t-kw">function</span> DolceDelGiorno() {</span><span class="ln">  <span class="t-kw">const</span> nomeDelDolce = <span class="t-str">&#x27;Torta di mele&#x27;</span>;</span><span class="ln"> </span><span class="ln">  <span class="t-kw">return</span> (</span><span class="ln">    &lt;<span class="t-kw">h2</span> class=<span class="t-str">&quot;titolo-dolce&quot;</span>&gt;Il dolce del giorno&lt;<span class="t-kw">/h2</span>&gt;</span><span class="ln">    <span class="t-com">/* cambia ogni mattina */</span></span><span class="ln">    &lt;<span class="t-kw">img</span> src=<span class="t-str">&quot;/tazzina.svg&quot;</span> alt=<span class="t-str">&quot;Tazzina&quot;</span>&gt;</span><span class="ln">    &lt;<span class="t-kw">p</span>&gt;Oggi c&#x27;è: {nomeDelDolce}&lt;<span class="t-kw">/p</span>&gt;</span><span class="ln">  );</span><span class="ln">}</span></code></pre></figure>
+<details>
+<summary>Soluzione commentata</summary>
+<figure class="code numbered"><figcaption><span>JSX</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln"><span class="t-kw">export</span> <span class="t-kw">default</span> <span class="t-kw">function</span> DolceDelGiorno() {</span><span class="ln">  <span class="t-kw">const</span> nomeDelDolce = <span class="t-str">&#x27;Torta di mele&#x27;</span>;</span><span class="ln"> </span><span class="ln">  <span class="t-kw">return</span> (</span><span class="ln">    &lt;&gt;</span><span class="ln">      &lt;<span class="t-kw">h2</span> className=<span class="t-str">&quot;titolo-dolce&quot;</span>&gt;Il dolce del giorno&lt;<span class="t-kw">/h2</span>&gt;</span><span class="ln">      {<span class="t-com">/* cambia ogni mattina */</span>}</span><span class="ln">      &lt;<span class="t-kw">img</span> src=<span class="t-str">&quot;/tazzina.svg&quot;</span> alt=<span class="t-str">&quot;Tazzina&quot;</span> /&gt;</span><span class="ln">      &lt;<span class="t-kw">p</span>&gt;Oggi c&#x27;è: {nomeDelDolce}&lt;<span class="t-kw">/p</span>&gt;</span><span class="ln">    &lt;/&gt;</span><span class="ln">  );</span><span class="ln">}</span></code></pre></figure>
+<ol><li><strong>Riga 6</strong>: <code>class</code> diventa <code>className</code>.</li><li><strong>Riga 7</strong>: il commento va tra graffe.</li><li><strong>Riga 8</strong>: <code>&lt;img … /&gt;</code> con lo slash.</li><li><strong>Righe 5 e 10</strong>: gli elementi sono più di uno: li avvolge un Fragment.</li></ol>
+</details>
+<h3 id="esercizio-6-la-foto-del-cornetto-dr-9">Esercizio 6 · La foto del cornetto (DR §9)</h3>
+<p>Hai la foto <code>public/foto/cornetto.jpg</code>. Scrivi il tag <code>img</code> con l'<code>alt</code> "Cornetto alla crema".</p>
+<details>
+<summary>Soluzione commentata</summary>
+<figure class="code "><figcaption><span>JSX</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&lt;<span class="t-kw">img</span> src=<span class="t-str">&quot;/foto/cornetto.jpg&quot;</span> alt=<span class="t-str">&quot;Cornetto alla crema&quot;</span> /&gt;</span></code></pre></figure>
+<p>"Le sottocartelle di <code>public/</code> restano nel percorso, <code>public</code> no. E lo slash finale" (DR §9).</p>
+</details>
+<h3 id="esercizio-7-lo-stile-di-avviso-dr-10">Esercizio 7 · Lo stile di Avviso (DR §10)</h3>
+<p>Dai al paragrafo del componente <code>Avviso</code> il testo centrato, in grassetto, con lo sfondo <code>#c9a27e</code>. In quale file scrivi la regola?</p>
+<details>
+<summary>Soluzione commentata</summary>
+<p>In <code>src/index.css</code>, con la classe scritta in <code>className</code>:</p>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">.avviso {</span><span class="ln">  padding: 1rem;</span><span class="ln">  text-align: center;</span><span class="ln">  font-weight: bold;</span><span class="ln">  background-color: #c9a27e;</span><span class="ln">}</span></code></pre></figure>
+</details>
+<h3 id="esercizio-8-dal-dom-a-react">Esercizio 8 · Dal DOM a React (+)</h3>
+<p>Riscrivi come componente <code>Offerta</code> questo codice:</p>
+<figure class="code numbered"><figcaption><span>JavaScript</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln"><span class="t-kw">const</span> nomeOfferta = <span class="t-str">&#x27;Merenda&#x27;</span>;</span><span class="ln"><span class="t-kw">const</span> prezzoPieno = <span class="t-num">4</span>;</span><span class="ln"> </span><span class="ln"><span class="t-kw">const</span> paragrafo = document.createElement(<span class="t-str">&#x27;p&#x27;</span>);</span><span class="ln">paragrafo.className = <span class="t-str">&#x27;offerta&#x27;</span>;</span><span class="ln">paragrafo.textContent = <span class="t-str">`${nomeOfferta}: ${prezzoPieno / 2} €`</span>;</span><span class="ln">document.querySelector(<span class="t-str">&#x27;main&#x27;</span>).append(paragrafo);</span></code></pre></figure>
+<details>
+<summary>Soluzione commentata</summary>
+<figure class="code numbered"><figcaption><span>JSX</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln"><span class="t-kw">export</span> <span class="t-kw">default</span> <span class="t-kw">function</span> Offerta() {</span><span class="ln">  <span class="t-kw">const</span> nomeOfferta = <span class="t-str">&#x27;Merenda&#x27;</span>;</span><span class="ln">  <span class="t-kw">const</span> prezzoPieno = <span class="t-num">4</span>;</span><span class="ln"> </span><span class="ln">  <span class="t-kw">return</span> (</span><span class="ln">    &lt;<span class="t-kw">p</span> className=<span class="t-str">&quot;offerta&quot;</span>&gt;</span><span class="ln">      {nomeOfferta}: {prezzoPieno / <span class="t-num">2</span>} €</span><span class="ln">    &lt;<span class="t-kw">/p</span>&gt;</span><span class="ln">  );</span><span class="ln">}</span></code></pre></figure>
+<ul><li><strong>righe 2-3</strong>: le costanti entrano nella funzione;</li><li><strong>riga 7</strong>: niente backtick e niente <code>$</code>: nel JSX il testo si scrive così com'è, e le graffe bastano;</li><li><code>createElement</code> e <code>append</code> spariscono: ci pensa React. Resta da scrivere <code>&lt;Offerta /&gt;</code> dove la vuoi.</li></ul>
+</details>
+<h3 id="esercizio-finale-il-piè-di-pagina-del-bar-dr-ef">Esercizio finale · Il piè di pagina del bar (DR EF)</h3>
+<p>Nel progetto <code>lc-menu-bar</code> aggiungi un componente <code>PiePagina</code>, sotto il menu. Prima del codice, i commenti STEPS.</p>
+<ol><li><strong>Il componente.</strong> Un <code>&lt;footer&gt;</code> con la classe <code>pie-pagina</code> e un titolo "Dove siamo".</li><li><strong>I dati.</strong> Tre costanti (indirizzo, telefono, giorno di chiusura, inventati) in tre paragrafi.</li><li><strong>Un calcolo.</strong> Con <code>oraApertura</code> (7) e <code>oraChiusura</code> (20), scrivi "Aperti 13 ore al giorno", con il 13 calcolato.</li><li><strong>Un'immagine.</strong> Da <code>public/</code>, con un <code>alt</code> costruito dal nome del bar.</li><li><strong>Un commento e lo stile.</strong> Un commento nel JSX che spiega da dove arriva l'immagine; le regole in <code>index.css</code>.</li><li><strong>Bonus.</strong> Sposta telefono ed email in un componente <code>Contatti</code>, usato <strong>dentro</strong> <code>PiePagina</code>.</li></ol>
+<details>
+<summary>Una soluzione possibile (scritta dal manuale)</summary>
+<p><code>src/components/Contatti.jsx</code></p>
+<figure class="code numbered"><figcaption><span>JSX</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln"><span class="t-kw">export</span> <span class="t-kw">default</span> <span class="t-kw">function</span> Contatti() {</span><span class="ln">  <span class="t-kw">const</span> telefonoDelBar = <span class="t-str">&#x27;000 000000&#x27;</span>;</span><span class="ln">  <span class="t-kw">const</span> emailDelBar = <span class="t-str">&#x27;ciao@barpincopallo.example&#x27;</span>;</span><span class="ln"> </span><span class="ln">  <span class="t-kw">return</span> (</span><span class="ln">    &lt;&gt;</span><span class="ln">      &lt;<span class="t-kw">p</span>&gt;Telefono: {telefonoDelBar}&lt;<span class="t-kw">/p</span>&gt;</span><span class="ln">      &lt;<span class="t-kw">p</span>&gt;Email: {emailDelBar}&lt;<span class="t-kw">/p</span>&gt;</span><span class="ln">    &lt;/&gt;</span><span class="ln">  );</span><span class="ln">}</span></code></pre></figure>
+<p><code>src/components/PiePagina.jsx</code></p>
+<figure class="code numbered"><figcaption><span>JSX</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln"><span class="t-kw">import</span> Contatti from <span class="t-str">&#x27;./Contatti.jsx&#x27;</span>;</span><span class="ln"> </span><span class="ln"><span class="t-com">/*</span></span><span class="ln"><span class="t-com">  STEPS</span></span><span class="ln"><span class="t-com">  1 - Le costanti: nome, indirizzo, giorno di chiusura, orari</span></span><span class="ln"><span class="t-com">  2 - Il footer con il titolo, l&#x27;immagine e i paragrafi</span></span><span class="ln"><span class="t-com">  3 - Le ore di apertura calcolate tra graffe</span></span><span class="ln"><span class="t-com">  4 - I contatti in un componente a parte</span></span><span class="ln"><span class="t-com">*/</span></span><span class="ln"><span class="t-kw">export</span> <span class="t-kw">default</span> <span class="t-kw">function</span> PiePagina() {</span><span class="ln">  <span class="t-kw">const</span> nomeDelBar = <span class="t-str">&#x27;Bar Pinco Pallo&#x27;</span>;</span><span class="ln">  <span class="t-kw">const</span> indirizzoDelBar = <span class="t-str">&#x27;Via dei Cornetti 1&#x27;</span>;</span><span class="ln">  <span class="t-kw">const</span> giornoDiChiusura = <span class="t-str">&#x27;lunedì&#x27;</span>;</span><span class="ln">  <span class="t-kw">const</span> oraApertura = <span class="t-num">7</span>;</span><span class="ln">  <span class="t-kw">const</span> oraChiusura = <span class="t-num">20</span>;</span><span class="ln"> </span><span class="ln">  <span class="t-kw">return</span> (</span><span class="ln">    &lt;<span class="t-kw">footer</span> className=<span class="t-str">&quot;pie-pagina&quot;</span>&gt;</span><span class="ln">      &lt;<span class="t-kw">h2</span>&gt;Dove siamo&lt;<span class="t-kw">/h2</span>&gt;</span><span class="ln">      {<span class="t-com">/* L&#x27;immagine sta in public/: il percorso parte da &quot;/&quot; */</span>}</span><span class="ln">      &lt;<span class="t-kw">img</span> src=<span class="t-str">&quot;/tazzina.svg&quot;</span> alt={<span class="t-str">`Logo del ${nomeDelBar}`</span>} /&gt;</span><span class="ln">      &lt;<span class="t-kw">p</span>&gt;{indirizzoDelBar}&lt;<span class="t-kw">/p</span>&gt;</span><span class="ln">      &lt;<span class="t-kw">p</span>&gt;Chiuso il {giornoDiChiusura}&lt;<span class="t-kw">/p</span>&gt;</span><span class="ln">      &lt;<span class="t-kw">p</span>&gt;Aperti {oraChiusura - oraApertura} ore al giorno&lt;<span class="t-kw">/p</span>&gt;</span><span class="ln">      &lt;<span class="t-kw">Contatti</span> /&gt;</span><span class="ln">    &lt;<span class="t-kw">/footer</span>&gt;</span><span class="ln">  );</span><span class="ln">}</span></code></pre></figure>
+<p><code>src/index.css</code> (in fondo)</p>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">.pie-pagina {</span><span class="ln">  padding: 2rem 1rem;</span><span class="ln">  text-align: center;</span><span class="ln">  background-color: #6b3e26;</span><span class="ln">  color: #fdf6ec;</span><span class="ln">}</span><span class="ln"> </span><span class="ln">.pie-pagina img {</span><span class="ln">  width: 48px;</span><span class="ln">}</span></code></pre></figure>
+<p>In <code>App.jsx</code> l'import <code>import PiePagina from './components/PiePagina.jsx';</code> e <code>&lt;PiePagina /&gt;</code> sotto <code>&lt;MenuDelBar /&gt;</code>.</p>
+<ul><li><strong>PiePagina.jsx, riga 1</strong>: <code>./Contatti.jsx</code>, senza <code>components</code>: i due file sono nella stessa cartella;</li><li><strong>righe 14-15</strong>: numeri, non stringhe, perché si sottraggono;</li><li><strong>riga 24</strong>: <code>20 - 7</code>: nella pagina "Aperti 13 ore al giorno";</li><li><strong>riga 25</strong>: un componente si usa dentro un altro come in <code>App</code>.</li></ul>
+</details>
+<hr>
+<h2 id="3312-domande-di-verifica">33.12 Domande di verifica</h2>
+<ol><li>Che differenza c'è fra scrivere la pagina con il DOM e con React?</li><li>Perché serve Vite?</li><li>Quali tre comandi servono per creare e accendere un progetto?</li><li>Che cosa fa <code>src/main.jsx</code>?</li><li>Che cos'è un componente, e come si scrive il suo nome?</li><li>Che cosa può stare tra le graffe?</li><li>Che cosa succede se stampi un oggetto intero?</li><li>Perché si scrive <code>className</code>?</li><li>A che cosa serve <code>&lt;&gt;…&lt;/&gt;</code>?</li><li>Come si scrive un commento tra i tag?</li><li>Hai <code>public/logo.png</code>: che cosa scrivi in <code>src</code>?</li><li>La pagina è bianca: dove guardi?</li></ol>
+<details>
+<summary>Risposte</summary>
+<ol><li>Con il DOM si danno gli ordini uno per uno; con React si descrive la pagina, divisa in componenti (33.1).</li><li>Il browser non capisce il JSX: Vite lo traduce e fa da server di sviluppo (33.2).</li><li><code>pnpm create vite</code>, <code>pnpm install</code> (dopo <code>cd</code> nella cartella), <code>pnpm dev</code> (33.3).</li><li>Prende il <code>div</code> con id <code>root</code> e ci mette dentro <code>&lt;App /&gt;</code> (33.4).</li><li>Una funzione che restituisce JSX; il nome è in PascalCase (33.6).</li><li>Qualsiasi espressione: variabili, metodi, calcoli (33.7).</li><li>La pagina diventa bianca: <code>Objects are not valid as a React child</code> (33.7).</li><li>Perché <code>class</code> in JavaScript è una parola riservata (33.8).</li><li>A restituire un solo elemento esterno senza aggiungere un tag alla pagina (33.8).</li><li><code>{/* … */}</code> (33.8).</li><li><code>/logo.png</code>, senza <code>public</code> (33.9).</li><li>Nella console (F12) (33.10).</li></ol>
+</details>
+<hr>
+<h2 id="3313-riepilogo">33.13 Riepilogo</h2>
+<ul><li><strong>React</strong> costruisce l'interfaccia con <strong>componenti</strong>: funzioni in PascalCase che restituiscono JSX.</li><li><strong>Vite</strong> traduce il JSX e fa da server: <code>pnpm create vite</code>, <code>pnpm install</code>, <code>pnpm dev</code>, poi <code>http://localhost:5173/</code>.</li><li>Il giro: <code>index.html</code> (<code>#root</code>) → <code>main.jsx</code> → <code>App.jsx</code> → gli altri componenti.</li><li>Un componente si esporta con <code>export default</code>, si importa con il suo percorso, si usa come <code>&lt;Intestazione /&gt;</code>.</li><li>Tra <strong>graffe</strong> va qualsiasi espressione, anche negli attributi. Un oggetto intero no.</li><li><strong>Regole del JSX</strong>: <code>className</code>, tag chiusi con <code>/&gt;</code>, un solo elemento esterno (<code>&lt;&gt;…&lt;/&gt;</code>), commenti <code>{/* … */}</code>.</li><li><code>public/tazzina.svg</code> si scrive <code>/tazzina.svg</code>; lo stile globale sta in <code>src/index.css</code>.</li></ul>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p><em>Che cosa manca.</em> Le quattro voci del menu sono "scritte a mano, quasi uguali, copiate e incollate. Con trenta voci sarebbero trenta blocchi da tenere allineati" (DR §12). La lezione di sabato 19/12 le mette in un array, e si riparte dallo stesso progetto: tieni la cartella <code>lc-menu-bar</code>.</p></aside>
+<hr>
+<h2 id="ripasso-a-colpo-docchio">Ripasso a colpo d'occhio</h2>
+<p>La seconda metà della pagina <strong>"Node e React, a colpo d'occhio"</strong> (<strong>C</strong> nelle sigle); la prima è nel capitolo 32.</p>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p><em>Come leggere questo ripasso.</em> Il testo estratto mostra lo <strong>stato iniziale</strong> della pagina: i risultati delle prove compaiono solo usandola e qui non li riporto. Le frasi tra virgolette sono copiate dalla pagina.</p></aside>
+<ul><li><strong>Vite, il cameriere che traduce</strong> (33.2): "Il browser non capisce i file <code>.jsx</code>. Vite li traduce al volo e fa da server di sviluppo."</li><li><strong>Il percorso dei file</strong> (33.4): "<code>index.html</code> ha solo un contenitore vuoto. <code>main.jsx</code> ci mette dentro <code>&lt;App /&gt;</code>. <code>App.jsx</code> è il componente radice: tutto parte da lì."</li><li><strong>I componenti: i pezzi della lavagna</strong> (33.6): "Un componente è una funzione con il nome in PascalCase che restituisce JSX. Sta in un file suo, si importa e si usa come un tag."</li><li><strong>Quattro regole del JSX</strong> (33.8): "Il JSX somiglia all'HTML, ma è JavaScript: un solo elemento per volta, <code>className</code>, tag chiusi con <code>/&gt;</code>, commenti tra graffe."</li><li><strong>Le graffe: una finestra su JavaScript</strong> (33.7): "Tra le graffe <code>{ }</code> metti qualsiasi espressione JavaScript: React la calcola e stampa il risultato."</li></ul>
+<hr>
+<h2 id="fonti-e-tracciabilità-del-capitolo">Fonti e tracciabilità del capitolo</h2>
+<ul><li><strong>DR</strong> <code>2026-12-17/dispensa__react-intro.md</code>: tutti i 12 capitoli interni e l'esercizio finale; codice, esercizi e soluzioni riportati fedelmente.</li><li><strong>SR</strong> <code>_slides/reactjs-intro-132-d3a7b8.md</code>: slide 3-18, 20, 21 (19 e 22 sono "LIVE CODING" ed "ESERCIZIO"). La pizzeria (SR 9-11) è citata solo per la correzione sui commenti.</li><li><strong>SV</strong> <code>_slides/vite-intro-6745c4.md</code>: slide 5, 13 e 17-38.</li><li><strong>L</strong> <code>2026-12-17/laboratorio__node-react-in-pratica.md</code>: Laboratori 5-7 (stato iniziale), cheatsheet, errori comuni.</li><li><strong>A</strong> <code>2026-12-17/pagina_giorno__2026-12-17.md</code>: tutti i punti su Vite, componenti, JSX e graffe.</li><li><strong>C</strong> <code>2026-12-17/colpo_d_occhio__node-react-a-colpo-d-occhio.md</code>: usata solo nel ripasso.</li><li>Non usato: il gioco "Node e React Arcade" (regola del progetto).</li><li><strong>Del manuale:</strong> i riquadri 🔎, l'esercizio 8, la soluzione dell'esercizio finale, le tabelle, i commenti riga per riga.</li><li><strong>Verifiche:</strong> i componenti sono stati tradotti e trasformati in HTML con React 19: testi, classi, attributi, calcoli, commenti nudi, Fragment ed errore sull'oggetto intero. <strong>Non verificati:</strong> la creazione del progetto, i messaggi di Vite, i menu degli editor. Il dettaglio è in <code>reports/manuale_log.md</code>.</li></ul>
+<nav class="chap-pager nav-ui" aria-label="Capitolo precedente e successivo"><a class="prev" href="32-node-pnpm-e-package-json.html" rel="prev"><small>← Capitolo precedente</small>32. Node, pnpm e il package.json</a><a class="home" href="index.html"><small>Torna a</small>Indice del manuale</a></nav>
+<p class="doc-meta">Pagina generata il 17/12/2026 da <code>chapters/33-react-vite-componenti-e-jsx.md</code>
+con <code>manual/build_html.py</code>. Il testo di riferimento è il file Markdown.</p>
+</main>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='manuale-tema';
+  try{var t=localStorage.getItem(key); if(t) root.setAttribute('data-theme',t);}catch(e){}
+  var temaBtn=document.getElementById('tema');
+  if(temaBtn) temaBtn.addEventListener('click',function(){
+    var dark=root.getAttribute('data-theme')==='dark' ||
+      (!root.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches);
+    var next=dark?'light':'dark'; root.setAttribute('data-theme',next);
+    try{localStorage.setItem(key,next);}catch(e){}
+  });
+  var all=document.querySelectorAll('details'), btn=document.getElementById('soluzioni');
+  if(btn) btn.addEventListener('click',function(){
+    var open=btn.getAttribute('data-open')!=='1';
+    all.forEach(function(d){d.open=open;});
+    btn.setAttribute('data-open',open?'1':'0');
+    btn.textContent=open?'Chiudi le soluzioni':'Apri le soluzioni';
+  });
+  var sel=document.getElementById('vai-capitolo');
+  if(sel) sel.addEventListener('change',function(){ if(sel.value) location.href=sel.value; });
+  var idx=document.getElementById('indice');
+  if(idx) idx.addEventListener('click',function(){
+    document.querySelector('nav.toc').classList.toggle('open');
+  });
+  document.querySelectorAll('figure.code .copy').forEach(function(b){
+    b.addEventListener('click',function(){
+      var lines=b.closest('figure').querySelectorAll('.ln'), text=[];
+      lines.forEach(function(l){text.push(l.textContent);});
+      var done=function(){b.textContent='Copiato';setTimeout(function(){b.textContent='Copia';},1400);};
+      var pick=function(){  /* copia non permessa: seleziona il codice, poi Ctrl+C / Cmd+C */
+        try{var r=document.createRange();r.selectNodeContents(b.closest('figure').querySelector('pre')||b.closest('figure'));
+          var s=window.getSelection();s.removeAllRanges();s.addRange(r);
+          b.textContent='Selezionato: premi Ctrl+C';setTimeout(function(){b.textContent='Copia';},2500);}catch(e){}
+      };
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        try{navigator.clipboard.writeText(text.join('\n')).then(done,pick);}catch(e){pick();}
+      }else{pick();}
+    });
+  });
+  var links={}, heads=document.querySelectorAll('main h2[id]');
+  document.querySelectorAll('nav.toc a').forEach(function(a){links[a.getAttribute('href').slice(1)]=a;});
+  if('IntersectionObserver' in window){
+    var obs=new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){
+          Object.keys(links).forEach(function(k){links[k].classList.remove('active');});
+          var a=links[e.target.id]; if(a) a.classList.add('active');
+        }
+      });
+    },{rootMargin:'0px 0px -75% 0px'});
+    heads.forEach(function(h){obs.observe(h);});
+  }
+})();
+</script>
+</body>
+</html>

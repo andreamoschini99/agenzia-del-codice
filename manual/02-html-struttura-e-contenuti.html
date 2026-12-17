@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTML: struttura e contenuti</title>
+<style>
+:root{
+  --bg:#fbfaf7;--surface:#ffffff;--text:#1f2328;--muted:#5b6270;--border:#e3e0d8;--accent:#2f5fb3;
+  --code-bg:#f4f2ec;--code-text:#24292f;--inline-code:#efece4;
+  --t-com:#6a737d;--t-str:#0a7a3e;--t-kw:#8250df;--t-num:#b35900;
+  --b-corso:#2f5fb3;--b-corso-bg:#eef3fc;
+  --b-approf:#6b5bb5;--b-approf-bg:#f3f1fb;
+  --b-corr:#b4471c;--b-corr-bg:#fdf1ec;
+  --b-fonti:#8a6d00;--b-fonti-bg:#fbf6e3;
+  --b-gen:#5b6270;--b-gen-bg:#f1f2f4;
+  --shadow:0 1px 2px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15171b;--surface:#1c1f24;--text:#e6e6e6;--muted:#a3a9b4;--border:#2e333b;--accent:#7fa7ff;
+    --code-bg:#20242b;--code-text:#e1e4e8;--inline-code:#2a2f37;
+    --t-com:#8b949e;--t-str:#7ee2a8;--t-kw:#d2a8ff;--t-num:#ffb86b;
+    --b-corso:#7fa7ff;--b-corso-bg:#1b2436;
+    --b-approf:#b4a6ff;--b-approf-bg:#221f33;
+    --b-corr:#ff9a73;--b-corr-bg:#33211b;
+    --b-fonti:#e6c35c;--b-fonti-bg:#2d2817;
+    --b-gen:#a3a9b4;--b-gen-bg:#24272c;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15171b;--surface:#1c1f24;--text:#e6e6e6;--muted:#a3a9b4;--border:#2e333b;--accent:#7fa7ff;
+  --code-bg:#20242b;--code-text:#e1e4e8;--inline-code:#2a2f37;
+  --t-com:#8b949e;--t-str:#7ee2a8;--t-kw:#d2a8ff;--t-num:#ffb86b;
+  --b-corso:#7fa7ff;--b-corso-bg:#1b2436;
+  --b-approf:#b4a6ff;--b-approf-bg:#221f33;
+  --b-corr:#ff9a73;--b-corr-bg:#33211b;
+  --b-fonti:#e6c35c;--b-fonti-bg:#2d2817;
+  --b-gen:#a3a9b4;--b-gen-bg:#24272c;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.65 Charter,"Iowan Old Style",Georgia,"Times New Roman",serif}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);max-width:1180px;margin:0 auto;gap:40px;padding:0 24px}
+nav.toc{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:28px 0;
+  font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+nav.toc .toc-title{font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-size:12px;margin:0 0 10px}
+nav.toc ol{list-style:none;margin:0;padding:0}
+nav.toc a{display:block;padding:5px 10px;border-left:2px solid transparent;color:var(--muted);text-decoration:none;border-radius:0 6px 6px 0}
+nav.toc a:hover{color:var(--text);background:var(--surface)}
+nav.toc a.active{color:var(--accent);border-left-color:var(--accent);background:var(--surface)}
+nav.toc code{font-size:.92em;background:none;padding:0}
+.toc-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.toc-tools button{font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:6px 10px;border-radius:6px;
+  border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+.toc-tools button:hover{border-color:var(--accent)}
+main{min-width:0;padding:28px 0 80px;max-width:780px}
+h1{font-size:2.1rem;line-height:1.2;margin:.3em 0 .4em}
+h2{font-size:1.55rem;line-height:1.25;margin:2.2em 0 .6em;padding-top:.4em;border-top:1px solid var(--border)}
+h3{font-size:1.2rem;margin:1.8em 0 .5em}
+h1,h2,h3,h4{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:-.01em}
+hr{border:0;border-top:1px solid var(--border);margin:2em 0}
+h2+hr,hr+h2{border-top:0}
+a{color:var(--accent)}
+p,li{hyphens:auto}
+ul,ol{padding-left:1.4em}
+li{margin:.25em 0}
+strong{font-weight:650}
+code{font:.86em/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--inline-code);padding:.1em .35em;border-radius:4px;hyphens:none;-webkit-hyphens:none}
+p code,li code,blockquote code,summary code,h1 code,h2 code,h3 code,h4 code{overflow-wrap:anywhere}
+.table-wrap{overflow-x:auto;margin:1em 0;border:1px solid var(--border);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+th,td{padding:8px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--border)}
+th{background:var(--code-bg);font-weight:600}
+tr:last-child td{border-bottom:0}
+figure.code{margin:1em 0;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--code-bg)}
+figure.code figcaption{display:flex;justify-content:space-between;align-items:center;padding:4px 10px;
+  font:12px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--muted);border-bottom:1px solid var(--border)}
+figure.code .copy{font:inherit;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:5px;padding:2px 8px;cursor:pointer}
+figure.code .copy:hover{color:var(--text)}
+pre{margin:0;padding:12px 0;overflow-x:auto;color:var(--code-text)}
+pre code{display:block;background:none;padding:0;font-size:14px;line-height:1.55;counter-reset:ln}
+pre .ln{display:block;padding:0 16px;white-space:pre}
+figure.numbered pre .ln{padding-left:0}
+figure.numbered pre .ln::before{counter-increment:ln;content:counter(ln);display:inline-block;width:3.2em;padding-right:1em;
+  margin-right:.2em;text-align:right;color:var(--t-com);opacity:.7;user-select:none;-webkit-user-select:none}
+.t-com{color:var(--t-com);font-style:italic}.t-str{color:var(--t-str)}.t-kw{color:var(--t-kw)}.t-num{color:var(--t-num)}
+.box,blockquote{margin:1.3em 0;padding:12px 18px;border-radius:8px;border-left:4px solid var(--border);background:var(--surface);box-shadow:var(--shadow)}
+.box>:last-child,blockquote>:last-child{margin-bottom:0}
+.box>p:first-of-type{margin-top:.3em}
+.box-label{font:600 12px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;text-transform:uppercase;letter-spacing:.07em;margin:4px 0 6px}
+.box-corso{border-left-color:var(--b-corso);background:var(--b-corso-bg)}.box-corso .box-label{color:var(--b-corso)}
+.box-approfondimento{border-left-color:var(--b-approf);background:var(--b-approf-bg)}.box-approfondimento .box-label{color:var(--b-approf)}
+.box-correzione{border-left-color:var(--b-corr);background:var(--b-corr-bg)}.box-correzione .box-label{color:var(--b-corr)}
+.box-fonti{border-left-color:var(--b-fonti);background:var(--b-fonti-bg)}.box-fonti .box-label{color:var(--b-fonti)}
+.box-generato{border-left-color:var(--b-gen);background:var(--b-gen-bg)}.box-generato .box-label{color:var(--b-gen)}
+.box figure.code{background:var(--surface)}
+details{margin:1em 0;border:1px solid var(--border);border-radius:8px;background:var(--surface);padding:0 16px}
+details>summary{cursor:pointer;padding:10px 0;font:600 15px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--accent)}
+details[open]>summary{border-bottom:1px solid var(--border);margin-bottom:.6em}
+details[open]{padding-bottom:8px}
+.doc-meta{color:var(--muted);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;border-top:1px solid var(--border);margin-top:4em;padding-top:1em}
+.toc-toggle{display:none;font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:6px 10px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+.nav-ui{font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.home-link{display:inline-block;margin:0 0 12px;color:var(--accent);text-decoration:none;font-weight:600}
+.home-link:hover{text-decoration:underline}
+.jump{display:block;width:100%;margin:0 0 18px;padding:6px 8px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.chap-top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;margin:0 0 18px;padding-bottom:10px;border-bottom:1px solid var(--border);color:var(--muted)}
+.chap-top a{color:var(--accent);text-decoration:none}.chap-top a:hover{text-decoration:underline}
+.chap-pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:3em 0 0}
+.chap-pager a{display:block;padding:14px 16px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);text-decoration:none}
+.chap-pager a:hover{border-color:var(--accent)}
+.chap-pager small{display:block;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-size:11.5px;margin-bottom:3px}
+.chap-pager .next{text-align:right;grid-column:2}
+.chap-pager .home{grid-column:1 / -1;text-align:center}
+.idx-part{margin:2.2em 0 .6em}
+.idx-list{list-style:none;margin:0;padding:0}
+.idx-list li{margin:0 0 10px}
+.idx-list a,.idx-list .todo{display:grid;grid-template-columns:3.2em 1fr;gap:4px 10px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);text-decoration:none}
+.idx-list a:hover{border-color:var(--accent)}
+.idx-list .num{font-weight:700;color:var(--accent);font-size:1.15em}
+.idx-list .t{font-weight:600}
+.idx-list .meta{grid-column:2;color:var(--muted);font-size:13px}
+.idx-list .todo{opacity:.65}
+.idx-tools{display:flex;gap:8px;margin:0 0 1em}
+.idx-tools button{font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:6px 10px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+@media (max-width:560px){.chap-pager{grid-template-columns:1fr}.chap-pager .next{grid-column:1}}
+@media (max-width:900px){
+  .layout{display:block;padding:0 16px}
+  nav.toc{position:static;max-height:none;padding:16px 0 0}
+  nav.toc ol{display:none}
+  nav.toc.open ol{display:block}
+  .toc-toggle{display:inline-block}
+  body{font-size:16.5px}
+  h1{font-size:1.7rem}
+}
+@media print{
+  nav.toc{display:none}.layout{display:block}
+  details{border:0;padding:0}details>summary{display:none}
+  figure.code .copy{display:none}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc" aria-label="Indice del capitolo">
+  <div class="nav-ui"><a class="home-link" href="index.html">← Indice del manuale</a>
+  <label class="toc-title" for="vai-capitolo">Vai al capitolo</label>
+  <select class="jump" id="vai-capitolo"><option value="01-web-e-ambiente-di-lavoro.html">1. Come funziona il web e l&#x27;ambiente di lavoro</option><option value="02-html-struttura-e-contenuti.html" selected>2. HTML: struttura e contenuti</option><option value="03-git-e-github.html">3. Git e GitHub</option><option value="04-css-basi-e-box-model.html">4. Basi di CSS e box model</option><option value="05-css-proprieta-comuni-e-position.html">5. Proprietà comuni e position</option><option value="06-css-selettori-ereditarieta-specificita.html">6. Selettori avanzati, ereditarietà e specificità</option><option value="07-css-flexbox.html">7. Flexbox</option><option value="08-css-layout-container-e-colonne.html">8. Layout: container e incolonnamento</option><option value="09-css-media-query.html">9. Media query e responsive design</option><option value="10-css-grid.html">10. CSS Grid: la griglia</option><option value="11-css-grid-aree-e-responsive.html">11. CSS Grid: nomi, aree e responsive</option><option value="12-css-bootstrap-e-tailwind.html">12. Framework CSS: Bootstrap e Tailwind</option><option value="13-ai-concetti-e-uso-critico.html">13. Intelligenza artificiale: concetti e uso critico</option><option value="14-prompt-design-e-vibe-coding.html">14. Prompt design e vibe coding</option><option value="15-ai-ide-mcp-e-skill.html">15. L&#x27;AI nell&#x27;IDE e nel design: agenti, MCP e skill</option><option value="16-js-variabili-e-tipi.html">16. Primi passi in JavaScript: come ragiona un computer, variabili e tipi</option><option value="17-js-condizioni-e-dati-utente.html">17. Condizioni, confronti e dati dall&#x27;utente</option><option value="18-js-cicli-for-e-while.html">18. I cicli: for, while e do / while</option><option value="19-js-array.html">19. Gli array</option><option value="20-js-funzioni.html">20. Le funzioni</option><option value="21-js-scope-e-arrow-function.html">21. Scope e arrow function</option><option value="22-js-metodi-degli-array.html">22. I metodi degli array</option><option value="23-js-dom-selezionare-e-modificare.html">23. Selezionare e modificare il DOM</option><option value="24-js-dom-liste-e-form.html">24. Liste e form nel DOM</option><option value="25-js-oggetti.html">25. Gli oggetti</option><option value="26-js-oggetti-scorciatoie.html">26. Oggetti parte 2: scorciatoie, destructuring, spread e rest</option><option value="27-js-localstorage.html">27. Il localStorage: la memoria del browser</option><option value="28-js-http-ajax-api.html">28. HTTP, chiamate AJAX e API</option><option value="29-js-timing-functions-e-async-await.html">29. Timing functions, try/catch e async/await</option><option value="30-ai-custom-agent-e-richiesta-llm.html">30. Custom Agent e prima richiesta a un LLM</option><option value="31-ai-boolzapp-e-gestione-errori.html">31. Boolzapp AI e la gestione degli errori</option><option value="32-node-pnpm-e-package-json.html">32. Node, pnpm e il package.json</option><option value="33-react-vite-componenti-e-jsx.html">33. React: Vite, i componenti e il JSX</option></select></div>
+  <p class="toc-title">Indice del capitolo</p>
+  <button type="button" class="toc-toggle toc-tools-btn" id="indice">Mostra/nascondi indice</button>
+  <ol><li><a href="#come-leggere-questo-capitolo">Come leggere questo capitolo</a></li><li><a href="#obiettivi-del-capitolo">Obiettivi del capitolo</a></li><li><a href="#21-la-struttura-di-un-documento-html">2.1 La struttura di un documento HTML</a></li><li><a href="#22-tag-e-attributi">2.2 Tag e attributi</a></li><li><a href="#23-titoli-paragrafi-liste-link-e-immagini">2.3 Titoli, paragrafi, liste, link e immagini</a></li><li><a href="#24-i-tag-semantici-di-struttura">2.4 I tag semantici di struttura</a></li><li><a href="#25-elementi-block-e-inline">2.5 Elementi block e inline</a></li><li><a href="#26-percorsi-link-tra-pagine-e-immagini">2.6 Percorsi, link tra pagine e immagini</a></li><li><a href="#27-emmet-scrivere-html-più-in-fretta">2.7 Emmet: scrivere HTML più in fretta</a></li><li><a href="#28-errori-comuni">2.8 Errori comuni</a></li><li><a href="#29-esercizi">2.9 Esercizi</a></li><li><a href="#210-domande-di-verifica">2.10 Domande di verifica</a></li><li><a href="#211-riepilogo">2.11 Riepilogo</a></li><li><a href="#fonti-e-tracciabilità-del-capitolo">Fonti e tracciabilità del capitolo</a></li></ol>
+  <div class="toc-tools">
+    <button type="button" id="soluzioni" data-open="0">Apri le soluzioni</button>
+    <button type="button" id="tema">Chiaro/scuro</button>
+  </div>
+</nav>
+<main>
+<div class="chap-top nav-ui"><span>Capitolo 2 di 33</span><span><a href="01-web-e-ambiente-di-lavoro.html" rel="prev">← Cap. 1</a> · <a href="index.html">Indice del manuale</a> · <a href="03-git-e-github.html" rel="next">Cap. 3 →</a></span></div>
+<h1 id="capitolo-2-html-struttura-e-contenuti">Capitolo 2. HTML: struttura e contenuti</h1>
+<p><strong>Parte I · Fondamenta</strong> · Lezione di giovedì 22/10/2026, "Basi HTML"</p>
+<hr>
+<aside class="box box-generato"><div class="box-label"><span aria-hidden="true">🤖</span> Generato</div><p><strong>Questo capitolo non si basa su una dispensa del corso.</strong> Per la lezione del 22/10 il sito del corso non ha pubblicato materiali. Il testo è costruito su:</p>
+<ul><li>i <strong>sette punti</strong> che <code>argomenti.md</code> elenca per questa lezione (l'unica traccia di cosa è stato fatto in aula);</li><li>la <strong>dispensa integrativa generata</strong> <code>_integrazioni/2026-10-22/dispensa__basi-html.md</code>, scritta da Claude a partire da quei punti. <strong>Non è materiale del corso.</strong></li></ul>
+<p>L'HTML però ricompare in tutte le lezioni successive. Dove le dispense del corso (CSS, media query, JavaScript) dicono qualcosa sugli stessi argomenti, lo riporto in un riquadro 📘 DAL CORSO con la fonte precisa. <strong>Confronta il capitolo con i tuoi appunti del 22/10: dove dicono cose diverse, valgono i tuoi appunti.</strong></p></aside>
+<h2 id="come-leggere-questo-capitolo">Come leggere questo capitolo</h2>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Contenuto preso dai materiali del corso, con la fonte precisa.</p></aside>
+<aside class="box box-generato"><div class="box-label"><span aria-hidden="true">🤖</span> Generato</div><p>Contenuto della dispensa integrativa generata. In questo capitolo <strong>tutto il testo normale</strong> appartiene a questa categoria, anche fuori dai riquadri.</p></aside>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Informazioni aggiunte da chi ha scritto il manuale, oltre alla dispensa integrativa.</p></aside>
+<aside class="box box-fonti"><div class="box-label"><span aria-hidden="true">⚖️</span> Fonti diverse</div><p>Due fonti dicono cose diverse: il riquadro le riporta tutte e due.</p></aside>
+<p>Nelle liste di definizioni il segno <strong>(+)</strong> indica una definizione aggiunta dal manuale.</p>
+<p><strong>Sigle delle fonti</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Sigla</th><th>File</th><th>Cos'è</th></tr></thead><tbody><tr><td><strong>A</strong></td><td><code>extracted-content/_sito/argomenti.md</code></td><td>Argomenti per data, scritti dall'autore del sito (fonte secondaria)</td></tr><tr><td><strong>G</strong></td><td><code>extracted-content/_integrazioni/2026-10-22/dispensa__basi-html.md</code></td><td>Dispensa integrativa <strong>generata</strong> (7 capitoli interni, G §1…G §7)</td></tr><tr><td><strong>D24</strong></td><td><code>extracted-content/2026-10-24/dispensa__css-intro.md</code></td><td>Dispensa del corso "Basi di CSS e box model"</td></tr><tr><td><strong>D03</strong></td><td><code>extracted-content/2026-11-03/dispensa__css-layout.md</code></td><td>Dispensa del corso "Layout: container e incolonnamento"</td></tr><tr><td><strong>D05</strong></td><td><code>extracted-content/2026-11-05/dispensa__css-media-query.md</code></td><td>Dispensa del corso "Media query"</td></tr><tr><td><strong>D12</strong></td><td><code>extracted-content/2026-11-12/dispensa__ai-design-mcp.md</code></td><td>Dispensa del corso "AI per il design: MCP e skill"</td></tr><tr><td><strong>D14</strong></td><td><code>extracted-content/2026-11-14/dispensa__js-variabili.md</code></td><td>Dispensa del corso "Primi passi in JavaScript"</td></tr></tbody></table></div>
+<p><strong>Argomenti della lezione secondo A (22/10):</strong></p>
+<ol><li>struttura del documento: doctype, html, head, body, title, meta charset e viewport;</li><li>tag e attributi (universali come id e class, specifici come href e src);</li><li>titoli h1-h6, paragrafi, liste ul/ol/li, link a, immagini img con alt;</li><li>tag semantici di struttura: header, main, section, footer, div;</li><li>elementi block e inline;</li><li>percorsi relativi, link tra due pagine, immagini locali e remote;</li><li>Emmet.</li></ol>
+<hr>
+<h2 id="obiettivi-del-capitolo">Obiettivi del capitolo</h2>
+<p>Alla fine del capitolo sarai in grado di:</p>
+<ol><li>scrivere lo <strong>scheletro</strong> di una pagina HTML e spiegare a cosa serve ogni riga;</li><li>distinguere <strong>tag</strong>, <strong>elemento</strong> e <strong>attributo</strong>, e gli attributi <strong>universali</strong> da quelli <strong>specifici</strong>;</li><li>usare titoli, paragrafi, liste, link e immagini (con un <code>alt</code> sensato);</li><li>organizzare una pagina con i <strong>tag semantici</strong> <code>header</code>, <code>main</code>, <code>section</code>, <code>footer</code> e sapere quando serve un <code>div</code>;</li><li>prevedere se un elemento va a capo (<strong>block</strong>) o resta nella riga (<strong>inline</strong>);</li><li>scrivere <strong>percorsi relativi</strong> corretti per collegare pagine, immagini e file, anche tra cartelle diverse;</li><li>usare <strong>Emmet</strong> per scrivere HTML più in fretta.</li></ol>
+<p><strong>Cosa serve sapere prima:</strong> il capitolo 1 (client e server, il ruolo dell'HTML, l'editor e Live Server).</p>
+<hr>
+<h2 id="21-la-struttura-di-un-documento-html">2.1 La struttura di un documento HTML</h2>
+<p><strong>Fonti:</strong> A punto 1; G §1; D05 (meta viewport); D24 ed D14 (esempi di pagine complete).</p>
+<aside class="box box-generato"><div class="box-label"><span aria-hidden="true">🤖</span> Generato</div><p>L'<strong>HTML</strong> (<em>HyperText Markup Language</em>) descrive la <strong>struttura</strong> di una pagina. Ogni pagina ha sempre la stessa impalcatura: un documento con una parte invisibile, l'<code>&lt;head&gt;</code>, che contiene informazioni sulla pagina, e una parte visibile, il <code>&lt;body&gt;</code>. (G §1)</p></aside>
+<h3 id="lo-scheletro-minimo">Lo scheletro minimo</h3>
+<figure class="code numbered"><figcaption><span>HTML</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&lt;<span class="t-kw">!DOCTYPE</span> html&gt;</span><span class="ln">&lt;<span class="t-kw">html</span> lang=&quot;it&quot;&gt;</span><span class="ln">&lt;<span class="t-kw">head</span>&gt;</span><span class="ln">    &lt;<span class="t-kw">meta</span> charset=&quot;UTF-8&quot;&gt;</span><span class="ln">    &lt;<span class="t-kw">meta</span> name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;</span><span class="ln">    &lt;<span class="t-kw">title</span>&gt;Il titolo della scheda&lt;/<span class="t-kw">title</span>&gt;</span><span class="ln">&lt;/<span class="t-kw">head</span>&gt;</span><span class="ln">&lt;<span class="t-kw">body</span>&gt;</span><span class="ln">    <span class="t-com">&lt;<span class="t-kw">!--</span> qui va tutto ciò che si vede nella pagina --&gt;</span></span><span class="ln">&lt;/<span class="t-kw">body</span>&gt;</span><span class="ln">&lt;/<span class="t-kw">html</span>&gt;</span></code></pre></figure>
+<p>Riga per riga:</p>
+<ul><li><strong>riga 1</strong> <code>&lt;!DOCTYPE html&gt;</code>: dice al browser che il documento è scritto in <strong>HTML moderno</strong>. Va sempre per prima.</li><li><strong>riga 2</strong> <code>&lt;html lang="it"&gt;</code>: l'elemento che contiene <strong>l'intero documento</strong>. L'attributo <code>lang</code> indica la lingua della pagina (<code>it</code> = italiano).</li><li><strong>riga 3</strong> <code>&lt;head&gt;</code>: si apre la parte con le <strong>informazioni sulla pagina</strong>, che non compaiono nel corpo.</li><li><strong>riga 4</strong> <code>&lt;meta charset="UTF-8"&gt;</code>: la <strong>codifica dei caratteri</strong>; serve a mostrare correttamente lettere accentate e simboli.</li><li><strong>riga 5</strong> <code>&lt;meta name="viewport" ...&gt;</code>: dice ai telefoni di usare la <strong>larghezza reale</strong> dello schermo (indispensabile per le pagine adatte al mobile).</li><li><strong>riga 6</strong> <code>&lt;title&gt;</code>: il titolo che si legge nella <strong>scheda</strong> del browser.</li><li><strong>riga 7</strong> <code>&lt;/head&gt;</code>: si chiude la testa.</li><li><strong>riga 8</strong> <code>&lt;body&gt;</code>: si apre il <strong>corpo</strong>: tutto ciò che l'utente vede.</li><li><strong>riga 9</strong>: un <strong>commento HTML</strong> (<code>&lt;!-- ... --&gt;</code>): il browser non lo mostra.</li><li><strong>righe 10-11</strong>: si chiudono <code>body</code> e <code>html</code>.</li></ul>
+<p>Nota il <strong>rientro</strong> (le righe spostate a destra): non cambia nulla per il browser, ma mostra a colpo d'occhio cosa sta dentro cosa. <code>head</code> e <code>body</code> stanno dentro <code>html</code>; <code>meta</code> e <code>title</code> dentro <code>head</code>.</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p><strong>Il meta viewport</strong> (D05, capitolo "Il meta viewport"). "Questa riga nel <code>head</code> dice al telefono di usare la sua larghezza vera." Senza, il browser del telefono "fa finta di essere uno schermo da <strong>circa 980px</strong>: impagina lì e poi rimpicciolisce tutto per farlo entrare". I due pezzi del valore:</p>
+<ul><li><code>width=device-width</code>: impagina alla larghezza vera del dispositivo;</li><li><code>initial-scale=1.0</code>: all'apertura non applicare nessuno zoom.</li></ul>
+<p>"Non devi ricordarla a memoria: quando in un file HTML vuoto scrivi <code>!</code> e premi Tab, <strong>Emmet la mette già</strong>." Sul computer la riga non cambia niente: l'errore si vede solo su un telefono vero o con la barra degli strumenti dispositivo. Ne riparlerai nel capitolo 9.</p></aside>
+<aside class="box box-fonti"><div class="box-label"><span aria-hidden="true">⚖️</span> Fonti diverse</div><p>Alcuni esempi delle dispense del corso (per esempio D24, "Basi di CSS", e D14, "Primi passi in JavaScript") mostrano pagine <strong>senza</strong> il meta viewport: hanno solo <code>charset</code> e <code>title</code>. Non è un errore per quegli esempi, che si guardano sul computer. La regola di D05 è chiara: per le pagine vere la riga va messa sempre, ed Emmet la inserisce da solo.</p></aside>
+<h3 id="testa-e-corpo-a-confronto">Testa e corpo a confronto</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th><code>&lt;head&gt;</code></th><th><code>&lt;body&gt;</code></th></tr></thead><tbody><tr><td>Si vede nella pagina?</td><td>No</td><td>Sì</td></tr><tr><td>Cosa contiene</td><td>Informazioni sulla pagina: codifica, viewport, titolo della scheda, collegamenti ai fogli di stile</td><td>Tutto il contenuto: titoli, testi, immagini, link</td></tr><tr><td>Esempi di tag</td><td><code>meta</code>, <code>title</code>, <code>link</code> (capitolo 4), <code>style</code> (capitolo 4)</td><td><code>h1</code>, <code>p</code>, <code>img</code>, <code>header</code>, <code>main</code>… e <code>script</code> in fondo (capitolo 16)</td></tr></tbody></table></div>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p><code>UTF-8</code> è la codifica dei caratteri usata quasi ovunque sul web: comprende le lettere di tutte le lingue, le accentate e gli emoji. Se la riga <code>charset</code> manca, su alcuni sistemi le lettere accentate compaiono come simboli strani (per esempio <code>Ã¨</code> al posto di <code>è</code>).</p></aside>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>HTML</strong>: il linguaggio che descrive la struttura e il contenuto di una pagina.</li><li><strong>Doctype</strong>: la prima riga, <code>&lt;!DOCTYPE html&gt;</code>, che dichiara HTML moderno.</li><li><strong><code>&lt;html&gt;</code></strong>: l'elemento che contiene tutto il documento; con <code>lang</code> indica la lingua.</li><li><strong><code>&lt;head&gt;</code></strong>: la parte con le informazioni sulla pagina, non visibile.</li><li><strong><code>&lt;body&gt;</code></strong>: la parte visibile della pagina.</li><li><strong><code>&lt;title&gt;</code></strong>: il titolo che compare nella scheda del browser.</li><li><strong>Codifica dei caratteri (charset)</strong>: il modo in cui i caratteri vengono salvati nel file; nel corso <code>UTF-8</code>.</li><li><strong>Meta viewport</strong>: la riga che fa usare al telefono la sua larghezza reale.</li><li><strong>Commento HTML</strong>: testo tra <code>&lt;!--</code> e <code>--&gt;</code> che il browser non mostra.</li><li><strong>Rientro (indentazione)</strong> (+): lo spazio a inizio riga che mostra cosa è contenuto in cosa.</li></ul>
+<hr>
+<h2 id="22-tag-e-attributi">2.2 Tag e attributi</h2>
+<p><strong>Fonti:</strong> A punto 2; G §2.</p>
+<aside class="box box-generato"><div class="box-label"><span aria-hidden="true">🤖</span> Generato</div><p>Un <strong>tag</strong> è un'istruzione scritta tra parentesi angolari che dice al browser di che tipo è un elemento. Quasi tutti hanno un tag di <strong>apertura</strong> e uno di <strong>chiusura</strong>: <code>&lt;p&gt;testo&lt;/p&gt;</code>. Un <strong>attributo</strong> è un'informazione aggiuntiva scritta nel tag di apertura, nella forma <code>nome="valore"</code>. (G §2)</p></aside>
+<p>Anatomia di un elemento:</p>
+<figure class="code numbered"><figcaption><span>Testo</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln"> tag di apertura      contenuto       tag di chiusura</span><span class="ln">┌──────────────────┐┌─────────────┐┌───┐</span><span class="ln">&lt;p class=&quot;nota&quot;&gt;     Ciao a tutti    &lt;/p&gt;</span><span class="ln">   └─────┬─────┘</span><span class="ln">     attributo</span><span class="ln">  (nome=&quot;valore&quot;)</span></code></pre></figure>
+<ul><li>Il <strong>tag di chiusura</strong> ha una barra <code>/</code> prima del nome.</li><li>Tutto l'insieme (apertura + contenuto + chiusura) si chiama <strong>elemento</strong>.</li><li>Gli attributi stanno <strong>solo nel tag di apertura</strong>, separati da spazi; il valore va tra virgolette.</li></ul>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Alcuni elementi non hanno contenuto e quindi <strong>non hanno tag di chiusura</strong>: si chiamano elementi <em>vuoti</em> (in inglese <em>void</em>). Quelli che incontri nel corso sono <code>&lt;meta&gt;</code>, <code>&lt;link&gt;</code> (capitolo 4), <code>&lt;img&gt;</code> e <code>&lt;br&gt;</code> (va a capo). Potresti vederli scritti anche come <code>&lt;img ... /&gt;</code>, con la barra finale: è una scrittura più vecchia, che il browser accetta, ma non serve.</p></aside>
+<h3 id="attributi-universali-e-specifici">Attributi universali e specifici</h3>
+<p>Gli attributi si dividono in due gruppi (G §2):</p>
+<div class="table-wrap"><table><thead><tr><th>Gruppo</th><th>Si usano su</th><th>Esempi</th><th>A cosa servono</th></tr></thead><tbody><tr><td><strong>Universali</strong></td><td>Qualsiasi tag</td><td><code>id</code>, <code>class</code></td><td><code>id</code>: un nome <strong>unico</strong> per un elemento. <code>class</code>: un nome di <strong>gruppo</strong>, che più elementi possono condividere.</td></tr><tr><td><strong>Specifici</strong></td><td>Solo certi tag</td><td><code>href</code> (per <code>&lt;a&gt;</code>), <code>src</code> (per <code>&lt;img&gt;</code>), <code>alt</code> (per <code>&lt;img&gt;</code>)</td><td><code>href</code>: l'indirizzo di un link. <code>src</code>: la sorgente di un'immagine. <code>alt</code>: la descrizione dell'immagine.</td></tr></tbody></table></div>
+<figure class="code numbered"><figcaption><span>HTML</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&lt;<span class="t-kw">p</span> id=&quot;intro&quot; class=&quot;evidenziato&quot;&gt;Un paragrafo con due attributi universali.&lt;/<span class="t-kw">p</span>&gt;</span><span class="ln"> </span><span class="ln">&lt;<span class="t-kw">a</span> href=&quot;https://example.com&quot;&gt;Un link con l&#x27;attributo href&lt;/<span class="t-kw">a</span>&gt;</span><span class="ln"> </span><span class="ln">&lt;<span class="t-kw">img</span> src=&quot;foto.jpg&quot; alt=&quot;Una foto di prova&quot;&gt;</span></code></pre></figure>
+<p>Riga per riga:</p>
+<ul><li><strong>riga 1</strong>: un paragrafo con <code>id="intro"</code> (unico nella pagina) e <code>class="evidenziato"</code> (riutilizzabile).</li><li><strong>riga 3</strong>: un link: <code>href</code> contiene l'indirizzo a cui porta; il testo tra i tag è la parte cliccabile.</li><li><strong>riga 5</strong>: un'immagine: <code>src</code> dice quale file mostrare, <code>alt</code> la descrive a parole. Niente tag di chiusura.</li></ul>
+<p><strong>L'<code>id</code> deve essere unico</strong> nella pagina; <strong>la <code>class</code> può essere ripetuta</strong> su più elementi (G §2).</p>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Un elemento può avere <strong>più classi</strong>, separate da uno spazio: <code>class="card evidenziata"</code> sono due classi, <code>card</code> ed <code>evidenziata</code>. Le classi diventeranno fondamentali nel CSS (capitolo 4), dove servono a dare lo stesso stile a tanti elementi. I nomi di classi e id non possono contenere spazi; per i nomi composti si usa di solito il trattino (<code>card-prezzo</code>).</p></aside>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Negli esempi delle dispense CSS le classi si scrivono in minuscolo e con il trattino quando servono più parole, per esempio <code>class="card-deck"</code> (D03) o <code>class="etichetta"</code> (D24). In JavaScript, invece, i nomi delle <strong>variabili</strong> sono in camelCase (D14): sono due convenzioni diverse per due cose diverse.</p></aside>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>Tag</strong>: un'istruzione tra parentesi angolari (<code>&lt;p&gt;</code>) che indica il tipo di elemento.</li><li><strong>Tag di apertura / di chiusura</strong>: <code>&lt;p&gt;</code> e <code>&lt;/p&gt;</code>; la chiusura ha la barra.</li><li><strong>Elemento</strong> (+): l'insieme di tag di apertura, contenuto e tag di chiusura.</li><li><strong>Elemento vuoto</strong> (+): un elemento senza contenuto e senza chiusura (<code>img</code>, <code>meta</code>, <code>link</code>, <code>br</code>).</li><li><strong>Attributo</strong>: un'informazione in più nel tag di apertura, nella forma <code>nome="valore"</code>.</li><li><strong>Attributo universale</strong>: valido su qualsiasi tag (<code>id</code>, <code>class</code>).</li><li><strong>Attributo specifico</strong>: valido solo su certi tag (<code>href</code>, <code>src</code>, <code>alt</code>).</li><li><strong><code>id</code></strong>: nome unico di un elemento. <strong><code>class</code></strong>: nome di gruppo, ripetibile.</li></ul>
+<hr>
+<h2 id="23-titoli-paragrafi-liste-link-e-immagini">2.3 Titoli, paragrafi, liste, link e immagini</h2>
+<p><strong>Fonti:</strong> A punto 3; G §3; D12 (alt).</p>
+<aside class="box box-generato"><div class="box-label"><span aria-hidden="true">🤖</span> Generato</div><p>I tag di base per i contenuti sono pochi: i <strong>titoli</strong> da <code>&lt;h1&gt;</code> a <code>&lt;h6&gt;</code>, i <strong>paragrafi</strong> <code>&lt;p&gt;</code>, le <strong>liste</strong> <code>&lt;ul&gt;</code>, <code>&lt;ol&gt;</code> e <code>&lt;li&gt;</code>, i <strong>link</strong> <code>&lt;a&gt;</code> e le <strong>immagini</strong> <code>&lt;img&gt;</code>. (G §3)</p></aside>
+<div class="table-wrap"><table><thead><tr><th>Tag</th><th>Cos'è</th><th>Regole d'uso (G §3)</th></tr></thead><tbody><tr><td><code>&lt;h1&gt;</code>…<code>&lt;h6&gt;</code></td><td>Titoli</td><td><code>h1</code> è il più importante, <code>h6</code> il meno. Di solito c'è <strong>un solo <code>h1</code></strong> per pagina e i livelli si usano <strong>in ordine</strong>, senza saltarne.</td></tr><tr><td><code>&lt;p&gt;</code></td><td>Paragrafo</td><td>Contiene un blocco di testo.</td></tr><tr><td><code>&lt;ul&gt;</code> + <code>&lt;li&gt;</code></td><td>Lista puntata (<em>unordered list</em>)</td><td>Ogni voce dentro un <code>&lt;li&gt;</code>.</td></tr><tr><td><code>&lt;ol&gt;</code> + <code>&lt;li&gt;</code></td><td>Lista numerata (<em>ordered list</em>)</td><td>Ogni voce dentro un <code>&lt;li&gt;</code>; i numeri li mette il browser.</td></tr><tr><td><code>&lt;a href="..."&gt;</code></td><td>Link</td><td>Il testo tra i tag è cliccabile.</td></tr><tr><td><code>&lt;img src="..." alt="..."&gt;</code></td><td>Immagine</td><td><code>alt</code> descrive l'immagine; nessun tag di chiusura.</td></tr></tbody></table></div>
+<h3 id="esempio">Esempio</h3>
+<figure class="code numbered"><figcaption><span>HTML</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&lt;<span class="t-kw">h1</span>&gt;Il mio sito&lt;/<span class="t-kw">h1</span>&gt;</span><span class="ln">&lt;<span class="t-kw">h2</span>&gt;Cosa so fare&lt;/<span class="t-kw">h2</span>&gt;</span><span class="ln"> </span><span class="ln">&lt;<span class="t-kw">p</span>&gt;Sto imparando a costruire pagine web.&lt;/<span class="t-kw">p</span>&gt;</span><span class="ln"> </span><span class="ln">&lt;<span class="t-kw">ul</span>&gt;</span><span class="ln">    &lt;<span class="t-kw">li</span>&gt;HTML&lt;/<span class="t-kw">li</span>&gt;</span><span class="ln">    &lt;<span class="t-kw">li</span>&gt;CSS&lt;/<span class="t-kw">li</span>&gt;</span><span class="ln">&lt;/<span class="t-kw">ul</span>&gt;</span><span class="ln"> </span><span class="ln">&lt;<span class="t-kw">ol</span>&gt;</span><span class="ln">    &lt;<span class="t-kw">li</span>&gt;Impara l&#x27;HTML&lt;/<span class="t-kw">li</span>&gt;</span><span class="ln">    &lt;<span class="t-kw">li</span>&gt;Impara il CSS&lt;/<span class="t-kw">li</span>&gt;</span><span class="ln">&lt;/<span class="t-kw">ol</span>&gt;</span><span class="ln"> </span><span class="ln">&lt;<span class="t-kw">a</span> href=&quot;https://example.com&quot;&gt;Visita un sito&lt;/<span class="t-kw">a</span>&gt;</span><span class="ln">&lt;<span class="t-kw">img</span> src=&quot;foto.jpg&quot; alt=&quot;Il mio gatto che dorme&quot;&gt;</span></code></pre></figure>
+<p>Riga per riga:</p>
+<ul><li><strong>righe 1-2</strong>: il titolo principale (<code>h1</code>) e un sottotitolo (<code>h2</code>): il livello 2 viene dopo l'1, senza salti.</li><li><strong>riga 4</strong>: un paragrafo.</li><li><strong>righe 6-9</strong>: una lista puntata: <code>ul</code> contiene due <code>li</code>. Il browser mette un pallino davanti a ogni voce.</li><li><strong>righe 11-14</strong>: una lista numerata: <code>ol</code> contiene due <code>li</code>. Il browser scrive 1. e 2. da solo.</li><li><strong>riga 16</strong>: un link verso un sito esterno (indirizzo completo, sezione 2.6).</li><li><strong>riga 17</strong>: un'immagine con una descrizione <strong>utile</strong>: dice cosa si vede, non "immagine" o "foto".</li></ul>
+<h3 id="lattributo-alt">L'attributo <code>alt</code></h3>
+<p>L'attributo <code>alt</code> descrive l'immagine a parole. Serve a <strong>chi non la vede</strong> (per esempio chi usa uno <strong>screen reader</strong>, un programma che legge ad alta voce la pagina) e viene <strong>mostrato al posto dell'immagine</strong> se il file non si carica (G §3).</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>L'<code>alt</code> mancante torna nella lezione del 12/11 tra i <strong>difetti tipici del codice generato dall'AI</strong>: la checklist della dispensa contiene la voce "ogni img ha alt" e tra gli errori elenca "<strong>Immagini senza <code>alt</code></strong>" (D12). Anche la pagina del giorno del 12/11 lo cita ("alt mancante").</p></aside>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Come scrivere un buon <code>alt</code>: descrivi <strong>cosa serve sapere</strong> dell'immagine in quel punto della pagina, in poche parole ("Pinco Pallo sorride davanti al computer"). Non iniziare con "Immagine di…": lo screen reader dice già che è un'immagine. Se un'immagine è puramente decorativa, si scrive <code>alt=""</code> (vuoto, ma presente).</p></aside>
+<h3 id="i-link">I link</h3>
+<p>Il link è l'elemento che rende il web una <strong>rete</strong>: <code>&lt;a href="indirizzo"&gt;testo cliccabile&lt;/a&gt;</code>. L'indirizzo in <code>href</code> può essere un sito esterno (<code>https://...</code>) o un'altra pagina del tuo sito (sezione 2.6).</p>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Il testo cliccabile dovrebbe dire <strong>dove porta</strong> il link ("Leggi la pagina Chi sono") invece di "clicca qui": è più chiaro per tutti e indispensabile per chi usa uno screen reader, che spesso scorre l'elenco dei link fuori dal contesto. Per aprire un link in una nuova scheda esiste l'attributo <code>target="_blank"</code>, che le fonti del corso non trattano.</p></aside>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>Titolo (<code>h1</code>…<code>h6</code>)</strong>: un'intestazione; il numero indica l'importanza.</li><li><strong>Paragrafo (<code>p</code>)</strong>: un blocco di testo.</li><li><strong>Lista puntata (<code>ul</code>) / numerata (<code>ol</code>)</strong>: elenchi; ogni voce è un <code>li</code> (<em>list item</em>).</li><li><strong>Link (<code>a</code>)</strong>: un collegamento; l'indirizzo sta in <code>href</code>.</li><li><strong>Immagine (<code>img</code>)</strong>: mostra il file indicato in <code>src</code>; <code>alt</code> ne dà la descrizione.</li><li><strong>Screen reader</strong>: un programma che legge ad alta voce le pagine per chi non vede.</li><li><strong>Accessibilità</strong> (+): la qualità di una pagina che può essere usata da tutti, anche da chi ha disabilità.</li></ul>
+<hr>
+<h2 id="24-i-tag-semantici-di-struttura">2.4 I tag semantici di struttura</h2>
+<p><strong>Fonti:</strong> A punto 4; G §4.</p>
+<aside class="box box-generato"><div class="box-label"><span aria-hidden="true">🤖</span> Generato</div><p>Un tag è <strong>semantico</strong> quando il suo nome dice a cosa serve il contenuto. I tag di struttura più usati sono <code>&lt;header&gt;</code>, <code>&lt;main&gt;</code>, <code>&lt;section&gt;</code>, <code>&lt;footer&gt;</code> e il neutro <code>&lt;div&gt;</code>. (G §4)</p></aside>
+<div class="table-wrap"><table><thead><tr><th>Tag</th><th>Significato (G §4)</th><th>Quanti per pagina</th></tr></thead><tbody><tr><td><code>&lt;header&gt;</code></td><td>L'intestazione della pagina o di una sezione (logo, titolo, menu)</td><td>Uno per la pagina, ma anche uno per sezione</td></tr><tr><td><code>&lt;main&gt;</code></td><td>Il contenuto principale</td><td><strong>Uno solo</strong></td></tr><tr><td><code>&lt;section&gt;</code></td><td>Una parte del contenuto con un proprio tema</td><td>Quanti ne servono</td></tr><tr><td><code>&lt;footer&gt;</code></td><td>Il piè di pagina (contatti, note)</td><td>Di solito uno</td></tr><tr><td><code>&lt;div&gt;</code></td><td>Un contenitore <strong>senza significato</strong>, per raggruppare elementi, in genere per applicare uno stile</td><td>Quanti ne servono</td></tr></tbody></table></div>
+<p><strong>Perché usarli invece di tanti <code>&lt;div&gt;</code>?</strong> Rendono il codice <strong>più leggibile</strong> e aiutano chi usa uno <strong>screen reader</strong> e i <strong>motori di ricerca</strong> a capire la pagina (G §4).</p>
+<h3 id="esempio">Esempio</h3>
+<figure class="code numbered"><figcaption><span>HTML</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&lt;<span class="t-kw">body</span>&gt;</span><span class="ln">    &lt;<span class="t-kw">header</span>&gt;</span><span class="ln">        &lt;<span class="t-kw">h1</span>&gt;Il mio sito&lt;/<span class="t-kw">h1</span>&gt;</span><span class="ln">    &lt;/<span class="t-kw">header</span>&gt;</span><span class="ln"> </span><span class="ln">    &lt;<span class="t-kw">main</span>&gt;</span><span class="ln">        &lt;<span class="t-kw">section</span>&gt;</span><span class="ln">            &lt;<span class="t-kw">h2</span>&gt;Chi sono&lt;/<span class="t-kw">h2</span>&gt;</span><span class="ln">            &lt;<span class="t-kw">p</span>&gt;Sono uno studente di sviluppo web.&lt;/<span class="t-kw">p</span>&gt;</span><span class="ln">        &lt;/<span class="t-kw">section</span>&gt;</span><span class="ln">    &lt;/<span class="t-kw">main</span>&gt;</span><span class="ln"> </span><span class="ln">    &lt;<span class="t-kw">footer</span>&gt;</span><span class="ln">        &lt;<span class="t-kw">p</span>&gt;Contatti: nome@example.com&lt;/<span class="t-kw">p</span>&gt;</span><span class="ln">    &lt;/<span class="t-kw">footer</span>&gt;</span><span class="ln">&lt;/<span class="t-kw">body</span>&gt;</span></code></pre></figure>
+<p>Riga per riga:</p>
+<ul><li><strong>righe 2-4</strong>: l'intestazione con il titolo principale.</li><li><strong>righe 6-11</strong>: il contenuto principale; dentro, una <code>section</code> con il suo titolo <code>h2</code> e un paragrafo.</li><li><strong>righe 13-15</strong>: il piè di pagina con i contatti.</li></ul>
+<p>Disegnata come scatole, la pagina è così:</p>
+<figure class="code numbered"><figcaption><span>Testo</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">┌ body ──────────────────────────────┐</span><span class="ln">│ ┌ header ────────────────────────┐ │</span><span class="ln">│ │ h1: Il mio sito                │ │</span><span class="ln">│ └────────────────────────────────┘ │</span><span class="ln">│ ┌ main ──────────────────────────┐ │</span><span class="ln">│ │ ┌ section ───────────────────┐ │ │</span><span class="ln">│ │ │ h2: Chi sono               │ │ │</span><span class="ln">│ │ │ p:  Sono uno studente...   │ │ │</span><span class="ln">│ │ └────────────────────────────┘ │ │</span><span class="ln">│ └────────────────────────────────┘ │</span><span class="ln">│ ┌ footer ────────────────────────┐ │</span><span class="ln">│ │ p: Contatti...                 │ │</span><span class="ln">│ └────────────────────────────────┘ │</span><span class="ln">└────────────────────────────────────┘</span></code></pre></figure>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Il disegno a scatole è del manuale. Abituati a vedere la pagina così: nei capitoli CSS ogni elemento sarà proprio una scatola (il <em>box model</em>, capitolo 4), e le scatole una dentro l'altra si chiamano <strong>genitore</strong> (quella che contiene) e <strong>figlio</strong> (quella contenuta). Esistono anche altri tag semantici che le fonti di questa lezione non citano, come <code>&lt;nav&gt;</code> (il menu di navigazione), <code>&lt;article&gt;</code> e <code>&lt;aside&gt;</code>.</p></aside>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Nelle dispense CSS il <code>div</code> è il contenitore usato per il layout, per esempio nella "tecnica del container": "un div che avvolge il contenuto con max-width in px e margin: 0 auto" (A, 03/11; D03). È l'uso tipico del <code>div</code> descritto qui: un raggruppamento senza significato, che serve allo stile.</p></aside>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>Semantico</strong>: si dice di un tag il cui nome spiega a cosa serve il contenuto.</li><li><strong><code>header</code> / <code>main</code> / <code>section</code> / <code>footer</code></strong>: intestazione, contenuto principale, sezione tematica, piè di pagina.</li><li><strong><code>div</code></strong>: contenitore generico, senza significato.</li><li><strong>Motore di ricerca</strong> (+): un servizio come Google che legge le pagine per poterle trovare.</li><li><strong>Genitore / figlio</strong> (+): l'elemento che ne contiene un altro e l'elemento contenuto.</li></ul>
+<hr>
+<h2 id="25-elementi-block-e-inline">2.5 Elementi block e inline</h2>
+<p><strong>Fonti:</strong> A punto 5; G §5; D24 (capitolo "Block, inline e inline-block").</p>
+<aside class="box box-generato"><div class="box-label"><span aria-hidden="true">🤖</span> Generato</div><p>Gli elementi HTML si comportano in due modi nella pagina. Gli elementi <strong>block</strong> occupano tutta la riga e vanno a capo prima e dopo. Gli elementi <strong>inline</strong> occupano solo lo spazio che serve e stanno nella stessa riga del testo. (G §5)</p></aside>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>La stessa definizione, nella dispensa del 24/10: "Gli elementi <strong>block</strong> (<code>div</code>, <code>p</code>, <code>h1</code>…) vanno a capo e occupano tutta la larghezza disponibile. Gli elementi <strong>inline</strong> (<code>span</code>, <code>a</code>, <code>strong</code>…) restano nella riga del testo e occupano solo lo spazio del loro contenuto." (D24)</p></aside>
+<div class="table-wrap"><table><thead><tr><th>Comportamento</th><th>Block</th><th>Inline</th></tr></thead><tbody><tr><td>Va a capo prima e dopo</td><td>Sì</td><td>No</td></tr><tr><td>Larghezza</td><td>Tutta quella disponibile</td><td>Solo quella del contenuto</td></tr><tr><td>Esempi (G §5, D24)</td><td><code>h1</code>, <code>p</code>, <code>div</code>, <code>ul</code>, <code>header</code></td><td><code>a</code>, <code>img</code>, <code>span</code>, <code>strong</code></td></tr></tbody></table></div>
+<figure class="code numbered"><figcaption><span>HTML</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&lt;<span class="t-kw">p</span>&gt;Questo è un paragrafo.&lt;/<span class="t-kw">p</span>&gt;</span><span class="ln">&lt;<span class="t-kw">p</span>&gt;Questo è un altro paragrafo, e sta sotto.&lt;/<span class="t-kw">p</span>&gt;</span><span class="ln"> </span><span class="ln">&lt;<span class="t-kw">p</span>&gt;Una frase con un &lt;<span class="t-kw">a</span> href=&quot;https://example.com&quot;&gt;link&lt;/<span class="t-kw">a</span>&gt; in mezzo.&lt;/<span class="t-kw">p</span>&gt;</span></code></pre></figure>
+<ul><li><strong>righe 1-2</strong>: due paragrafi, block: il secondo va <strong>sotto</strong> il primo.</li><li><strong>riga 4</strong>: il link è inline: resta <strong>dentro la frase</strong>, senza andare a capo.</li></ul>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Due tag inline citati qui e non spiegati da G: <code>&lt;span&gt;</code> è l'equivalente inline del <code>div</code>, un contenitore senza significato per un pezzetto di testo (le dispense CSS lo usano spesso, per esempio <code>&lt;span class="logo"&gt;Logo&lt;/span&gt;</code>); <code>&lt;strong&gt;</code> indica un testo <strong>importante</strong>, che il browser mostra in grassetto. Nel capitolo 4 vedrai che la proprietà CSS <code>display</code> può cambiare il comportamento block o inline di un elemento (D24).</p></aside>
+<aside class="box box-fonti"><div class="box-label"><span aria-hidden="true">⚖️</span> Fonti diverse</div><p>G mette <code>&lt;img&gt;</code> tra gli inline; D24 non lo nomina nei suoi esempi (<code>span</code>, <code>a</code>, <code>strong</code>). Non è una contraddizione: l'immagine sta nella riga del testo come un inline, ma a differenza di <code>span</code> accetta <code>width</code> e <code>height</code> (è un caso particolare, che le fonti del corso non approfondiscono).</p></aside>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>Elemento block</strong>: va a capo e occupa tutta la larghezza disponibile.</li><li><strong>Elemento inline</strong>: resta nella riga del testo e occupa solo lo spazio del contenuto.</li><li><strong><code>span</code></strong> (+): contenitore inline senza significato.</li><li><strong><code>strong</code></strong> (+): testo importante, mostrato in grassetto.</li></ul>
+<hr>
+<h2 id="26-percorsi-link-tra-pagine-e-immagini">2.6 Percorsi, link tra pagine e immagini</h2>
+<p><strong>Fonti:</strong> A punto 6; G §6; D24 (percorso del CSS); D14 (percorso dello script).</p>
+<aside class="box box-generato"><div class="box-label"><span aria-hidden="true">🤖</span> Generato</div><p>Un <strong>percorso</strong> dice al browser dove si trova un file. Un percorso <strong>relativo</strong> parte dalla posizione della pagina corrente; un percorso <strong>assoluto</strong> (un indirizzo completo che inizia con <code>https://</code>) punta a una risorsa su internet. (G §6)</p></aside>
+<p>Immagina questa cartella (G §6):</p>
+<figure class="code numbered"><figcaption><span>Testo</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">mio-sito/</span><span class="ln">├── index.html</span><span class="ln">├── chi-sono.html</span><span class="ln">└── img/</span><span class="ln">    └── foto.jpg</span></code></pre></figure>
+<p>Dentro <code>index.html</code> scrivi:</p>
+<figure class="code numbered"><figcaption><span>HTML</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln"><span class="t-com">&lt;<span class="t-kw">!--</span> link a un&#x27;altra pagina nella stessa cartella --&gt;</span></span><span class="ln">&lt;<span class="t-kw">a</span> href=&quot;chi-sono.html&quot;&gt;Chi sono&lt;/<span class="t-kw">a</span>&gt;</span><span class="ln"> </span><span class="ln"><span class="t-com">&lt;<span class="t-kw">!--</span> immagine locale, in una sottocartella --&gt;</span></span><span class="ln">&lt;<span class="t-kw">img</span> src=&quot;img/foto.jpg&quot; alt=&quot;Una foto&quot;&gt;</span><span class="ln"> </span><span class="ln"><span class="t-com">&lt;<span class="t-kw">!--</span> immagine remota, con indirizzo completo --&gt;</span></span><span class="ln">&lt;<span class="t-kw">img</span> src=&quot;https://example.com/foto.jpg&quot; alt=&quot;Una foto da internet&quot;&gt;</span></code></pre></figure>
+<p>Riga per riga:</p>
+<ul><li><strong>riga 2</strong>: <code>chi-sono.html</code> sta <strong>nella stessa cartella</strong> di <code>index.html</code>: basta il nome del file.</li><li><strong>riga 5</strong>: <code>img/foto.jpg</code> vuol dire "entra nella cartella <code>img</code> e prendi <code>foto.jpg</code>". La barra <code>/</code> separa le cartelle.</li><li><strong>riga 8</strong>: un indirizzo <strong>assoluto</strong>: l'immagine sta su un altro computer, su internet.</li></ul>
+<h3 id="salire-di-una-cartella">Salire di una cartella: <code>../</code></h3>
+<p>Per <strong>salire</strong> di una cartella si scrive <code>../</code>. Se ti trovi in una pagina dentro una sottocartella, <code>../index.html</code> torna alla pagina principale (G §6).</p>
+<figure class="code numbered"><figcaption><span>Testo</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">mio-sito/</span><span class="ln">├── index.html</span><span class="ln">├── img/</span><span class="ln">│   └── foto.jpg</span><span class="ln">└── pagine/</span><span class="ln">    └── contatti.html</span></code></pre></figure>
+<div class="table-wrap"><table><thead><tr><th>Da quale file</th><th>Verso quale file</th><th>Percorso relativo</th></tr></thead><tbody><tr><td><code>index.html</code></td><td><code>pagine/contatti.html</code></td><td><code>pagine/contatti.html</code></td></tr><tr><td><code>pagine/contatti.html</code></td><td><code>index.html</code></td><td><code>../index.html</code></td></tr><tr><td><code>pagine/contatti.html</code></td><td><code>img/foto.jpg</code></td><td><code>../img/foto.jpg</code></td></tr><tr><td><code>index.html</code></td><td><code>img/foto.jpg</code></td><td><code>img/foto.jpg</code></td></tr></tbody></table></div>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>La tabella è stata costruita per il manuale. Il metodo per scrivere un percorso: <strong>parti dalla cartella del file in cui stai scrivendo</strong>; per ogni cartella in cui devi entrare scrivi il suo nome e <code>/</code>; per ogni cartella da cui devi uscire scrivi <code>../</code>; alla fine il nome del file. <strong>Attenzione alle maiuscole</strong>: su molti server <code>Foto.jpg</code> e <code>foto.jpg</code> sono due file diversi, anche se sul tuo computer sembrano uguali.</p></aside>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Gli stessi percorsi relativi servono per collegare gli altri file della pagina. Per il CSS: "Il percorso in <code>href</code> è relativo al file HTML: se il CSS sta in una cartella <code>css</code>, scriverai <code>href="css/style.css"</code>" (D24). Per JavaScript: <code>&lt;script src="js/script.js"&gt;&lt;/script&gt;</code> e, se il collegamento non funziona, "il percorso in <code>src</code> è sbagliato. Controlla il nome della cartella e del file, maiuscole comprese" (D14).</p></aside>
+<aside class="box box-generato"><div class="box-label"><span aria-hidden="true">🤖</span> Generato</div><p><em>Approfondimento della dispensa integrativa.</em> Le immagini <strong>locali</strong> sono più sicure di quelle <strong>remote</strong>: se il sito esterno cambia o sparisce, la tua immagine sparisce con lui. (G §6)</p></aside>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>Percorso</strong>: l'indicazione di dove si trova un file.</li><li><strong>Percorso relativo</strong>: parte dalla posizione del file corrente (<code>img/foto.jpg</code>, <code>../index.html</code>).</li><li><strong>Percorso assoluto</strong>: un indirizzo completo (<code>https://example.com/foto.jpg</code>).</li><li><strong><code>../</code></strong>: "sali di una cartella".</li><li><strong>Immagine locale / remota</strong>: un file nelle cartelle del sito / un file su un altro sito.</li><li><strong>Sottocartella</strong> (+): una cartella dentro un'altra cartella.</li></ul>
+<hr>
+<h2 id="27-emmet-scrivere-html-più-in-fretta">2.7 Emmet: scrivere HTML più in fretta</h2>
+<p><strong>Fonti:</strong> A punto 7; G §7; D05 e D03 (uso di Emmet negli esercizi).</p>
+<aside class="box box-generato"><div class="box-label"><span aria-hidden="true">🤖</span> Generato</div><p><strong>Emmet</strong> è una scorciatoia dell'editor: scrivi una sigla breve e premi un tasto, e l'editor la trasforma nel codice HTML completo. (G §7)</p></aside>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Le dispense del corso usano Emmet con il tasto <strong>Tab</strong>: "quando in un file HTML vuoto scrivi <code>!</code> e premi Tab, <strong>Emmet la mette già</strong>" (la riga del viewport, D05); "con Emmet scrivi <code>p&gt;lorem80</code> e premi Tab" (D03, per creare paragrafi lunghi).</p></aside>
+<div class="table-wrap"><table><thead><tr><th>Scrivi</th><th>Ottieni</th><th>Fonte</th></tr></thead><tbody><tr><td><code>!</code></td><td>Lo scheletro completo di una pagina (con charset e viewport)</td><td>G §7; D05</td></tr><tr><td><code>h1</code></td><td><code>&lt;h1&gt;&lt;/h1&gt;</code></td><td>G §7</td></tr><tr><td><code>p.nota</code></td><td><code>&lt;p class="nota"&gt;&lt;/p&gt;</code></td><td>G §7</td></tr><tr><td><code>div#menu</code></td><td><code>&lt;div id="menu"&gt;&lt;/div&gt;</code></td><td>G §7</td></tr><tr><td><code>ul&gt;li*3</code></td><td>Una lista con tre voci <code>&lt;li&gt;</code></td><td>G §7</td></tr><tr><td><code>p&gt;lorem80</code></td><td>Un paragrafo con 80 parole di testo finto</td><td>D03</td></tr></tbody></table></div>
+<aside class="box box-fonti"><div class="box-label"><span aria-hidden="true">⚖️</span> Fonti diverse</div><p>G non sapeva quale tasto si usa ("premi <code>Tab</code> (o <code>Invio</code>)") e chiedeva di completare con i propri appunti. Le dispense del corso successive indicano <strong>Tab</strong> (D05, D03). Il resto del riquadro "Da completare" di G (quali abbreviazioni sono state mostrate in aula) resta da completare con i tuoi appunti.</p></aside>
+<h3 id="come-si-leggono-le-sigle">Come si leggono le sigle</h3>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Le sigle di Emmet usano gli stessi simboli che troverai nei selettori CSS (capitolo 4):</p>
+<ul><li><code>.nome</code> = una classe; <code>#nome</code> = un id;</li><li><code>&gt;</code> = "dentro" (un figlio): <code>ul&gt;li</code> è un <code>li</code> dentro un <code>ul</code>;</li><li><code>*3</code> = "ripeti 3 volte";</li><li><code>lorem80</code> = 80 parole di testo segnaposto (il "lorem ipsum", un finto latino usato dai grafici).</li></ul>
+<p>Quindi <code>ul.menu&gt;li*3</code> diventa una lista con classe <code>menu</code> e tre voci. Emmet è un aiuto: se una sigla non funziona, scrivi il tag a mano.</p></aside>
+<p><em>I miei appunti sulle sigle mostrate a lezione:</em> …</p>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>Emmet</strong>: la funzione dell'editor che trasforma una sigla nel codice HTML completo, premendo Tab.</li><li><strong>Lorem ipsum</strong> (+): testo finto usato per riempire una pagina mentre la si costruisce.</li></ul>
+<hr>
+<h2 id="28-errori-comuni">2.8 Errori comuni</h2>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>La sezione è stata scritta per il manuale, raccogliendo i problemi indicati nelle fonti (G §6, D05, D12, D24, D14) e gli errori tipici dell'HTML.</p></aside>
+<div class="table-wrap"><table><thead><tr><th>Errore</th><th>Esempio sbagliato</th><th>Cosa succede</th><th>Correzione</th></tr></thead><tbody><tr><td>Tag non chiuso</td><td><code>&lt;strong&gt;Importante</code> seguito da altro testo</td><td>Il browser non sa dove finisce: tutto il testo dopo diventa grassetto</td><td><code>&lt;strong&gt;Importante&lt;/strong&gt;</code></td></tr><tr><td>Tag chiusi nell'ordine sbagliato</td><td><code>&lt;p&gt;&lt;strong&gt;Ciao&lt;/p&gt;&lt;/strong&gt;</code></td><td>Annidamento errato</td><td>Si chiude prima l'ultimo aperto: <code>&lt;p&gt;&lt;strong&gt;Ciao&lt;/strong&gt;&lt;/p&gt;</code></td></tr><tr><td><code>alt</code> mancante</td><td><code>&lt;img src="foto.jpg"&gt;</code></td><td>Chi non vede l'immagine non sa cosa c'è (D12 lo elenca tra i difetti del codice AI)</td><td><code>&lt;img src="foto.jpg" alt="..."&gt;</code></td></tr><tr><td>Percorso sbagliato</td><td><code>src="Img/Foto.JPG"</code> per il file <code>img/foto.jpg</code></td><td>L'immagine non compare</td><td>Stesso nome, stesse maiuscole (G §6, D14)</td></tr><tr><td>Percorso dalla cartella sbagliata</td><td>In <code>pagine/contatti.html</code>: <code>href="index.html"</code></td><td>Il link cerca <code>pagine/index.html</code>, che non esiste</td><td><code>href="../index.html"</code></td></tr><tr><td>Due <code>id</code> uguali</td><td><code>&lt;p id="intro"&gt;</code> due volte</td><td>L'<code>id</code> deve essere unico (G §2)</td><td>Usa una <code>class</code></td></tr><tr><td>Meta viewport mancante</td><td>Scheletro scritto a mano senza la riga</td><td>Sul telefono la pagina si vede rimpicciolita (D05)</td><td>Usa <code>!</code> + Tab con Emmet, o aggiungi la riga</td></tr><tr><td>Contenuto nel <code>head</code></td><td><code>&lt;head&gt;&lt;h1&gt;Titolo&lt;/h1&gt;&lt;/head&gt;</code></td><td>Il browser lo sposta da solo nel <code>body</code>, ma il codice è scritto male e confonde</td><td>Scrivi <code>h1</code> nel <code>body</code></td></tr><tr><td>Titoli usati per la grandezza</td><td><code>&lt;h4&gt;</code> perché "è più piccolo"</td><td>Il livello del titolo è struttura, non aspetto</td><td>Usa il livello giusto; la grandezza la decide il CSS</td></tr></tbody></table></div>
+<hr>
+<h2 id="29-esercizi">2.9 Esercizi</h2>
+<p>Gli esercizi segnati <strong>(G)</strong> vengono dalla dispensa integrativa generata, <strong>(aggiunto)</strong> sono stati scritti per il manuale. Tutto il codice delle soluzioni è stato controllato con un analizzatore HTML (vedi la fine del capitolo).</p>
+<h3 id="esercizio-1-lo-scheletro-g">Esercizio 1 · Lo scheletro (G)</h3>
+<p>Scrivi lo scheletro di una pagina con il titolo "Il mio portfolio" e, nel corpo, un titolo <code>&lt;h1&gt;</code> con la scritta "Benvenuto".</p>
+<details>
+<summary>Soluzione commentata</summary>
+<figure class="code numbered"><figcaption><span>HTML</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&lt;<span class="t-kw">!DOCTYPE</span> html&gt;</span><span class="ln">&lt;<span class="t-kw">html</span> lang=&quot;it&quot;&gt;</span><span class="ln">&lt;<span class="t-kw">head</span>&gt;</span><span class="ln">    &lt;<span class="t-kw">meta</span> charset=&quot;UTF-8&quot;&gt;</span><span class="ln">    &lt;<span class="t-kw">meta</span> name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;</span><span class="ln">    &lt;<span class="t-kw">title</span>&gt;Il mio portfolio&lt;/<span class="t-kw">title</span>&gt;</span><span class="ln">&lt;/<span class="t-kw">head</span>&gt;</span><span class="ln">&lt;<span class="t-kw">body</span>&gt;</span><span class="ln">    &lt;<span class="t-kw">h1</span>&gt;Benvenuto&lt;/<span class="t-kw">h1</span>&gt;</span><span class="ln">&lt;/<span class="t-kw">body</span>&gt;</span><span class="ln">&lt;/<span class="t-kw">html</span>&gt;</span></code></pre></figure>
+<ul><li><strong>riga 6</strong>: "Il mio portfolio" va nel <code>title</code>: è il testo della <strong>scheda</strong>, non si vede nella pagina.</li><li><strong>riga 9</strong>: "Benvenuto" va in un <code>h1</code> nel <code>body</code>: è il titolo <strong>visibile</strong>.</li></ul>
+<p>Con Emmet: scrivi <code>!</code>, premi Tab, poi cambia il <code>title</code> e aggiungi l'<code>h1</code> (D05). Controlla che <code>lang</code> sia <code>it</code>: lo scheletro di Emmet potrebbe proporre <code>en</code>. <em>(Quest'ultima nota è un approfondimento: dipende dalle impostazioni dell'editor.)</em></p>
+</details>
+<h3 id="esercizio-2-attributi-g">Esercizio 2 · Attributi (G)</h3>
+<p>Scrivi un paragrafo con <code>id="saluto"</code> e <code>class="grande"</code> che contenga il testo "Ciao".</p>
+<details>
+<summary>Soluzione commentata</summary>
+<figure class="code "><figcaption><span>HTML</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&lt;<span class="t-kw">p</span> id=&quot;saluto&quot; class=&quot;grande&quot;&gt;Ciao&lt;/<span class="t-kw">p</span>&gt;</span></code></pre></figure>
+<p>Gli attributi stanno nel tag di <strong>apertura</strong>, separati da uno spazio, ognuno nella forma <code>nome="valore"</code>. L'ordine dei due attributi non conta.</p>
+</details>
+<h3 id="esercizio-3-i-cibi-preferiti-g">Esercizio 3 · I cibi preferiti (G)</h3>
+<p>Scrivi un blocco HTML con un titolo, un paragrafo, una lista di tre cibi preferiti e un link a un sito a tua scelta.</p>
+<details>
+<summary>Soluzione commentata</summary>
+<figure class="code numbered"><figcaption><span>HTML</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&lt;<span class="t-kw">h1</span>&gt;I miei cibi preferiti&lt;/<span class="t-kw">h1</span>&gt;</span><span class="ln">&lt;<span class="t-kw">p</span>&gt;Ecco i tre che mangerei sempre.&lt;/<span class="t-kw">p</span>&gt;</span><span class="ln">&lt;<span class="t-kw">ul</span>&gt;</span><span class="ln">    &lt;<span class="t-kw">li</span>&gt;Pizza&lt;/<span class="t-kw">li</span>&gt;</span><span class="ln">    &lt;<span class="t-kw">li</span>&gt;Pasta&lt;/<span class="t-kw">li</span>&gt;</span><span class="ln">    &lt;<span class="t-kw">li</span>&gt;Gelato&lt;/<span class="t-kw">li</span>&gt;</span><span class="ln">&lt;/<span class="t-kw">ul</span>&gt;</span><span class="ln">&lt;<span class="t-kw">a</span> href=&quot;https://example.com&quot;&gt;Un sito di prova&lt;/<span class="t-kw">a</span>&gt;</span></code></pre></figure>
+<ul><li>La lista è puntata (<code>ul</code>) perché l'ordine non conta. Se fosse una classifica, sarebbe <code>ol</code>.</li><li>Ogni voce è un <code>li</code> <strong>dentro</strong> l'<code>ul</code>: un <code>li</code> fuori da una lista non ha senso.</li></ul>
+</details>
+<h3 id="esercizio-4-dai-div-ai-tag-semantici-g">Esercizio 4 · Dai <code>div</code> ai tag semantici (G)</h3>
+<p>Riscrivi questa struttura con i tag semantici al posto dei <code>&lt;div&gt;</code>:</p>
+<figure class="code numbered"><figcaption><span>HTML</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&lt;<span class="t-kw">div</span>&gt;Il mio sito&lt;/<span class="t-kw">div</span>&gt;</span><span class="ln">&lt;<span class="t-kw">div</span>&gt;Il contenuto&lt;/<span class="t-kw">div</span>&gt;</span><span class="ln">&lt;<span class="t-kw">div</span>&gt;I contatti&lt;/<span class="t-kw">div</span>&gt;</span></code></pre></figure>
+<details>
+<summary>Soluzione commentata</summary>
+<figure class="code numbered"><figcaption><span>HTML</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&lt;<span class="t-kw">header</span>&gt;Il mio sito&lt;/<span class="t-kw">header</span>&gt;</span><span class="ln">&lt;<span class="t-kw">main</span>&gt;Il contenuto&lt;/<span class="t-kw">main</span>&gt;</span><span class="ln">&lt;<span class="t-kw">footer</span>&gt;I contatti&lt;/<span class="t-kw">footer</span>&gt;</span></code></pre></figure>
+<p>Ogni tag ora <strong>dice cosa contiene</strong>: intestazione, contenuto principale, piè di pagina. Per il browser l'aspetto non cambia (sono tutti block), ma il codice è più chiaro e più accessibile.</p>
+</details>
+<h3 id="esercizio-5-block-o-inline-g-aggiunto">Esercizio 5 · Block o inline? (G + aggiunto)</h3>
+<p>Di' se questi elementi sono block o inline: <code>&lt;p&gt;</code>, <code>&lt;a&gt;</code>, <code>&lt;div&gt;</code>, <code>&lt;img&gt;</code>, <code>&lt;h2&gt;</code> <em>(aggiunto)</em>, <code>&lt;span&gt;</code> <em>(aggiunto)</em>, <code>&lt;li&gt;</code> <em>(aggiunto)</em>.</p>
+<details>
+<summary>Soluzione commentata</summary>
+<ul><li><strong>Block:</strong> <code>&lt;p&gt;</code>, <code>&lt;div&gt;</code>, <code>&lt;h2&gt;</code>, <code>&lt;li&gt;</code> (ogni voce di una lista va a capo).</li><li><strong>Inline:</strong> <code>&lt;a&gt;</code>, <code>&lt;img&gt;</code>, <code>&lt;span&gt;</code>.</li></ul>
+<p>Il trucco: se l'elemento "sta in una frase" è inline; se "fa un blocco a sé" è block.</p>
+</details>
+<h3 id="esercizio-6-torna-alla-home-g">Esercizio 6 · Torna alla home (G)</h3>
+<p>Con la cartella <code>mio-sito</code> della sezione 2.6 (prima struttura), scrivi in <code>chi-sono.html</code> il link per tornare a <code>index.html</code>. Poi scrivilo di nuovo supponendo che <code>chi-sono.html</code> sia dentro una sottocartella <code>pagine/</code>.</p>
+<details>
+<summary>Soluzione commentata</summary>
+<figure class="code "><figcaption><span>HTML</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&lt;<span class="t-kw">a</span> href=&quot;index.html&quot;&gt;Torna alla home&lt;/<span class="t-kw">a</span>&gt;</span></code></pre></figure>
+<p>Le due pagine sono nella stessa cartella: basta il nome del file.</p>
+<figure class="code "><figcaption><span>HTML</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&lt;<span class="t-kw">a</span> href=&quot;../index.html&quot;&gt;Torna alla home&lt;/<span class="t-kw">a</span>&gt;</span></code></pre></figure>
+<p>Se <code>chi-sono.html</code> è in <code>pagine/</code>, per raggiungere <code>index.html</code> devi prima <strong>uscire</strong> da <code>pagine</code>: <code>../</code> (G §6).</p>
+</details>
+<h3 id="esercizio-7-percorsi-aggiunto">Esercizio 7 · Percorsi (aggiunto)</h3>
+<p>Con questa struttura:</p>
+<figure class="code numbered"><figcaption><span>Testo</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">portfolio/</span><span class="ln">├── index.html</span><span class="ln">├── css/</span><span class="ln">│   └── style.css</span><span class="ln">├── img/</span><span class="ln">│   └── logo.png</span><span class="ln">└── progetti/</span><span class="ln">    ├── progetto1.html</span><span class="ln">    └── img/</span><span class="ln">        └── screenshot.png</span></code></pre></figure>
+<p>Scrivi i percorsi:</p>
+<ol><li>da <code>index.html</code> a <code>css/style.css</code> (per il <code>&lt;link&gt;</code> del CSS);</li><li>da <code>progetti/progetto1.html</code> a <code>img/logo.png</code> (quello nella cartella principale);</li><li>da <code>progetti/progetto1.html</code> a <code>progetti/img/screenshot.png</code>;</li><li>da <code>progetti/progetto1.html</code> a <code>index.html</code>.</li></ol>
+<details>
+<summary>Soluzione commentata</summary>
+<ol><li><code>css/style.css</code>: si entra in <code>css</code>.</li><li><code>../img/logo.png</code>: si esce da <code>progetti</code> (<code>../</code>), poi si entra in <code>img</code>.</li><li><code>img/screenshot.png</code>: c'è una cartella <code>img</code> <strong>anche dentro</strong> <code>progetti</code>; da <code>progetto1.html</code> si entra direttamente lì. Attenzione: è un'altra cartella rispetto a quella del punto 2, anche se ha lo stesso nome.</li><li><code>../index.html</code>.</li></ol>
+<p>I punti 2 e 3 mostrano perché conta <strong>da dove</strong> parti: lo stesso <code>img/...</code> porta in due posti diversi.</p>
+</details>
+<h3 id="esercizio-8-trova-gli-errori-aggiunto">Esercizio 8 · Trova gli errori (aggiunto)</h3>
+<p>Questo codice contiene sei errori. Trovali.</p>
+<figure class="code numbered"><figcaption><span>HTML</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&lt;<span class="t-kw">!DOCTYPE</span> html&gt;</span><span class="ln">&lt;<span class="t-kw">html</span> lang=&quot;it&quot;&gt;</span><span class="ln">&lt;<span class="t-kw">head</span>&gt;</span><span class="ln">    &lt;<span class="t-kw">meta</span> charset=&quot;UTF-8&quot;&gt;</span><span class="ln">    &lt;<span class="t-kw">title</span>&gt;Ricette&lt;/<span class="t-kw">title</span>&gt;</span><span class="ln">    &lt;<span class="t-kw">h1</span>&gt;Le mie ricette&lt;/<span class="t-kw">h1</span>&gt;</span><span class="ln">&lt;/<span class="t-kw">head</span>&gt;</span><span class="ln">&lt;<span class="t-kw">body</span>&gt;</span><span class="ln">    &lt;<span class="t-kw">p</span> id=&quot;intro&quot;&gt;Benvenuto!</span><span class="ln">    &lt;<span class="t-kw">ul</span>&gt;</span><span class="ln">        &lt;<span class="t-kw">li</span>&gt;Carbonara&lt;/<span class="t-kw">li</span>&gt;</span><span class="ln">        &lt;<span class="t-kw">li</span>&gt;Amatriciana</span><span class="ln">    &lt;/<span class="t-kw">ul</span>&gt;</span><span class="ln">    &lt;<span class="t-kw">p</span> id=&quot;intro&quot;&gt;Buon appetito&lt;/<span class="t-kw">p</span>&gt;</span><span class="ln">    &lt;<span class="t-kw">img</span> src=&quot;img/piatto.jpg&quot;&gt;</span><span class="ln">&lt;/<span class="t-kw">body</span>&gt;</span><span class="ln">&lt;/<span class="t-kw">html</span>&gt;</span></code></pre></figure>
+<details>
+<summary>Soluzione commentata</summary>
+<ol><li><strong>Manca il meta viewport</strong> nel <code>head</code> (D05).</li><li><strong>L'<code>h1</code> sta nel <code>head</code></strong>: il contenuto visibile va nel <code>body</code>.</li><li><strong>Il primo <code>p</code> non è chiuso</strong> (<code>Benvenuto!</code> senza <code>&lt;/p&gt;</code>).</li><li><strong>Il secondo <code>li</code> non è chiuso</strong> (<code>Amatriciana</code> senza <code>&lt;/li&gt;</code>).</li><li><strong>Due <code>id="intro"</code></strong>: l'<code>id</code> deve essere unico (G §2).</li><li><strong>L'immagine non ha <code>alt</code></strong> (G §3; D12).</li></ol>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Gli errori 2, 3 e 4 sono "errori" di scrittura più che di funzionamento: il browser li ripara da solo. Sposta l'<code>h1</code> nel <code>body</code>, chiude il <code>p</code> quando arriva la lista e chiude il <code>li</code> quando arriva <code>&lt;/ul&gt;</code> (per <code>p</code> e <code>li</code> le regole dell'HTML permettono perfino di omettere la chiusura). Proprio perché il browser "indovina", nel codice del corso si chiude sempre tutto in modo esplicito: è più facile da leggere e non si rischiano sorprese.</p></aside>
+<p>Versione corretta:</p>
+<figure class="code numbered"><figcaption><span>HTML</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&lt;<span class="t-kw">!DOCTYPE</span> html&gt;</span><span class="ln">&lt;<span class="t-kw">html</span> lang=&quot;it&quot;&gt;</span><span class="ln">&lt;<span class="t-kw">head</span>&gt;</span><span class="ln">    &lt;<span class="t-kw">meta</span> charset=&quot;UTF-8&quot;&gt;</span><span class="ln">    &lt;<span class="t-kw">meta</span> name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;</span><span class="ln">    &lt;<span class="t-kw">title</span>&gt;Ricette&lt;/<span class="t-kw">title</span>&gt;</span><span class="ln">&lt;/<span class="t-kw">head</span>&gt;</span><span class="ln">&lt;<span class="t-kw">body</span>&gt;</span><span class="ln">    &lt;<span class="t-kw">h1</span>&gt;Le mie ricette&lt;/<span class="t-kw">h1</span>&gt;</span><span class="ln">    &lt;<span class="t-kw">p</span> id=&quot;intro&quot;&gt;Benvenuto!&lt;/<span class="t-kw">p</span>&gt;</span><span class="ln">    &lt;<span class="t-kw">ul</span>&gt;</span><span class="ln">        &lt;<span class="t-kw">li</span>&gt;Carbonara&lt;/<span class="t-kw">li</span>&gt;</span><span class="ln">        &lt;<span class="t-kw">li</span>&gt;Amatriciana&lt;/<span class="t-kw">li</span>&gt;</span><span class="ln">    &lt;/<span class="t-kw">ul</span>&gt;</span><span class="ln">    &lt;<span class="t-kw">p</span> class=&quot;saluto&quot;&gt;Buon appetito&lt;/<span class="t-kw">p</span>&gt;</span><span class="ln">    &lt;<span class="t-kw">img</span> src=&quot;img/piatto.jpg&quot; alt=&quot;Un piatto di carbonara&quot;&gt;</span><span class="ln">&lt;/<span class="t-kw">body</span>&gt;</span><span class="ln">&lt;/<span class="t-kw">html</span>&gt;</span></code></pre></figure>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Il browser non mostra messaggi d'errore per l'HTML: prova a "indovinare" e spesso la pagina sembra giusta lo stesso. Per questo gli errori dell'HTML si trovano rileggendo, con l'inspector (capitolo 4), o con un validatore. Le dispense del corso citano il validatore del W3C per il <strong>CSS</strong> (D24); ne esiste uno simile per l'HTML.</p></aside>
+</details>
+<h3 id="esercizio-finale-il-mio-sito-g">Esercizio finale · Il mio sito (G)</h3>
+<p>Crea una cartella <code>mio-sito</code> con due pagine, <code>index.html</code> e <code>chi-sono.html</code>, che abbiano:</p>
+<ol><li>lo scheletro completo (con <code>lang</code>, <code>charset</code> e <code>viewport</code>);</li><li>un <code>&lt;header&gt;</code>, un <code>&lt;main&gt;</code> con almeno una <code>&lt;section&gt;</code> e un <code>&lt;footer&gt;</code>;</li><li>un titolo, un paragrafo e una lista;</li><li>un link da una pagina all'altra;</li><li>un'immagine locale in una cartella <code>img/</code>.</li></ol>
+<p>Prova Emmet per scrivere lo scheletro.</p>
+<details>
+<summary>Soluzione commentata</summary>
+<p>Nelle due pagine l'impalcatura è identica. Per <code>index.html</code> (G §7):</p>
+<figure class="code numbered"><figcaption><span>HTML</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&lt;<span class="t-kw">!DOCTYPE</span> html&gt;</span><span class="ln">&lt;<span class="t-kw">html</span> lang=&quot;it&quot;&gt;</span><span class="ln">&lt;<span class="t-kw">head</span>&gt;</span><span class="ln">    &lt;<span class="t-kw">meta</span> charset=&quot;UTF-8&quot;&gt;</span><span class="ln">    &lt;<span class="t-kw">meta</span> name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;</span><span class="ln">    &lt;<span class="t-kw">title</span>&gt;Home&lt;/<span class="t-kw">title</span>&gt;</span><span class="ln">&lt;/<span class="t-kw">head</span>&gt;</span><span class="ln">&lt;<span class="t-kw">body</span>&gt;</span><span class="ln">    &lt;<span class="t-kw">header</span>&gt;</span><span class="ln">        &lt;<span class="t-kw">h1</span>&gt;Il mio sito&lt;/<span class="t-kw">h1</span>&gt;</span><span class="ln">        &lt;<span class="t-kw">a</span> href=&quot;chi-sono.html&quot;&gt;Chi sono&lt;/<span class="t-kw">a</span>&gt;</span><span class="ln">    &lt;/<span class="t-kw">header</span>&gt;</span><span class="ln"> </span><span class="ln">    &lt;<span class="t-kw">main</span>&gt;</span><span class="ln">        &lt;<span class="t-kw">section</span>&gt;</span><span class="ln">            &lt;<span class="t-kw">h2</span>&gt;Benvenuto&lt;/<span class="t-kw">h2</span>&gt;</span><span class="ln">            &lt;<span class="t-kw">p</span>&gt;Questa è la mia prima pagina.&lt;/<span class="t-kw">p</span>&gt;</span><span class="ln">            &lt;<span class="t-kw">ul</span>&gt;</span><span class="ln">                &lt;<span class="t-kw">li</span>&gt;HTML&lt;/<span class="t-kw">li</span>&gt;</span><span class="ln">                &lt;<span class="t-kw">li</span>&gt;CSS&lt;/<span class="t-kw">li</span>&gt;</span><span class="ln">            &lt;/<span class="t-kw">ul</span>&gt;</span><span class="ln">            &lt;<span class="t-kw">img</span> src=&quot;img/foto.jpg&quot; alt=&quot;Una foto di prova&quot;&gt;</span><span class="ln">        &lt;/<span class="t-kw">section</span>&gt;</span><span class="ln">    &lt;/<span class="t-kw">main</span>&gt;</span><span class="ln"> </span><span class="ln">    &lt;<span class="t-kw">footer</span>&gt;</span><span class="ln">        &lt;<span class="t-kw">p</span>&gt;Contatti: nome@example.com&lt;/<span class="t-kw">p</span>&gt;</span><span class="ln">    &lt;/<span class="t-kw">footer</span>&gt;</span><span class="ln">&lt;/<span class="t-kw">body</span>&gt;</span><span class="ln">&lt;/<span class="t-kw">html</span>&gt;</span></code></pre></figure>
+<p>Commento per blocchi:</p>
+<ul><li><strong>righe 1-7</strong>: lo scheletro completo (punto 1).</li><li><strong>righe 9-12</strong>: l'<code>header</code> con il titolo e il link verso <code>chi-sono.html</code> (punto 4): stessa cartella, basta il nome.</li><li><strong>righe 14-24</strong>: il <code>main</code> con una <code>section</code> (punto 2), che contiene titolo, paragrafo, lista (punto 3) e immagine locale <code>img/foto.jpg</code> (punto 5).</li><li><strong>righe 26-28</strong>: il <code>footer</code>.</li></ul>
+<p>In <code>chi-sono.html</code> cambiano il <code>title</code> e il testo, e il link punta a <code>index.html</code>. Se l'immagine non compare, controlla che la cartella si chiami proprio <code>img</code> e che il nome del file sia scritto identico (G §7).</p>
+<p>Per salvare il lavoro puoi già usare Git (capitolo 3): <code>git init</code>, <code>git add .</code>, <code>git commit</code>.</p>
+</details>
+<hr>
+<h2 id="210-domande-di-verifica">2.10 Domande di verifica</h2>
+<ol><li>Quali sono le due parti principali di una pagina, e cosa va in ciascuna?</li><li>A cosa serve la riga del meta viewport? Cosa succede su un telefono se manca?</li><li>Che differenza c'è tra un tag e un attributo?</li><li>Che differenza c'è tra <code>id</code> e <code>class</code>?</li><li>Che differenza c'è tra <code>ul</code> e <code>ol</code>?</li><li>A cosa serve l'attributo <code>alt</code>? Fai due motivi.</li><li>Perché usare <code>header</code>, <code>main</code> e <code>footer</code> invece di tre <code>div</code>?</li><li>Un <code>&lt;a&gt;</code> dentro un paragrafo va a capo? Perché?</li><li>Da <code>pagine/contatti.html</code>, come scrivi il percorso verso <code>img/foto.jpg</code>?</li><li>Cosa ottieni scrivendo <code>!</code> e premendo Tab in un file HTML vuoto?</li></ol>
+<details>
+<summary>Risposte</summary>
+<ol><li><code>head</code> (informazioni sulla pagina: charset, viewport, titolo della scheda) e <code>body</code> (tutto ciò che si vede).</li><li>Fa usare al telefono la sua larghezza reale. Senza, il telefono impagina a circa 980px e rimpicciolisce tutto (D05).</li><li>Il tag indica il tipo di elemento (<code>&lt;p&gt;</code>); l'attributo aggiunge un'informazione nel tag di apertura (<code>class="nota"</code>).</li><li>L'<code>id</code> è unico nella pagina; la <code>class</code> si può ripetere su più elementi.</li><li><code>ul</code> è una lista puntata, <code>ol</code> una lista numerata; in entrambe le voci sono <code>li</code>.</li><li>Descrive l'immagine a chi non la vede (screen reader) e viene mostrato se l'immagine non si carica.</li><li>Perché dicono cosa contengono: il codice è più leggibile, e screen reader e motori di ricerca capiscono la pagina.</li><li>No: <code>a</code> è inline, resta nella riga del testo.</li><li><code>../img/foto.jpg</code>.</li><li>Lo scheletro completo di una pagina, compresa la riga del meta viewport (D05).</li></ol>
+</details>
+<hr>
+<h2 id="211-riepilogo">2.11 Riepilogo</h2>
+<ul><li>Ogni pagina parte dallo <strong>scheletro</strong>: <code>&lt;!DOCTYPE html&gt;</code>, <code>&lt;html lang="it"&gt;</code>, <code>&lt;head&gt;</code> (charset, viewport, title) e <code>&lt;body&gt;</code>. Con Emmet: <code>!</code> + Tab.</li><li>Un <strong>elemento</strong> = tag di apertura + contenuto + tag di chiusura; gli <strong>attributi</strong> stanno nell'apertura (<code>nome="valore"</code>). Alcuni elementi (<code>img</code>, <code>meta</code>) non si chiudono.</li><li><code>id</code> (unico) e <code>class</code> (ripetibile) sono <strong>universali</strong>; <code>href</code>, <code>src</code>, <code>alt</code> sono <strong>specifici</strong>.</li><li>Contenuti: <code>h1</code>-<code>h6</code> (in ordine, un solo <code>h1</code>), <code>p</code>, <code>ul</code>/<code>ol</code> con <code>li</code>, <code>a href</code>, <code>img src alt</code>.</li><li><strong>Tag semantici</strong>: <code>header</code>, <code>main</code> (uno solo), <code>section</code>, <code>footer</code>; <code>div</code> per raggruppare senza significato.</li><li><strong>Block</strong> (vanno a capo: <code>div</code>, <code>p</code>, <code>h1</code>) e <strong>inline</strong> (restano nella riga: <code>span</code>, <code>a</code>, <code>strong</code>).</li><li><strong>Percorsi relativi</strong>: dal file in cui scrivi; <code>cartella/</code> per entrare, <code>../</code> per uscire; maiuscole comprese.</li></ul>
+<hr>
+<h2 id="fonti-e-tracciabilità-del-capitolo">Fonti e tracciabilità del capitolo</h2>
+<ul><li><strong>Base del capitolo:</strong> A (22/10, 7 punti) e G (dispensa integrativa generata, 7 capitoli interni, compresi esempi ed esercizi). Tutto il testo che deriva da G è contenuto generato, non del corso.</li><li><strong>Materiali del corso citati:</strong> D05 (capitolo "Il meta viewport", righe 103-120: 980px, <code>width=device-width</code>, <code>initial-scale</code>, <code>!</code> + Tab), D03 (riga 52: <code>p&gt;lorem80</code> + Tab; <code>card-deck</code>), D24 (riga 56: percorso del CSS; riga 345: block e inline; esempi con <code>span</code>), D12 (righe 106 e 165: <code>alt</code> nella checklist e tra i difetti), pagina del giorno 12/11 ("alt mancante"), D14 (§3: percorso dello script, maiuscole).</li><li><strong>Verifica del codice:</strong> tutti i blocchi HTML sono stati analizzati con il parser HTML della libreria standard di Python, controllando che ogni tag aperto sia chiuso nell'ordine giusto (tranne gli elementi vuoti). L'unico blocco con errori è quello dell'Esercizio 8, che li contiene apposta. Non è stato usato il validatore del W3C (richiede la rete).</li><li>Il dettaglio di approfondimenti e dubbi è in <code>reports/manuale_log.md</code>.</li></ul>
+<nav class="chap-pager nav-ui" aria-label="Capitolo precedente e successivo"><a class="prev" href="01-web-e-ambiente-di-lavoro.html" rel="prev"><small>← Capitolo precedente</small>1. Come funziona il web e l&#x27;ambiente di lavoro</a><a class="next" href="03-git-e-github.html" rel="next"><small>Capitolo successivo →</small>3. Git e GitHub</a><a class="home" href="index.html"><small>Torna a</small>Indice del manuale</a></nav>
+<p class="doc-meta">Pagina generata il 17/12/2026 da <code>chapters/02-html-struttura-e-contenuti.md</code>
+con <code>manual/build_html.py</code>. Il testo di riferimento è il file Markdown.</p>
+</main>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='manuale-tema';
+  try{var t=localStorage.getItem(key); if(t) root.setAttribute('data-theme',t);}catch(e){}
+  var temaBtn=document.getElementById('tema');
+  if(temaBtn) temaBtn.addEventListener('click',function(){
+    var dark=root.getAttribute('data-theme')==='dark' ||
+      (!root.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches);
+    var next=dark?'light':'dark'; root.setAttribute('data-theme',next);
+    try{localStorage.setItem(key,next);}catch(e){}
+  });
+  var all=document.querySelectorAll('details'), btn=document.getElementById('soluzioni');
+  if(btn) btn.addEventListener('click',function(){
+    var open=btn.getAttribute('data-open')!=='1';
+    all.forEach(function(d){d.open=open;});
+    btn.setAttribute('data-open',open?'1':'0');
+    btn.textContent=open?'Chiudi le soluzioni':'Apri le soluzioni';
+  });
+  var sel=document.getElementById('vai-capitolo');
+  if(sel) sel.addEventListener('change',function(){ if(sel.value) location.href=sel.value; });
+  var idx=document.getElementById('indice');
+  if(idx) idx.addEventListener('click',function(){
+    document.querySelector('nav.toc').classList.toggle('open');
+  });
+  document.querySelectorAll('figure.code .copy').forEach(function(b){
+    b.addEventListener('click',function(){
+      var lines=b.closest('figure').querySelectorAll('.ln'), text=[];
+      lines.forEach(function(l){text.push(l.textContent);});
+      var done=function(){b.textContent='Copiato';setTimeout(function(){b.textContent='Copia';},1400);};
+      var pick=function(){  /* copia non permessa: seleziona il codice, poi Ctrl+C / Cmd+C */
+        try{var r=document.createRange();r.selectNodeContents(b.closest('figure').querySelector('pre')||b.closest('figure'));
+          var s=window.getSelection();s.removeAllRanges();s.addRange(r);
+          b.textContent='Selezionato: premi Ctrl+C';setTimeout(function(){b.textContent='Copia';},2500);}catch(e){}
+      };
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        try{navigator.clipboard.writeText(text.join('\n')).then(done,pick);}catch(e){pick();}
+      }else{pick();}
+    });
+  });
+  var links={}, heads=document.querySelectorAll('main h2[id]');
+  document.querySelectorAll('nav.toc a').forEach(function(a){links[a.getAttribute('href').slice(1)]=a;});
+  if('IntersectionObserver' in window){
+    var obs=new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){
+          Object.keys(links).forEach(function(k){links[k].classList.remove('active');});
+          var a=links[e.target.id]; if(a) a.classList.add('active');
+        }
+      });
+    },{rootMargin:'0px 0px -75% 0px'});
+    heads.forEach(function(h){obs.observe(h);});
+  }
+})();
+</script>
+</body>
+</html>

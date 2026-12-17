@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Media query e responsive design</title>
+<style>
+:root{
+  --bg:#fbfaf7;--surface:#ffffff;--text:#1f2328;--muted:#5b6270;--border:#e3e0d8;--accent:#2f5fb3;
+  --code-bg:#f4f2ec;--code-text:#24292f;--inline-code:#efece4;
+  --t-com:#6a737d;--t-str:#0a7a3e;--t-kw:#8250df;--t-num:#b35900;
+  --b-corso:#2f5fb3;--b-corso-bg:#eef3fc;
+  --b-approf:#6b5bb5;--b-approf-bg:#f3f1fb;
+  --b-corr:#b4471c;--b-corr-bg:#fdf1ec;
+  --b-fonti:#8a6d00;--b-fonti-bg:#fbf6e3;
+  --b-gen:#5b6270;--b-gen-bg:#f1f2f4;
+  --shadow:0 1px 2px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15171b;--surface:#1c1f24;--text:#e6e6e6;--muted:#a3a9b4;--border:#2e333b;--accent:#7fa7ff;
+    --code-bg:#20242b;--code-text:#e1e4e8;--inline-code:#2a2f37;
+    --t-com:#8b949e;--t-str:#7ee2a8;--t-kw:#d2a8ff;--t-num:#ffb86b;
+    --b-corso:#7fa7ff;--b-corso-bg:#1b2436;
+    --b-approf:#b4a6ff;--b-approf-bg:#221f33;
+    --b-corr:#ff9a73;--b-corr-bg:#33211b;
+    --b-fonti:#e6c35c;--b-fonti-bg:#2d2817;
+    --b-gen:#a3a9b4;--b-gen-bg:#24272c;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15171b;--surface:#1c1f24;--text:#e6e6e6;--muted:#a3a9b4;--border:#2e333b;--accent:#7fa7ff;
+  --code-bg:#20242b;--code-text:#e1e4e8;--inline-code:#2a2f37;
+  --t-com:#8b949e;--t-str:#7ee2a8;--t-kw:#d2a8ff;--t-num:#ffb86b;
+  --b-corso:#7fa7ff;--b-corso-bg:#1b2436;
+  --b-approf:#b4a6ff;--b-approf-bg:#221f33;
+  --b-corr:#ff9a73;--b-corr-bg:#33211b;
+  --b-fonti:#e6c35c;--b-fonti-bg:#2d2817;
+  --b-gen:#a3a9b4;--b-gen-bg:#24272c;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.65 Charter,"Iowan Old Style",Georgia,"Times New Roman",serif}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);max-width:1180px;margin:0 auto;gap:40px;padding:0 24px}
+nav.toc{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:28px 0;
+  font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+nav.toc .toc-title{font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-size:12px;margin:0 0 10px}
+nav.toc ol{list-style:none;margin:0;padding:0}
+nav.toc a{display:block;padding:5px 10px;border-left:2px solid transparent;color:var(--muted);text-decoration:none;border-radius:0 6px 6px 0}
+nav.toc a:hover{color:var(--text);background:var(--surface)}
+nav.toc a.active{color:var(--accent);border-left-color:var(--accent);background:var(--surface)}
+nav.toc code{font-size:.92em;background:none;padding:0}
+.toc-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.toc-tools button{font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:6px 10px;border-radius:6px;
+  border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+.toc-tools button:hover{border-color:var(--accent)}
+main{min-width:0;padding:28px 0 80px;max-width:780px}
+h1{font-size:2.1rem;line-height:1.2;margin:.3em 0 .4em}
+h2{font-size:1.55rem;line-height:1.25;margin:2.2em 0 .6em;padding-top:.4em;border-top:1px solid var(--border)}
+h3{font-size:1.2rem;margin:1.8em 0 .5em}
+h1,h2,h3,h4{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:-.01em}
+hr{border:0;border-top:1px solid var(--border);margin:2em 0}
+h2+hr,hr+h2{border-top:0}
+a{color:var(--accent)}
+p,li{hyphens:auto}
+ul,ol{padding-left:1.4em}
+li{margin:.25em 0}
+strong{font-weight:650}
+code{font:.86em/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--inline-code);padding:.1em .35em;border-radius:4px;hyphens:none;-webkit-hyphens:none}
+p code,li code,blockquote code,summary code,h1 code,h2 code,h3 code,h4 code{overflow-wrap:anywhere}
+.table-wrap{overflow-x:auto;margin:1em 0;border:1px solid var(--border);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+th,td{padding:8px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--border)}
+th{background:var(--code-bg);font-weight:600}
+tr:last-child td{border-bottom:0}
+figure.code{margin:1em 0;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--code-bg)}
+figure.code figcaption{display:flex;justify-content:space-between;align-items:center;padding:4px 10px;
+  font:12px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--muted);border-bottom:1px solid var(--border)}
+figure.code .copy{font:inherit;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:5px;padding:2px 8px;cursor:pointer}
+figure.code .copy:hover{color:var(--text)}
+pre{margin:0;padding:12px 0;overflow-x:auto;color:var(--code-text)}
+pre code{display:block;background:none;padding:0;font-size:14px;line-height:1.55;counter-reset:ln}
+pre .ln{display:block;padding:0 16px;white-space:pre}
+figure.numbered pre .ln{padding-left:0}
+figure.numbered pre .ln::before{counter-increment:ln;content:counter(ln);display:inline-block;width:3.2em;padding-right:1em;
+  margin-right:.2em;text-align:right;color:var(--t-com);opacity:.7;user-select:none;-webkit-user-select:none}
+.t-com{color:var(--t-com);font-style:italic}.t-str{color:var(--t-str)}.t-kw{color:var(--t-kw)}.t-num{color:var(--t-num)}
+.box,blockquote{margin:1.3em 0;padding:12px 18px;border-radius:8px;border-left:4px solid var(--border);background:var(--surface);box-shadow:var(--shadow)}
+.box>:last-child,blockquote>:last-child{margin-bottom:0}
+.box>p:first-of-type{margin-top:.3em}
+.box-label{font:600 12px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;text-transform:uppercase;letter-spacing:.07em;margin:4px 0 6px}
+.box-corso{border-left-color:var(--b-corso);background:var(--b-corso-bg)}.box-corso .box-label{color:var(--b-corso)}
+.box-approfondimento{border-left-color:var(--b-approf);background:var(--b-approf-bg)}.box-approfondimento .box-label{color:var(--b-approf)}
+.box-correzione{border-left-color:var(--b-corr);background:var(--b-corr-bg)}.box-correzione .box-label{color:var(--b-corr)}
+.box-fonti{border-left-color:var(--b-fonti);background:var(--b-fonti-bg)}.box-fonti .box-label{color:var(--b-fonti)}
+.box-generato{border-left-color:var(--b-gen);background:var(--b-gen-bg)}.box-generato .box-label{color:var(--b-gen)}
+.box figure.code{background:var(--surface)}
+details{margin:1em 0;border:1px solid var(--border);border-radius:8px;background:var(--surface);padding:0 16px}
+details>summary{cursor:pointer;padding:10px 0;font:600 15px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--accent)}
+details[open]>summary{border-bottom:1px solid var(--border);margin-bottom:.6em}
+details[open]{padding-bottom:8px}
+.doc-meta{color:var(--muted);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;border-top:1px solid var(--border);margin-top:4em;padding-top:1em}
+.toc-toggle{display:none;font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:6px 10px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+.nav-ui{font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.home-link{display:inline-block;margin:0 0 12px;color:var(--accent);text-decoration:none;font-weight:600}
+.home-link:hover{text-decoration:underline}
+.jump{display:block;width:100%;margin:0 0 18px;padding:6px 8px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.chap-top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;margin:0 0 18px;padding-bottom:10px;border-bottom:1px solid var(--border);color:var(--muted)}
+.chap-top a{color:var(--accent);text-decoration:none}.chap-top a:hover{text-decoration:underline}
+.chap-pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:3em 0 0}
+.chap-pager a{display:block;padding:14px 16px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);text-decoration:none}
+.chap-pager a:hover{border-color:var(--accent)}
+.chap-pager small{display:block;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-size:11.5px;margin-bottom:3px}
+.chap-pager .next{text-align:right;grid-column:2}
+.chap-pager .home{grid-column:1 / -1;text-align:center}
+.idx-part{margin:2.2em 0 .6em}
+.idx-list{list-style:none;margin:0;padding:0}
+.idx-list li{margin:0 0 10px}
+.idx-list a,.idx-list .todo{display:grid;grid-template-columns:3.2em 1fr;gap:4px 10px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);text-decoration:none}
+.idx-list a:hover{border-color:var(--accent)}
+.idx-list .num{font-weight:700;color:var(--accent);font-size:1.15em}
+.idx-list .t{font-weight:600}
+.idx-list .meta{grid-column:2;color:var(--muted);font-size:13px}
+.idx-list .todo{opacity:.65}
+.idx-tools{display:flex;gap:8px;margin:0 0 1em}
+.idx-tools button{font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:6px 10px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+@media (max-width:560px){.chap-pager{grid-template-columns:1fr}.chap-pager .next{grid-column:1}}
+@media (max-width:900px){
+  .layout{display:block;padding:0 16px}
+  nav.toc{position:static;max-height:none;padding:16px 0 0}
+  nav.toc ol{display:none}
+  nav.toc.open ol{display:block}
+  .toc-toggle{display:inline-block}
+  body{font-size:16.5px}
+  h1{font-size:1.7rem}
+}
+@media print{
+  nav.toc{display:none}.layout{display:block}
+  details{border:0;padding:0}details>summary{display:none}
+  figure.code .copy{display:none}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc" aria-label="Indice del capitolo">
+  <div class="nav-ui"><a class="home-link" href="index.html">← Indice del manuale</a>
+  <label class="toc-title" for="vai-capitolo">Vai al capitolo</label>
+  <select class="jump" id="vai-capitolo"><option value="01-web-e-ambiente-di-lavoro.html">1. Come funziona il web e l&#x27;ambiente di lavoro</option><option value="02-html-struttura-e-contenuti.html">2. HTML: struttura e contenuti</option><option value="03-git-e-github.html">3. Git e GitHub</option><option value="04-css-basi-e-box-model.html">4. Basi di CSS e box model</option><option value="05-css-proprieta-comuni-e-position.html">5. Proprietà comuni e position</option><option value="06-css-selettori-ereditarieta-specificita.html">6. Selettori avanzati, ereditarietà e specificità</option><option value="07-css-flexbox.html">7. Flexbox</option><option value="08-css-layout-container-e-colonne.html">8. Layout: container e incolonnamento</option><option value="09-css-media-query.html" selected>9. Media query e responsive design</option><option value="10-css-grid.html">10. CSS Grid: la griglia</option><option value="11-css-grid-aree-e-responsive.html">11. CSS Grid: nomi, aree e responsive</option><option value="12-css-bootstrap-e-tailwind.html">12. Framework CSS: Bootstrap e Tailwind</option><option value="13-ai-concetti-e-uso-critico.html">13. Intelligenza artificiale: concetti e uso critico</option><option value="14-prompt-design-e-vibe-coding.html">14. Prompt design e vibe coding</option><option value="15-ai-ide-mcp-e-skill.html">15. L&#x27;AI nell&#x27;IDE e nel design: agenti, MCP e skill</option><option value="16-js-variabili-e-tipi.html">16. Primi passi in JavaScript: come ragiona un computer, variabili e tipi</option><option value="17-js-condizioni-e-dati-utente.html">17. Condizioni, confronti e dati dall&#x27;utente</option><option value="18-js-cicli-for-e-while.html">18. I cicli: for, while e do / while</option><option value="19-js-array.html">19. Gli array</option><option value="20-js-funzioni.html">20. Le funzioni</option><option value="21-js-scope-e-arrow-function.html">21. Scope e arrow function</option><option value="22-js-metodi-degli-array.html">22. I metodi degli array</option><option value="23-js-dom-selezionare-e-modificare.html">23. Selezionare e modificare il DOM</option><option value="24-js-dom-liste-e-form.html">24. Liste e form nel DOM</option><option value="25-js-oggetti.html">25. Gli oggetti</option><option value="26-js-oggetti-scorciatoie.html">26. Oggetti parte 2: scorciatoie, destructuring, spread e rest</option><option value="27-js-localstorage.html">27. Il localStorage: la memoria del browser</option><option value="28-js-http-ajax-api.html">28. HTTP, chiamate AJAX e API</option><option value="29-js-timing-functions-e-async-await.html">29. Timing functions, try/catch e async/await</option><option value="30-ai-custom-agent-e-richiesta-llm.html">30. Custom Agent e prima richiesta a un LLM</option><option value="31-ai-boolzapp-e-gestione-errori.html">31. Boolzapp AI e la gestione degli errori</option><option value="32-node-pnpm-e-package-json.html">32. Node, pnpm e il package.json</option><option value="33-react-vite-componenti-e-jsx.html">33. React: Vite, i componenti e il JSX</option></select></div>
+  <p class="toc-title">Indice del capitolo</p>
+  <button type="button" class="toc-toggle toc-tools-btn" id="indice">Mostra/nascondi indice</button>
+  <ol><li><a href="#come-leggere-questo-capitolo">Come leggere questo capitolo</a></li><li><a href="#obiettivi-del-capitolo">Obiettivi del capitolo</a></li><li><a href="#91-il-problema-adattarsi-non-basta">9.1 Il problema: adattarsi non basta</a></li><li><a href="#92-la-sintassi-di-una-media-query">9.2 La sintassi di una media query</a></li><li><a href="#93-il-meta-viewport">9.3 Il meta viewport</a></li><li><a href="#94-provare-la-pagina">9.4 Provare la pagina</a></li><li><a href="#95-cosa-si-cambia-dentro-una-media-query">9.5 Cosa si cambia dentro una media query</a></li><li><a href="#96-i-breakpoint">9.6 I breakpoint</a></li><li><a href="#97-mobile-first-e-desktop-first">9.7 Mobile first e desktop first</a></li><li><a href="#98-lordine-conta">9.8 L'ordine conta</a></li><li><a href="#99-esempi-completi">9.9 Esempi completi</a></li><li><a href="#910-errori-comuni">9.10 Errori comuni</a></li><li><a href="#911-esercizi">9.11 Esercizi</a></li><li><a href="#912-domande-di-verifica">9.12 Domande di verifica</a></li><li><a href="#913-riepilogo">9.13 Riepilogo</a></li><li><a href="#ripasso-a-colpo-docchio">Ripasso a colpo d'occhio</a></li><li><a href="#fonti-e-tracciabilità-del-capitolo">Fonti e tracciabilità del capitolo</a></li></ol>
+  <div class="toc-tools">
+    <button type="button" id="soluzioni" data-open="0">Apri le soluzioni</button>
+    <button type="button" id="tema">Chiaro/scuro</button>
+  </div>
+</nav>
+<main>
+<div class="chap-top nav-ui"><span>Capitolo 9 di 33</span><span><a href="08-css-layout-container-e-colonne.html" rel="prev">← Cap. 8</a> · <a href="index.html">Indice del manuale</a> · <a href="10-css-grid.html" rel="next">Cap. 10 →</a></span></div>
+<h1 id="capitolo-9-media-query-e-responsive-design">Capitolo 9. Media query e responsive design</h1>
+<p><strong>Parte II · CSS</strong> · Lezione di giovedì 05/11/2026, "CSS Media Query"</p>
+<hr>
+<h2 id="come-leggere-questo-capitolo">Come leggere questo capitolo</h2>
+<p>Il testo normale <strong>spiega i contenuti dei materiali del corso</strong> della lezione; la riga <strong>Fonti</strong> di ogni sezione dice da dove vengono. Il resto sta nei riquadri:</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Una regola o una definizione importante, riportata come la danno i materiali del corso.</p></aside>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Informazioni aggiunte da chi ha scritto il manuale: non sono nei materiali del corso.</p></aside>
+<aside class="box box-fonti"><div class="box-label"><span aria-hidden="true">⚖️</span> Fonti diverse</div><p>Due materiali dicono cose diverse: il riquadro riporta tutte e due le versioni.</p></aside>
+<p><strong>Sigle delle fonti</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Sigla</th><th>File</th><th>Cos'è</th></tr></thead><tbody><tr><td><strong>D</strong></td><td><code>extracted-content/2026-11-05/dispensa__css-media-query.md</code></td><td>Dispensa "Media query" (12 capitoli interni, D §1…D §12)</td></tr><tr><td><strong>P</strong></td><td><code>extracted-content/_slides/responsive-design.md</code></td><td>Presentazione "Responsive Web Design e Fluidità" (22 slide)</td></tr><tr><td><strong>L</strong></td><td><code>extracted-content/2026-11-05/laboratorio__media-query-in-pratica.md</code> (+ <code>.rendered.md</code>)</td><td>Laboratorio "Media query": 5 laboratori, esercizio, errori comuni</td></tr><tr><td><strong>R</strong></td><td><code>extracted-content/_repos/htmlcss-media-query__README.md</code></td><td>Consegna dell'esercizio <code>htmlcss-media-query</code></td></tr><tr><td><strong>A</strong></td><td><code>_sito/argomenti.md</code>, <code>2026-11-05/pagina_giorno__2026-11-05.md</code></td><td>Argomenti della lezione</td></tr><tr><td><strong>C</strong></td><td><code>extracted-content/2026-11-05/colpo_d_occhio__media-query-a-colpo-d-occhio.md</code> (+ <code>.scripts.txt</code>)</td><td>Pagina "Le media query, a colpo d'occhio": ripasso interattivo della lezione, usato nella sezione "Ripasso a colpo d'occhio"</td></tr></tbody></table></div>
+<p><strong>Riferimenti "Slide N" del laboratorio.</strong> Il laboratorio indica "Slide 6-8" (la regola @media), "Slide 11-13" (breakpoint), "Slide 9" (meta viewport) e cita la presentazione "Responsive Web Design e Fluidità". Controllati sul testo: corrispondono a P (la slide 9 è proprio quella del meta viewport).</p>
+<p><strong>Come sono stati verificati gli esempi.</strong> Le regole del capitolo sono state provate in un browser Chromium: la pagina del live coding è stata caricata in riquadri larghi esattamente 375, 479, 480, 575, 576, 675, 676, 875, 876, 1199, 1200 e 1300px, misurando colonne, menu, banner e colori. Il meta viewport è stato provato emulando un telefono largo 375px.</p>
+<p><strong>Argomenti della lezione (A):</strong> la regola <code>@media screen and (min-width: 480px)</code> (tipo di media, condizione tra parentesi, regole tra le graffe); <code>min-width</code> = da quel valore in su, <code>max-width</code> = da quel valore in giù, entrambe comprendono il valore; meta viewport (senza, il telefono impagina a circa 980px); provare la pagina trascinando la finestra e con la barra dei dispositivi; breakpoint (si sceglie dove il layout smette di funzionare); mobile first con <code>min-width</code> (approccio del corso) e desktop first con <code>max-width</code>, il confine 480/479; le media query non aggiungono specificità (base in cima, <code>min-width</code> dal piccolo al grande); colonne con <code>flex-basis</code> diverso a ogni breakpoint, senza <code>min-width</code> sulle card; <code>display: none</code> per scegliere tra icona e menu; <code>order</code> per spostare un blocco senza toccare l'HTML.</p>
+<hr>
+<h2 id="obiettivi-del-capitolo">Obiettivi del capitolo</h2>
+<p>Alla fine del capitolo sarai in grado di:</p>
+<ol><li>spiegare cosa aggiungono le media query al layout "che si adatta da solo" del capitolo 8;</li><li>scrivere una media query e riconoscerne le parti: tipo di media, condizione, regole;</li><li>usare <code>min-width</code> e <code>max-width</code> sapendo che comprendono il valore;</li><li>spiegare a cosa serve il <strong>meta viewport</strong> e cosa succede senza;</li><li>provare una pagina a larghezze precise con la <strong>barra degli strumenti dispositivo</strong>;</li><li>scegliere i <strong>breakpoint</strong> dove il layout smette di funzionare;</li><li>scrivere CSS <strong>mobile first</strong> e riconoscere il desktop first, gestendo il confine 479/480;</li><li>mettere le regole nell'<strong>ordine giusto</strong>, sapendo che le media query non aggiungono specificità;</li><li>cambiare colonne, menu, ordine e testi a ogni breakpoint.</li></ol>
+<p><strong>Cosa serve sapere prima:</strong> il capitolo 2 (meta viewport), il capitolo 6 (specificità e ordine delle regole), il capitolo 7 (Flexbox, <code>order</code>) e il capitolo 8 (colonne con <code>flex-basis</code> e la formula del gap).</p>
+<hr>
+<h2 id="91-il-problema-adattarsi-non-basta">9.1 Il problema: adattarsi non basta</h2>
+<p><strong>Fonti:</strong> D §1; P 3-5.</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Nella lezione sul layout le card si incolonnano da sole con <code>flex-wrap</code>, <code>flex-basis</code> e <code>min-width</code>. Funziona, ma ha due limiti: il punto in cui le colonne cambiano <strong>non lo scegli tu</strong>, e <strong>non puoi cambiare altro</strong>. Le media query risolvono entrambi: sono regole CSS che il browser applica solo quando la finestra ha la larghezza che dici tu. (D §1)</p></aside>
+<p>Un esempio del primo limite: tre card con <code>min-width: 250px</code> e <code>gap: 24px</code> stanno in una riga solo quando il contenitore arriva a <strong>798px</strong> (250 × 3 + 2 × 24). "Quel numero non è scritto da nessuna parte, viene fuori dal calcolo. Se aggiungi un padding al contenitore, la soglia si sposta e la devi rifare a mente." (D §1)</p>
+<p>E il secondo: <code>flex-wrap</code> non può sostituire il menu con un'icona sul telefono, spostare un banner dal fondo alla cima o ingrandire un titolo su un monitor largo (D §1).</p>
+<h3 id="layout-statico-e-layout-responsive">Layout statico e layout responsive</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>Layout <strong>statico</strong></th><th>Layout <strong>responsive</strong></th></tr></thead><tbody><tr><td>Misure</td><td>Fisse, uguali su ogni schermo</td><td>Cambiano con la larghezza</td></tr><tr><td>Sul telefono</td><td>Barra di scorrimento orizzontale, o tutto minuscolo</td><td>Stessa pagina, stesso HTML, regole CSS diverse</td></tr><tr><td>Esempio (P 4)</td><td><code>.main { width: 960px; margin: 0 auto; }</code>: "Unità di misura fisse e non relative (nessuna adattabilità)"</td><td>Unità relative <strong>più</strong> media query (P 5)</td></tr></tbody></table></div>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"Il responsive non è una proprietà: è il risultato di come scrivi il CSS." (D §1)</p></aside>
+<p>Le slide aggiungono che con le media query "ci si deve preoccupare delle dimensioni di diversi dispositivi" e che si può "riorganizzare il contenuto affinché sia ottimizzato su più dimensioni" (P 3).</p>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>Media query</strong>: un blocco di regole CSS che valgono solo quando una condizione sulla finestra è vera.</li><li><strong>Layout statico</strong>: uguale su ogni schermo, con misure fisse.</li><li><strong>Layout responsive</strong>: che cambia in base alla larghezza della finestra.</li></ul>
+<hr>
+<h2 id="92-la-sintassi-di-una-media-query">9.2 La sintassi di una media query</h2>
+<p><strong>Fonti:</strong> D §2; P 6-8; L ("La regola @media", Slide 6-8, laboratorio "Accesa o spenta?").</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Una media query è un blocco che comincia con <code>@media</code>, ha una <strong>condizione</strong> e contiene normali regole CSS. Quando la condizione è vera, le regole valgono. Quando è falsa, per il browser è come se non ci fossero. (D §2)</p></aside>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">@media screen and (min-width: 480px) {</span><span class="ln">    .scheda {</span><span class="ln">        background-color: lightblue;</span><span class="ln">    }</span><span class="ln">}</span></code></pre></figure>
+<p>I pezzi, da sinistra a destra (D §2):</p>
+<div class="table-wrap"><table><thead><tr><th>Pezzo</th><th>Cos'è</th></tr></thead><tbody><tr><td><code>@media</code></td><td>Apre la media query</td></tr><tr><td><code>screen</code></td><td>Il <strong>tipo di media</strong>: dove viene mostrata la pagina</td></tr><tr><td><code>and</code></td><td>Unisce il tipo all'espressione: devono essere vere entrambe</td></tr><tr><td><code>(min-width: 480px)</code></td><td>L'<strong>espressione</strong>, sempre tra parentesi tonde</td></tr><tr><td><code>{ ... }</code></td><td>Le <strong>regole CSS</strong>, scritte come al solito, ognuna con il suo selettore e le sue graffe</td></tr></tbody></table></div>
+<p>Le slide la scrivono in forma generale: <code>@media mediatype and (expressions) { /* CSS-Code; */ }</code> (P 6-7).</p>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Nota le <strong>due coppie di graffe</strong>: quelle esterne appartengono alla media query, quelle interne a ogni regola. L'indentazione aiuta a non perderne una: tutte le regole di una media query sono rientrate di un livello. Una graffa di chiusura dimenticata fa "inghiottire" alla media query tutte le regole che seguono.</p></aside>
+<h3 id="i-tipi-di-media">I tipi di media</h3>
+<div class="table-wrap"><table><thead><tr><th>Tipo</th><th>Quando vale (D §2)</th></tr></thead><tbody><tr><td><code>all</code></td><td>Sempre. È il valore usato se non scrivi niente</td></tr><tr><td><code>screen</code></td><td>Sugli schermi: computer, tablet, telefono</td></tr><tr><td><code>print</code></td><td>Quando la pagina viene stampata o salvata in PDF</td></tr></tbody></table></div>
+<aside class="box box-fonti"><div class="box-label"><span aria-hidden="true">⚖️</span> Fonti diverse</div><p>Le slide e il laboratorio elencano anche <strong><code>speech</code></strong> (per i programmi che leggono la pagina ad alta voce) (P 7; L); la dispensa si limita a <code>all</code>, <code>screen</code> e <code>print</code>. Nel corso si usa solo <code>screen</code> (o niente).</p></aside>
+<p>"<code>screen and</code> è <strong>facoltativo</strong>: <code>@media (min-width: 480px)</code> è valida e vale anche in stampa." (D §2; L: "Se lo togli vale <code>all</code>")</p>
+<h3 id="min-width-e-max-width"><code>min-width</code> e <code>max-width</code></h3>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p><code>min-width: 480px</code> vuol dire <strong>da qui in su</strong>: finestra larga 480px o più. <code>max-width: 479px</code> vuol dire <strong>da qui in giù</strong>: finestra larga 479px o meno. <strong>Entrambi includono il valore.</strong> A 480px esatti <code>min-width: 480px</code> è accesa, a 479px è spenta. Occhio: sono gli stessi nomi di proprietà che già conosci, ma <strong>qui non misurano un elemento. Misurano la finestra.</strong> (D §2)</p></aside>
+<p><em>Verificato nel browser:</em> con <code>@media (min-width: 480px)</code> lo sfondo resta giallo a 479px e diventa blu a 480px.</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Il trucco del laboratorio per non confonderli: "Leggili ad alta voce: <code>min-width: 480px</code> vuol dire 'la finestra è larga <strong>almeno</strong> 480px'. La regola vale dalla soglia in su, anche se la parola è 'min'." (L)</p></aside>
+<h3 id="più-condizioni-con-and">Più condizioni con <code>and</code></h3>
+<p>Per una <strong>fascia</strong> di larghezze metti due espressioni unite da <code>and</code>; devono essere vere tutte e due (D §2):</p>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">@media screen and (min-width: 480px) and (max-width: 875px) {</span><span class="ln">    .scheda {</span><span class="ln">        font-size: 22px;</span><span class="ln">    }</span><span class="ln">}</span></code></pre></figure>
+<p>Vale da 480 a 875px compresi.</p>
+<p>Il laboratorio "Accesa o spenta?" mostra tre regole: <code>.panel</code> verde sempre, blu da 480px, fucsia da 1440px. Nello stato iniziale, con la finestra a 512px, è attiva la regola base e "vince" quella da 480px; la 1440 è spenta. "Le regole attive si accendono, e tra quelle attive vince l'ultima." (L)</p>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong><code>@media</code></strong>: apre una media query.</li><li><strong>Tipo di media</strong>: <code>all</code>, <code>screen</code>, <code>print</code> (e <code>speech</code>).</li><li><strong>Espressione</strong>: la condizione tra parentesi, per esempio <code>(min-width: 480px)</code>.</li><li><strong><code>min-width</code> / <code>max-width</code></strong> (nelle media query): finestra larga almeno / al massimo quel valore, compreso.</li><li><strong>Fascia</strong> (+): un intervallo di larghezze, con due espressioni unite da <code>and</code>.</li></ul>
+<hr>
+<h2 id="93-il-meta-viewport">9.3 Il meta viewport</h2>
+<p><strong>Fonti:</strong> D §3; P 9; L ("La riga che fa funzionare tutto", Slide 9, laboratorio "Lo stesso telefono").</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Questa riga nel <code>head</code> dice al telefono di usare la sua larghezza vera. Senza, le tue media query sul telefono non funzionano come ti aspetti. (D §3)</p></aside>
+<figure class="code "><figcaption><span>HTML</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&lt;<span class="t-kw">meta</span> name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;</span></code></pre></figure>
+<p>Molti siti sono stati scritti prima degli smartphone. Per mostrarli comunque, il browser del telefono <strong>fa finta di essere uno schermo da circa 980px</strong>: impagina lì e poi rimpicciolisce tutto per farlo entrare. Su un telefono da 390px la pagina viene ridotta a circa il 40%, quindi un testo da 16px si vede come se fosse da 6px (D §3).</p>
+<p><strong>Questo rompe anche le media query.</strong> Per quel browser la pagina è larga 980px, quindi <code>min-width: 876px</code> è accesa: sul telefono vedi il layout da desktop, minuscolo (D §3).</p>
+<p><em>Verificato nel browser</em> emulando un telefono largo 375px: <strong>senza</strong> la riga, la pagina vede una finestra di <strong>980px</strong> e mostra la versione desktop (tre colonne, banner in fondo, niente icona del menu); <strong>con</strong> la riga vede 375px e mostra la versione mobile (una colonna, banner in cima, icona).</p>
+<div class="table-wrap"><table><thead><tr><th>Pezzo</th><th>Significato (D §3)</th></tr></thead><tbody><tr><td><code>width=device-width</code></td><td>Impagina alla larghezza vera del dispositivo</td></tr><tr><td><code>initial-scale=1.0</code></td><td>All'apertura non applicare nessuno zoom</td></tr></tbody></table></div>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"Non devi ricordarla a memoria: quando in un file HTML vuoto scrivi <code>!</code> e premi Tab, <strong>Emmet la mette già</strong>. Controlla solo di non averla cancellata." Ma attenzione: "sul computer questa riga non cambia niente. Se trascini la finestra senza meta viewport, tutto sembra giusto. L'errore si vede solo su un telefono vero o con la barra degli strumenti dispositivo." (D §3) Le slide: "D'ora in poi dovrà esserci sempre!" (P 9)</p></aside>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>Meta viewport</strong>: la riga del <code>head</code> che fa usare al telefono la sua larghezza vera.</li><li><strong><code>width=device-width</code></strong>: larghezza della pagina = larghezza del dispositivo.</li><li><strong><code>initial-scale=1.0</code></strong>: nessuno zoom all'apertura.</li></ul>
+<hr>
+<h2 id="94-provare-la-pagina">9.4 Provare la pagina</h2>
+<p><strong>Fonti:</strong> D §4; L ("Come provare una pagina").</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Le media query si controllano in due modi: <strong>trascinando il bordo della finestra</strong> e con la <strong>barra degli strumenti dispositivo</strong> dell'inspector. Il primo è rapido per trovare i punti in cui il layout cambia, il secondo fa scendere sotto la larghezza minima e simula un telefono. (D §4)</p></aside>
+<h3 id="trascinare-la-finestra">Trascinare la finestra</h3>
+<p>Apri l'inspector e trascina il bordo della finestra: in alto a destra nella pagina compare la misura in pixel. La finestra di Chrome ha però una larghezza minima, di solito intorno ai 500px: per scendere ancora, trascina il bordo tra la pagina e l'inspector agganciato di lato (D §4).</p>
+<h3 id="la-barra-degli-strumenti-dispositivo">La barra degli strumenti dispositivo</h3>
+<div class="table-wrap"><table><thead><tr><th>Sistema</th><th>Apre l'inspector</th><th>Barra dispositivo</th></tr></thead><tbody><tr><td>Windows</td><td><code>F12</code></td><td><code>Ctrl+Shift+M</code></td></tr><tr><td>Mac</td><td><code>Cmd+Option+I</code></td><td><code>Cmd+Shift+M</code></td></tr></tbody></table></div>
+<p>(D §4; L) Il tasto va premuto con l'inspector aperto e il cursore al suo interno; lo stesso tasto la spegne. In cima alla pagina compare una barra: con <strong>Responsive</strong> scrivi la larghezza che vuoi o trascini le maniglie, oppure dall'elenco scegli un telefono. "Se dopo averla accesa qualcosa sembra strano, ricarica la pagina." (D §4)</p>
+<h3 id="cosa-guardare-nellinspector">Cosa guardare nell'inspector</h3>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Nel pannello degli stili ogni regola dentro una media query ha sopra la sua condizione, per esempio <code>@media screen and (min-width: 876px)</code>. Le regole delle media query <strong>spente non compaiono</strong>: se ne cerchi una e non c'è, la media query non è attiva a quella larghezza. Se invece la vedi <strong>barrata</strong>, è attiva ma un'altra regola la sta sovrascrivendo. (D §4)</p></aside>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Un metodo per controllare un breakpoint: scrivi nella barra dispositivo la larghezza <strong>un pixel prima</strong> e <strong>la larghezza esatta</strong> della soglia (per esempio 675 e 676). Se a 675 la regola non c'è e a 676 c'è, il confine è giusto. Gli esercizi del corso chiedono proprio questo controllo (R: "prova a 675, 676, 875, 876, 1199 e 1200px").</p></aside>
+<hr>
+<h2 id="95-cosa-si-cambia-dentro-una-media-query">9.5 Cosa si cambia dentro una media query</h2>
+<p><strong>Fonti:</strong> D §5; P 11-12; L ("Cosa si cambia, di solito").</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Dentro una media query puoi scrivere <strong>qualunque regola CSS</strong>. In pratica ne usi poche, sempre le stesse: dimensione del testo, cose da nascondere o mostrare, colonne e ordine. (D §5)</p></aside>
+<div class="table-wrap"><table><thead><tr><th>Cosa</th><th>Proprietà (L)</th><th>Esempio</th></tr></thead><tbody><tr><td>Colonne</td><td><code>flex-basis</code></td><td>Con la formula del gap (capitolo 8)</td></tr><tr><td>Nascondere/mostrare</td><td><code>display: none</code></td><td>L'icona sul telefono, il menu sul desktop</td></tr><tr><td>Ordine</td><td><code>order</code></td><td>Un banner in cima o in fondo</td></tr><tr><td>Direzione</td><td><code>flex-direction</code></td><td>Da colonna a riga</td></tr><tr><td>Testi</td><td><code>font-size</code></td><td>Titoli più grandi quando c'è spazio</td></tr></tbody></table></div>
+<p>Le slide aggiungono larghezze, posizionamento e wrapping, e avvertono: "Il limite è la fantasia, ma ad un costo: l'impostazione iniziale del layout dovrà prendere in considerazione sin da subito le diverse versioni del layout" (P 12).</p>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">/* La dimensione del testo */</span><span class="ln">h1 {</span><span class="ln">    font-size: 24px;</span><span class="ln">}</span><span class="ln">@media screen and (min-width: 876px) {</span><span class="ln">    h1 {</span><span class="ln">        font-size: 40px;</span><span class="ln">    }</span><span class="ln">}</span><span class="ln"> </span><span class="ln">/* Nascondere e mostrare */</span><span class="ln">.promo {</span><span class="ln">    display: none;     /* sul telefono non c&#x27;è */</span><span class="ln">}</span><span class="ln">@media screen and (min-width: 576px) {</span><span class="ln">    .promo {</span><span class="ln">        display: block;</span><span class="ln">    }</span><span class="ln">}</span><span class="ln"> </span><span class="ln">/* Le colonne */</span><span class="ln">.card {</span><span class="ln">    flex-basis: 100%;</span><span class="ln">}</span><span class="ln">@media screen and (min-width: 676px) {</span><span class="ln">    .card {</span><span class="ln">        flex-basis: calc(50% - 12px);</span><span class="ln">    }</span><span class="ln">}</span><span class="ln"> </span><span class="ln">/* L&#x27;ordine */</span><span class="ln">.banner {</span><span class="ln">    order: -1;     /* prima di tutti gli item con order 0 */</span><span class="ln">}</span><span class="ln">@media screen and (min-width: 876px) {</span><span class="ln">    .banner {</span><span class="ln">        order: 1;  /* dopo tutti gli item con order 0 */</span><span class="ln">    }</span><span class="ln">}</span></code></pre></figure>
+<p>I quattro esempi della dispensa (D §5), tutti con lo stesso schema: <strong>regola base</strong> fuori, <strong>cambio</strong> dentro la media query.</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"Dentro la media query scrivi <strong>solo quello che cambia</strong>. Le altre dichiarazioni della regola base continuano a valere: se <code>.card</code> ha un <code>padding</code> nella regola base, non devi riscriverlo." Puoi cambiare anche il container del capitolo 8, ridefinendo <code>max-width</code> in una media query. (D §5)</p></aside>
+<hr>
+<h2 id="96-i-breakpoint">9.6 I breakpoint</h2>
+<p><strong>Fonti:</strong> D §6; P 13-20; L ("Breakpoint: dove cambia la pagina", Slide 11-13); R.</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Il <strong>breakpoint</strong> è la larghezza a cui scatta una media query. <strong>Non esiste una lista giusta</strong>: il breakpoint va messo <strong>dove il tuo layout smette di funzionare</strong>, non dove sta un certo modello di telefono. (D §6)</p></aside>
+<p>Il metodo: parti con la finestra stretta e allargala piano. Quando qualcosa comincia a stare male (card troppo larghe, righe di testo troppo lunghe, un menu che ora ci starebbe) guarda la misura: lì metti un breakpoint. Poi continua ad allargare (D §6). "Inseguire i dispositivi non funziona: di telefoni e tablet ce ne sono di ogni larghezza, e ne escono di nuovi ogni anno." (D §6)</p>
+<p>I valori usati come esempi nel corso (D §6) — "una pagina di solito ne usa solo due o tre":</p>
+<div class="table-wrap"><table><thead><tr><th>Breakpoint</th><th>Un uso tipico</th></tr></thead><tbody><tr><td><code>480px</code></td><td>Primi ritocchi a testi e spazi</td></tr><tr><td><code>576px</code></td><td>Il menu ci sta: via l'icona hamburger</td></tr><tr><td><code>676px</code></td><td>Due colonne</td></tr><tr><td><code>876px</code></td><td>Tre colonne</td></tr><tr><td><code>1200px</code></td><td>Quattro colonne</td></tr><tr><td><code>1440px</code></td><td>Container più largo sui monitor grandi</td></tr></tbody></table></div>
+<aside class="box box-fonti"><div class="box-label"><span aria-hidden="true">⚖️</span> Fonti diverse</div><p>I numeri dei breakpoint cambiano da una fonte all'altra, e possono sembrare in contraddizione. Non lo sono: <strong>sono esempi</strong>.</p>
+<ul><li>La dispensa usa 480, 576, 676, 876, 1200, 1440 (tabella qui sopra); l'esercizio (R) 576, 676, 876, 1200.</li><li>Il capitolo 8 (D del 03/11) cita i breakpoint "che usano molti framework": 576, 768, 992, 1200, 1400 (Bootstrap, capitolo 12). Tailwind usa 640, 768, 1024 (capitolo 12).</li><li>Le slide del live coding mostrano schermate con le indicazioni "A partire da schermo largo 479px", "Fino a 568px", "Fino a 780px", "Meno di 480px", "Più di 1440px", "Meno di 580px", "Dai 780px" (P 15-20): il testo estratto contiene solo queste etichette, il resto è nelle immagini.</li><li>Le slide indicano anche un sito (yesviz.com) con le dimensioni dei viewport più diffusi, per i curiosi (P 13).</li></ul>
+<p>La regola che vale sempre è quella della dispensa: <strong>il breakpoint si mette dove il layout smette di funzionare.</strong></p></aside>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>Breakpoint</strong>: la larghezza a cui scatta una media query e la pagina cambia.</li></ul>
+<hr>
+<h2 id="97-mobile-first-e-desktop-first">9.7 Mobile first e desktop first</h2>
+<p><strong>Fonti:</strong> D §7; P6b 26-28 (capitolo 4); L ("Mobile first e desktop first", laboratorio "Stesso risultato?").</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p><strong>Mobile first</strong>: la regola base è per il telefono e con <code>min-width</code> <strong>aggiungi</strong> cambi man mano che lo schermo cresce. <strong>Desktop first</strong>: la regola base è per il computer e con <code>max-width</code> <strong>togli</strong> man mano che lo schermo si stringe. Stesso risultato, due scritture. Nel corso usiamo <strong>mobile first</strong>, ed è quello che ti consigliamo. (D §7)</p></aside>
+<p>Il motivo è pratico: il layout del telefono è di solito il più semplice (una colonna, tutto in fila). Partendo da lì, ogni media query <strong>aggiunge</strong> qualcosa; partendo dal desktop, le media query "passano il tempo a disfare quello che hai scritto sopra". In più, lavorando con la finestra a 512px, stai già guardando la versione base (D §7). Era già l'approccio delle slide del 24/10: "Noi partiremo dal mobile first" (P6b 28).</p>
+<h3 id="il-confine">Il confine</h3>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Se un progetto usa entrambe, il confine va scelto bene: <code>min-width: 480px</code> si abbina a <code>max-width: 479px</code>. Così ogni larghezza ricade in un solo blocco. Con <code>max-width: 480px</code>, a 480px esatti sarebbero accesi tutti e due. (D §7)</p></aside>
+<p>Il laboratorio "Stesso risultato?" mette a confronto le due scritture dello stesso pannello (L):</p>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">/* Mobile first */</span><span class="ln">.panel { background-color: green; }</span><span class="ln">@media screen and (min-width: 480px) {</span><span class="ln">  .panel { background-color: blue; }</span><span class="ln">}</span><span class="ln">@media screen and (min-width: 1440px) {</span><span class="ln">  .panel { background-color: fuchsia; }</span><span class="ln">}</span><span class="ln"> </span><span class="ln">/* Desktop first */</span><span class="ln">.panel { background-color: fuchsia; }</span><span class="ln">@media screen and (max-width: 1439px) {</span><span class="ln">  .panel { background-color: blue; }</span><span class="ln">}</span><span class="ln">@media screen and (max-width: 479px) {</span><span class="ln">  .panel { background-color: green; }</span><span class="ln">}</span></code></pre></figure>
+<ul><li><strong>Mobile first</strong>: verde di base; blu da 480; fucsia da 1440. Le media query in <code>min-width</code> sono <strong>dal piccolo al grande</strong>.</li><li><strong>Desktop first</strong>: fucsia di base; blu fino a 1439; verde fino a 479. Le media query in <code>max-width</code> sono <strong>dal grande al piccolo</strong>.</li></ul>
+<p>Ai confini 479/480 e 1439/1440 i colori coincidono. <em>Verificato nel browser:</em> la versione desktop first è verde a 479px e blu a 480px, come la mobile first.</p>
+<hr>
+<h2 id="98-lordine-conta">9.8 L'ordine conta</h2>
+<p><strong>Fonti:</strong> D §8; L ("L'ordine conta", laboratorio "Stesse regole, altro ordine").</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Una media query <strong>non aggiunge specificità</strong>. Una regola dentro <code>@media</code> pesa quanto la stessa regola fuori. A parità di specificità vince quella scritta dopo, come hai già visto: quindi <strong>la posizione nel file decide tutto</strong>. (D §8)</p></aside>
+<p>Due regole pratiche (D §8):</p>
+<ol><li><strong>La regola base va prima delle media query.</strong> Se la scrivi dopo, arriva per ultima e vince sempre: la media query si accende, ma non cambia niente.</li><li><strong>Con <code>min-width</code> si scrive dal piccolo al grande.</strong> Su uno schermo da 1300px sono accese tutte: 676, 876 e 1200. Vince l'ultima scritta, che deve essere la più grande. Se le scrivi al contrario, l'ultima è la 676 e resti bloccato a 2 colonne.</li></ol>
+<p>Con <code>max-width</code> vale l'opposto: dal grande al piccolo (D §8).</p>
+<p><em>Verificato nel browser:</em> una regola base scritta <strong>dopo</strong> <code>@media (min-width: 10px)</code> vince sempre (lo sfondo resta quello della base a ogni larghezza).</p>
+<p>Il laboratorio "Stesse regole, altro ordine" ha la finestra a 1400px e tre bottoni per cambiare l'ordine. Nello stato iniziale (dal piccolo al grande) il risultato è "a 1400px <strong>4 colonne</strong>, come volevamo" (L).</p>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Lo stesso principio del capitolo 6 (specificità): <code>@media</code> è come un interruttore che accende o spegne un gruppo di regole, ma non le rende "più forti". Una conseguenza utile: se una regola dentro una media query perde, nell'inspector la vedi <strong>barrata</strong> sotto la sua <code>@media</code>; se non la vedi proprio, la media query è spenta.</p></aside>
+<hr>
+<h2 id="99-esempi-completi">9.9 Esempi completi</h2>
+<p><strong>Fonti:</strong> D §9; L (laboratorio "Una pagina, quattro soglie").</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Tre casi che ritrovi in quasi ogni sito: un menu che diventa un'icona, delle colonne che crescono con lo schermo e un elemento che cambia posto. Sono tutti mobile first. (D §9)</p></aside>
+<h3 id="il-menu-hamburger">Il menu hamburger</h3>
+<p>Sul telefono il menu non ci sta: al suo posto si mostra l'icona a tre righe di Bootstrap Icons, detta <strong>hamburger</strong>. Da 576px si fa il contrario. "Per ora l'icona non apre niente: per reagire a un clic serve JavaScript, che farai più avanti." (D §9)</p>
+<figure class="code numbered"><figcaption><span>HTML</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&lt;<span class="t-kw">nav</span> class=&quot;topbar&quot;&gt;</span><span class="ln">    &lt;<span class="t-kw">span</span> class=&quot;logo&quot;&gt;Logo&lt;/<span class="t-kw">span</span>&gt;</span><span class="ln">    &lt;<span class="t-kw">i</span> class=&quot;bi bi-list&quot;&gt;&lt;/<span class="t-kw">i</span>&gt;</span><span class="ln">    &lt;<span class="t-kw">ul</span> class=&quot;left-nav&quot;&gt;</span><span class="ln">        &lt;<span class="t-kw">li</span>&gt;Home&lt;/<span class="t-kw">li</span>&gt;</span><span class="ln">        &lt;<span class="t-kw">li</span>&gt;Corsi&lt;/<span class="t-kw">li</span>&gt;</span><span class="ln">        &lt;<span class="t-kw">li</span>&gt;Contatti&lt;/<span class="t-kw">li</span>&gt;</span><span class="ln">    &lt;/<span class="t-kw">ul</span>&gt;</span><span class="ln">&lt;/<span class="t-kw">nav</span>&gt;</span></code></pre></figure>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">.topbar {</span><span class="ln">    display: flex;</span><span class="ln">    justify-content: space-between;</span><span class="ln">    align-items: center;</span><span class="ln">}</span><span class="ln"> </span><span class="ln">/* base: il menu è nascosto, l&#x27;icona è visibile di suo */</span><span class="ln">.left-nav {</span><span class="ln">    display: none;</span><span class="ln">}</span><span class="ln"> </span><span class="ln">@media screen and (min-width: 576px) {</span><span class="ln">    .left-nav {</span><span class="ln">        display: flex;</span><span class="ln">        gap: 16px;</span><span class="ln">    }</span><span class="ln"> </span><span class="ln">    .bi-list {</span><span class="ln">        display: none;</span><span class="ln">    }</span><span class="ln">}</span></code></pre></figure>
+<ul><li><strong>righe 1-5</strong>: logo da una parte, icona o menu dall'altra (capitolo 7).</li><li><strong>righe 8-10</strong>: sul telefono il menu non c'è; l'icona, che non ha regole, si vede.</li><li><strong>righe 12-21</strong>: da 576px il menu diventa flex (voci in riga) e l'icona sparisce. Dentro la media query <strong>due</strong> regole: da 576px cambiano due elementi.</li></ul>
+<p><em>Verificato nel browser:</em> a 575px icona visibile e menu nascosto; a 576px il contrario. "Mai tutte e due, mai nessuna" (L, esercizio).</p>
+<h3 id="le-colonne">Le colonne</h3>
+<p>Con un <code>gap</code> di 24px si usa la formula del capitolo 8 per ogni numero di colonne: tra 2 colonne c'è uno spazio, tra 3 ce ne sono due, tra 4 ce ne sono tre (D §9).</p>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">.cards {</span><span class="ln">    display: flex;</span><span class="ln">    flex-wrap: wrap;</span><span class="ln">    gap: 24px;</span><span class="ln">}</span><span class="ln"> </span><span class="ln">.card {</span><span class="ln">    flex-basis: 100%;                       /* 1 colonna */</span><span class="ln">}</span><span class="ln"> </span><span class="ln">@media screen and (min-width: 676px) {</span><span class="ln">    .card {</span><span class="ln">        flex-basis: calc(50% - 12px);       /* 2 colonne: 24px / 2 */</span><span class="ln">    }</span><span class="ln">}</span><span class="ln"> </span><span class="ln">@media screen and (min-width: 876px) {</span><span class="ln">    .card {</span><span class="ln">        flex-basis: calc(100% / 3 - 48px / 3);   /* 3 colonne: 2 spazi da 24px */</span><span class="ln">    }</span><span class="ln">}</span><span class="ln"> </span><span class="ln">@media screen and (min-width: 1200px) {</span><span class="ln">    .card {</span><span class="ln">        flex-basis: calc(25% - 72px / 4);   /* 4 colonne: 3 spazi da 24px */</span><span class="ln">    }</span><span class="ln">}</span></code></pre></figure>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"Rispetto alla lezione scorsa <strong>non serve più la <code>min-width</code></strong> sulle card: era lei a decidere quando andare a capo, ora lo decidi tu con i breakpoint. E <strong>non serve <code>flex-shrink: 0</code></strong>: le misure entrano esattamente nella riga, quindi le card non devono stringersi." (D §9)</p></aside>
+<p><em>Verificato nel browser</em> (sei card): 1 colonna fino a 675px, <strong>2 · 2 · 2</strong> da 676, <strong>3 · 3</strong> da 876, <strong>4 · 2</strong> da 1200.</p>
+<h3 id="il-banner-che-cambia-posto">Il banner che cambia posto</h3>
+<p>Un banner in cima sul telefono, dove si vede subito, e in fondo sul desktop. Nell'HTML sta in mezzo alle card: con <code>order</code> lo sposti senza toccare l'HTML. Tutti gli item partono da <code>order: 0</code>, quindi <code>-1</code> lo manda prima e <code>1</code> lo manda dopo. La <code>flex-basis</code> al 100% gli fa occupare tutta la riga (D §9).</p>
+<figure class="code numbered"><figcaption><span>HTML</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&lt;<span class="t-kw">div</span> class=&quot;cards&quot;&gt;</span><span class="ln">    &lt;<span class="t-kw">div</span> class=&quot;card&quot;&gt;1&lt;/<span class="t-kw">div</span>&gt;</span><span class="ln">    &lt;<span class="t-kw">div</span> class=&quot;card&quot;&gt;2&lt;/<span class="t-kw">div</span>&gt;</span><span class="ln">    &lt;<span class="t-kw">div</span> class=&quot;banner&quot;&gt;Saldi!&lt;/<span class="t-kw">div</span>&gt;</span><span class="ln">    &lt;<span class="t-kw">div</span> class=&quot;card&quot;&gt;3&lt;/<span class="t-kw">div</span>&gt;</span><span class="ln">    &lt;<span class="t-kw">div</span> class=&quot;card&quot;&gt;4&lt;/<span class="t-kw">div</span>&gt;</span><span class="ln">&lt;/<span class="t-kw">div</span>&gt;</span></code></pre></figure>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">.banner {</span><span class="ln">    flex-basis: 100%;</span><span class="ln">    order: -1;         /* in cima sul telefono */</span><span class="ln">}</span><span class="ln"> </span><span class="ln">@media screen and (min-width: 876px) {</span><span class="ln">    .banner {</span><span class="ln">        order: 1;      /* in fondo sul desktop */</span><span class="ln">    }</span><span class="ln">}</span></code></pre></figure>
+<p><em>Verificato nel browser:</em> banner in cima fino a 875px, in fondo da 876px. "Ricorda che <code>order</code> sposta l'elemento solo a schermo: chi naviga con la tastiera o con un lettore di schermo lo incontra comunque nella posizione dell'HTML." (D §9)</p>
+<h3 id="la-pagina-del-live-coding-quattro-soglie">La pagina del live coding: quattro soglie</h3>
+<p>Il laboratorio "Una pagina, quattro soglie" mette tutto insieme. Ecco il CSS (stato iniziale del laboratorio, L):</p>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">.left-nav { display: none; }</span><span class="ln">.card { flex-basis: 100%; flex-grow: 1; }</span><span class="ln">.banner { flex-basis: 100%; order: -1; }</span><span class="ln"> </span><span class="ln">@media screen and (min-width: 576px) {</span><span class="ln">  .left-nav { display: flex; }</span><span class="ln">  .burger { display: none; }</span><span class="ln">}</span><span class="ln">@media screen and (min-width: 676px) {</span><span class="ln">  .card { flex-basis: calc(50% - 12px); }</span><span class="ln">}</span><span class="ln">@media screen and (min-width: 876px) {</span><span class="ln">  .card { flex-basis: calc(100% / 3 - 48px / 3); }</span><span class="ln">  .banner { order: 1; }</span><span class="ln">}</span><span class="ln">@media screen and (min-width: 1200px) {</span><span class="ln">  .card { flex-basis: calc(25% - 72px / 4); }</span><span class="ln">}</span></code></pre></figure>
+<p>Nello stato iniziale, a 512px: "colonne <strong>1</strong>, menu <strong>icona</strong>, banner <strong>in cima</strong>" (L).</p>
+<div class="table-wrap"><table><thead><tr><th>Larghezza</th><th>Colonne</th><th>Menu</th><th>Banner</th></tr></thead><tbody><tr><td>fino a 575px</td><td>1</td><td>Icona</td><td>In cima</td></tr><tr><td>576-675px</td><td>1</td><td>Voci</td><td>In cima</td></tr><tr><td>676-875px</td><td>2</td><td>Voci</td><td>In cima</td></tr><tr><td>876-1199px</td><td>3</td><td>Voci</td><td>In fondo</td></tr><tr><td>da 1200px</td><td>4</td><td>Voci</td><td>In fondo</td></tr></tbody></table></div>
+<p><em>Verificato nel browser</em> a tutte le soglie della tabella. Nota il <code>flex-grow: 1</code> sulle card: con 6 card in righe da 4, la seconda riga ha 2 card, che si allargano per riempirla.</p>
+<hr>
+<h2 id="910-errori-comuni">9.10 Errori comuni</h2>
+<p><strong>Fonti:</strong> D §10; L ("Errori comuni").</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"Il browser non segnala questi errori: la media query viene ignorata in silenzio, oppure si accende senza effetto. Il controllo è nell'inspector: alla larghezza giusta, la regola compare nel pannello degli stili? È barrata?" (D §10)</p></aside>
+<div class="table-wrap"><table><thead><tr><th>Errore (D §10, L)</th><th>Esempio</th><th>Cosa succede</th><th>Verificato</th></tr></thead><tbody><tr><td>Parentesi mancanti</td><td><code>@media min-width: 480px</code></td><td>La media query è ignorata</td><td>Sì</td></tr><tr><td><code>and(</code> senza spazio</td><td><code>@media screen and(min-width: 480px)</code></td><td>La regola è invalida: non si accende mai</td><td>Sì</td></tr><tr><td>Ordine sbagliato</td><td><code>min-width</code> dal grande al piccolo</td><td>L'ultima scritta vince sempre su quelle più grandi</td><td>Sì (D, L)</td></tr><tr><td>Base dopo la media query</td><td><code>.box</code> scritta dopo <code>@media</code></td><td>La base sovrascrive la media query, che compare barrata</td><td>Sì</td></tr><tr><td>Viewport mancante</td><td>Nessuna riga nel <code>head</code></td><td>Sul telefono la pagina è rimpicciolita e in versione desktop</td><td>Sì (980px)</td></tr><tr><td>479 e 480 sovrapposti</td><td><code>max-width: 480px</code> con <code>min-width: 480px</code></td><td>A 480px sono accese entrambe</td><td>—</td></tr><tr><td>479 e 480 scoperti</td><td><code>max-width: 478px</code> con <code>min-width: 480px</code></td><td>A 479px non è accesa nessuna</td><td>—</td></tr><tr><td><code>min</code> e <code>max</code> scambiati</td><td><code>max-width</code> al posto di <code>min-width</code></td><td>La regola vale nella fascia opposta</td><td>— (L)</td></tr></tbody></table></div>
+<hr>
+<h2 id="911-esercizi">9.11 Esercizi</h2>
+<p>Gli esercizi <strong>(D)</strong> vengono dalla dispensa ("Esercizi guidati"), <strong>(R/L)</strong> dall'esercizio da fare da soli.</p>
+<h3 id="esercizio-1-la-prima-media-query-d">Esercizio 1 · La prima media query (D)</h3>
+<p>Crea una pagina con un paragrafo di classe <code>scheda</code>. Lo sfondo deve essere giallo sotto i 480px e azzurro da 480px in su. Prova 479px e 480px con la barra degli strumenti dispositivo.</p>
+<details>
+<summary>Soluzione commentata</summary>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">.scheda {</span><span class="ln">    background-color: yellow;</span><span class="ln">}</span><span class="ln"> </span><span class="ln">@media screen and (min-width: 480px) {</span><span class="ln">    .scheda {</span><span class="ln">        background-color: lightblue;</span><span class="ln">    }</span><span class="ln">}</span></code></pre></figure>
+<p>"Il giallo è la regola base, che vale sempre. Da 480px in su la media query si accende e, scritta dopo, vince. A 480px esatti lo sfondo è già azzurro, perché <code>min-width</code> include il valore." (D §11)</p>
+</details>
+<h3 id="esercizio-2-senza-viewport-d">Esercizio 2 · Senza viewport (D)</h3>
+<p>Prendi la pagina dell'esercizio 1 e cancella la riga del meta viewport. Accendi la barra degli strumenti dispositivo e scegli un telefono dall'elenco. Di che colore è la scheda, e perché? Poi rimetti la riga e ricarica.</p>
+<details>
+<summary>Soluzione commentata</summary>
+<p>"Senza la riga la scheda è <strong>azzurra</strong> e il testo è minuscolo, anche se il telefono è più stretto di 480px. Il browser impagina a circa 980px e rimpicciolisce, quindi la media query si accende. Con la riga la pagina è larga quanto il telefono: su un telefono sotto i 480px la scheda torna gialla e il testo ha la sua misura vera." (D §11)</p>
+<p><em>Verificato nel browser</em> emulando un telefono da 375px: senza la riga la pagina vede 980px.</p>
+</details>
+<h3 id="esercizio-3-testo-e-cose-nascoste-d">Esercizio 3 · Testo e cose nascoste (D)</h3>
+<p>Un <code>h1</code> deve essere da 24px e da 876px in su da 40px. Un <code>div</code> di classe <code>promo</code> non deve vedersi sotto i 576px. Scrivilo mobile first.</p>
+<details>
+<summary>Soluzione commentata</summary>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">h1 {</span><span class="ln">    font-size: 24px;</span><span class="ln">}</span><span class="ln"> </span><span class="ln">.promo {</span><span class="ln">    display: none;</span><span class="ln">}</span><span class="ln"> </span><span class="ln">@media screen and (min-width: 576px) {</span><span class="ln">    .promo {</span><span class="ln">        display: block;</span><span class="ln">    }</span><span class="ln">}</span><span class="ln"> </span><span class="ln">@media screen and (min-width: 876px) {</span><span class="ln">    h1 {</span><span class="ln">        font-size: 40px;</span><span class="ln">    }</span><span class="ln">}</span></code></pre></figure>
+<p>"Le regole base descrivono il telefono. Ogni media query aggiunge solo il cambio, e sono scritte dal piccolo al grande." (D §11)</p>
+</details>
+<h3 id="esercizio-4-da-desktop-first-a-mobile-first-d">Esercizio 4 · Da desktop first a mobile first (D)</h3>
+<p>Riscrivi questo CSS in versione mobile first. Il risultato deve restare identico a ogni larghezza.</p>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">.menu {</span><span class="ln">    display: flex;</span><span class="ln">}</span><span class="ln"> </span><span class="ln">@media screen and (max-width: 575px) {</span><span class="ln">    .menu {</span><span class="ln">        display: none;</span><span class="ln">    }</span><span class="ln">}</span></code></pre></figure>
+<details>
+<summary>Soluzione commentata</summary>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">.menu {</span><span class="ln">    display: none;</span><span class="ln">}</span><span class="ln"> </span><span class="ln">@media screen and (min-width: 576px) {</span><span class="ln">    .menu {</span><span class="ln">        display: flex;</span><span class="ln">    }</span><span class="ln">}</span></code></pre></figure>
+<p>"La regola base diventa quella del telefono, e il confine passa da <code>max-width: 575px</code> a <code>min-width: 576px</code>: ogni larghezza ricade sempre in uno solo dei due casi." (D §11)</p>
+</details>
+<h3 id="esercizio-5-la-galleria-d">Esercizio 5 · La galleria (D)</h3>
+<p>Crea una galleria con otto <code>div</code> di classe <code>foto</code> e un <code>gap</code> di 16px. Una colonna sotto i 576px, due da 576px, tre da 876px, quattro da 1200px. Calcola le <code>flex-basis</code> con la formula, e controlla nell'inspector che la riga sia sempre piena.</p>
+<details>
+<summary>Soluzione commentata</summary>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">.galleria {</span><span class="ln">    display: flex;</span><span class="ln">    flex-wrap: wrap;</span><span class="ln">    gap: 16px;</span><span class="ln">}</span><span class="ln"> </span><span class="ln">.foto {</span><span class="ln">    flex-basis: 100%;</span><span class="ln">}</span><span class="ln"> </span><span class="ln">@media screen and (min-width: 576px) {</span><span class="ln">    .foto {</span><span class="ln">        flex-basis: calc(50% - 8px);</span><span class="ln">    }</span><span class="ln">}</span><span class="ln"> </span><span class="ln">@media screen and (min-width: 876px) {</span><span class="ln">    .foto {</span><span class="ln">        flex-basis: calc(100% / 3 - 32px / 3);</span><span class="ln">    }</span><span class="ln">}</span><span class="ln"> </span><span class="ln">@media screen and (min-width: 1200px) {</span><span class="ln">    .foto {</span><span class="ln">        flex-basis: calc(25% - 48px / 4);</span><span class="ln">    }</span><span class="ln">}</span></code></pre></figure>
+<p>"Gli spazi sono le colonne meno uno: 16, 32 e 48px, da dividere tra le card. Se cambi il gap, cambi anche queste tre righe." (D §11)</p>
+</details>
+<h3 id="esercizio-6-trova-gli-errori-d">Esercizio 6 · Trova gli errori (D)</h3>
+<p>Un compagno vuole il menu nascosto sul telefono e visibile da 576px, e due colonne da 676px in su. Nessuna media query sembra funzionare. Di errori ce ne sono tre.</p>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">@media screen and(min-width: 576px) {</span><span class="ln">    .left-nav {</span><span class="ln">        display: flex;</span><span class="ln">    }</span><span class="ln">}</span><span class="ln"> </span><span class="ln">.left-nav {</span><span class="ln">    display: none;</span><span class="ln">}</span><span class="ln"> </span><span class="ln">@media min-width: 676px {</span><span class="ln">    .card {</span><span class="ln">        flex-basis: calc(50% - 12px);</span><span class="ln">    }</span><span class="ln">}</span></code></pre></figure>
+<details>
+<summary>Soluzione commentata</summary>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">.left-nav {</span><span class="ln">    display: none;                   /* la base va prima */</span><span class="ln">}</span><span class="ln"> </span><span class="ln">@media screen and (min-width: 576px) {   /* spazio dopo and */</span><span class="ln">    .left-nav {</span><span class="ln">        display: flex;</span><span class="ln">    }</span><span class="ln">}</span><span class="ln"> </span><span class="ln">@media screen and (min-width: 676px) {          /* parentesi attorno all&#x27;espressione */</span><span class="ln">    .card {</span><span class="ln">        flex-basis: calc(50% - 12px);</span><span class="ln">    }</span><span class="ln">}</span></code></pre></figure>
+<p>"Gli errori erano: <code>and(</code> senza spazio, la regola base scritta dopo la media query, e le parentesi mancanti. Attenzione: sistemare solo lo spazio non basterebbe, perché la base scritta dopo sovrascriverebbe comunque la media query." (D §11)</p>
+</details>
+<h3 id="esercizio-da-soli-rifai-il-live-coding-r-l">Esercizio da soli · Rifai il live coding (R, L)</h3>
+<p>Repository <code>htmlcss-media-query</code> (fork e clone del tuo fork). È "la pagina di Pinco Pallo, quella del secondo live coding": un header, sei card e un banner. "Oggi l'icona e il menu si vedono insieme, le card vanno a capo da sole e il banner sta sempre in fondo." <strong>L'HTML non si tocca</strong>: si scrive solo in <code>css/style.css</code>, mobile first. Nel repository ci sono gli screenshot a 400, 800 e 1300px (R, L).</p>
+<div class="table-wrap"><table><thead><tr><th>Passo (R, L)</th><th>Obiettivo</th><th>Come verifichi</th></tr></thead><tbody><tr><td>1 · Il menu</td><td>Sotto i 576px solo l'icona, da 576px solo le voci</td><td>A 575 solo l'icona, a 576 solo le voci. "Mai tutte e due, mai nessuna"</td></tr><tr><td>2 · Una colonna</td><td>Togli la regola che fa andare a capo le card da sole: una card per riga a ogni larghezza</td><td>Le card non hanno più una <code>min-width</code> nell'inspector</td></tr><tr><td>3 · Le colonne</td><td>1 sotto i 676px, 2 da 676, 3 da 876, 4 da 1200; gap 24px</td><td>Prova 675, 676, 875, 876, 1199, 1200: niente barra orizzontale; card × colonne + gap = <code>.row</code></td></tr><tr><td>4 · Il banner</td><td>Sopra tutte le card fino a 875px, sotto da 876px</td><td>A 875 è la prima cosa sotto l'header, a 876 l'ultima; nell'HTML è sempre l'ultimo elemento della <code>.row</code></td></tr><tr><td>Bonus</td><td>Togli <code>flex-grow: 1</code> e prova <code>justify-content</code> sulla <code>.row</code></td><td>Spiega perché a 1300px si muove solo l'ultima riga e a 1100px nessuna card</td></tr></tbody></table></div>
+<details>
+<summary>Soluzione commentata</summary>
+<p>La soluzione è il CSS della sezione 9.9 ("La pagina del live coding: quattro soglie"), con i nomi delle classi del laboratorio (<code>.left-nav</code>, <code>.burger</code>, <code>.card</code>, <code>.banner</code>, il genitore <code>.row</code>): il laboratorio usa proprio quella pagina. Per il passo 2 va tolta (o commentata) la <code>min-width</code> che il file di partenza mette sulle card ("La regola da togliere ha un commento sopra", L).</p>
+<p><strong>Il bonus</strong> (spiegazione aggiunta, che il laboratorio lascia da trovare): <code>justify-content</code> distribuisce lo spazio <strong>che avanza</strong> nella riga.</p>
+<ul><li>A <strong>1300px</strong> ci sono 4 colonne: la prima riga ha 4 card che riempiono esattamente la riga (formula), quindi non avanza niente; la seconda riga ha solo 2 card e avanza spazio: <strong>si muove solo l'ultima riga</strong>.</li><li>A <strong>1100px</strong> ci sono 3 colonne: 6 card fanno due righe <strong>piene</strong> da 3, e il banner (in fondo, <code>flex-basis: 100%</code>) occupa da solo una riga intera. Non avanza spazio in nessuna riga: <strong>non si muove niente</strong>.</li></ul>
+</details>
+<p><strong>Consegna:</strong> push sul tuo fork e link nel canale del corso (R).</p>
+<hr>
+<h2 id="912-domande-di-verifica">9.12 Domande di verifica</h2>
+<ol><li>Quali due limiti del capitolo 8 risolvono le media query?</li><li>Quali sono le parti di <code>@media screen and (min-width: 480px) { ... }</code>?</li><li>A 480px esatti, <code>min-width: 480px</code> è accesa? E <code>max-width: 479px</code>?</li><li>Cosa succede su un telefono se manca il meta viewport?</li><li>Come si apre la barra degli strumenti dispositivo su Windows e su Mac?</li><li>Nell'inspector, che differenza c'è tra una regola che non compare e una barrata?</li><li>Dove va messo un breakpoint?</li><li>Cosa vuol dire mobile first? Con quale espressione si scrive?</li><li>Perché <code>min-width: 480px</code> va abbinato a <code>max-width: 479px</code> e non <code>480px</code>?</li><li>Una media query aggiunge specificità?</li><li>In che ordine si scrivono le media query in <code>min-width</code>? Perché?</li><li>Perché con le media query non serve più la <code>min-width</code> sulle card?</li><li>Come si sposta un banner dalla cima al fondo senza toccare l'HTML?</li><li>Cosa c'è di sbagliato in <code>@media screen and(min-width: 480px)</code>?</li></ol>
+<details>
+<summary>Risposte</summary>
+<ol><li>Il punto in cui cambiano le colonne non lo sceglievi tu, e non potevi cambiare altro (menu, ordine, testi).</li><li><code>@media</code> (apertura), <code>screen</code> (tipo di media), <code>and</code> (unione), <code>(min-width: 480px)</code> (espressione), le regole tra le graffe.</li><li>Sì; no.</li><li>Il telefono impagina a circa 980px e rimpicciolisce tutto: si vede la versione desktop, minuscola.</li><li><code>Ctrl+Shift+M</code> su Windows, <code>Cmd+Shift+M</code> su Mac, con l'inspector aperto.</li><li>Se non compare, la media query è spenta a quella larghezza; se è barrata, è accesa ma un'altra regola la sovrascrive.</li><li>Dove il layout smette di funzionare, non dove sta un certo telefono.</li><li>Che la regola base è per il telefono e si aggiungono cambi man mano che lo schermo cresce, con <code>min-width</code>.</li><li>Perché entrambe includono il valore: con 480 e 480, a 480px esatti sarebbero accese tutte e due.</li><li>No: pesa quanto la stessa regola fuori; vince quella scritta dopo.</li><li>Dal piccolo al grande, perché sugli schermi larghi sono accese tutte e deve vincere l'ultima, la più grande.</li><li>Perché il numero di colonne lo decidono i breakpoint, e le misure con la formula entrano esattamente nella riga.</li><li>Con <code>order</code>: <code>-1</code> di base (in cima), <code>1</code> dentro la media query (in fondo).</li><li>Manca lo spazio dopo <code>and</code>: la media query è invalida e non si accende mai.</li></ol>
+</details>
+<hr>
+<h2 id="913-riepilogo">9.13 Riepilogo</h2>
+<ul><li>Una <strong>media query</strong> (<code>@media</code>) contiene regole che valgono solo quando la condizione sulla finestra è vera.</li><li><code>min-width</code> = da qui in su, <code>max-width</code> = da qui in giù, <strong>valore compreso</strong>. <code>screen and</code> è facoltativo.</li><li>Senza <strong>meta viewport</strong> il telefono impagina a circa 980px: con Emmet (<code>!</code> + Tab) la riga c'è già.</li><li>Si prova trascinando la finestra e con la <strong>barra dispositivo</strong> (<code>Ctrl/Cmd+Shift+M</code>).</li><li>Il <strong>breakpoint</strong> si mette dove il layout smette di funzionare: i numeri del corso sono esempi.</li><li><strong>Mobile first</strong>: base per il telefono, poi <code>min-width</code> <strong>dal piccolo al grande</strong>. Confine: 480 con 479.</li><li>Le media query <strong>non aggiungono specificità</strong>: base in cima, poi le media query in ordine.</li><li>Si cambiano soprattutto colonne (<code>flex-basis</code> con la formula), <code>display: none</code>, <code>order</code>, <code>font-size</code>. Con i breakpoint la <code>min-width</code> sulle card non serve più.</li></ul>
+<hr>
+<h2 id="ripasso-a-colpo-docchio">Ripasso a colpo d'occhio</h2>
+<p>Tra i materiali della lezione del 5/11 c'è anche la pagina <strong>"Le media query, a colpo d'occhio"</strong> (<strong>C</strong> nelle sigle): un ripasso interattivo della lezione, ambientato nel <strong>bar di Pinco Pallo</strong>. Ogni sezione spiega un'idea in una o due frasi e chiede una <strong>prova</strong> (un pulsante, un cursore, un clic sul disegno); ogni prova vale un timbro sulla "Tessera del bar di Pinco Pallo". Alla fine c'è un esempio completo da far avanzare con "Passo avanti" e un riepilogo in poche mosse.</p>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p><em>Come leggere questo ripasso.</em> Il testo estratto della pagina mostra lo <strong>stato iniziale</strong>: i risultati delle prove e il codice degli esempi "Tutto insieme" compaiono solo usando la pagina (sono negli script, file <code>.scripts.txt</code>) e qui non li riporto. Le frasi tra virgolette sono copiate dal testo della pagina; il rimando tra parentesi dice dove l'argomento è spiegato per intero in questo manuale.</p></aside>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p><em>La metafora della pagina.</em> "Il menu del bar di Pinco Pallo cambia formato con lo spazio: sul telefono è un foglietto in colonna, sul tablet una lavagnetta, sul desktop il cartellone." La media query è il cartello <em>da qui in su</em>: "da quella larghezza valgono altre regole."</p>
+<p>Legenda dei colori del disegno: regola (quello che cambia), finestra (quanto è larga adesso), soglia (il cartello). (C)</p></aside>
+<p><strong>Le sezioni della pagina, una frase ciascuna</strong></p>
+<ul><li><strong>Come si scrive</strong> (§9.2): "Un blocco di CSS con una condizione davanti. Se la condizione è vera le regole dentro valgono, se è falsa è come se non ci fossero."</li><li><strong>Accesa o spenta?</strong> (§9.2 e §9.8): <code>min-width: 480px</code> vale "Da 480 in su, 480 compreso. Tra le regole accese vince l'ultima."</li><li><strong>Mobile first contro desktop first</strong> (§9.7): Mobile first aggiunge con <code>min-width</code>, desktop first toglie con <code>max-width</code>: "Il risultato è lo stesso, se i confini sono giusti." La pagina parte dal foglietto, "come fai già con la finestra a 512px".</li><li><strong>Dove metto il cartello?</strong> (§9.6): "Il breakpoint è la larghezza a cui la pagina cambia. Non si insegue il telefono" e "Si guarda dove la pagina si rompe."</li><li><strong>Che cosa si cambia</strong> (§9.5): "Dentro una media query va qualsiasi regola. Di solito si cambiano cinque cose."</li><li><strong>L'ordine conta</strong> (§9.8): "Una media query non dà più forza alla regola." E: "Con <code>min-width</code> si scrive dal piccolo al grande, con la base in cima."</li><li><strong>La riga del viewport</strong> (§9.3): "Senza questa riga nel <code>&lt;head&gt;</code> il telefono finge di essere largo 980px e rimpicciolisce tutto." Con Emmet (<code>!</code> + Tab) la riga c'è già: "basta non cancellarla".</li><li><strong>L'errore che non fa rumore</strong> (§9.10): "Una media query scritta male non dà errori: il browser la scarta e basta. In console non compare niente."</li><li><strong>Tutto insieme: la pagina del bar</strong> (§9.9): "È la pagina del secondo live coding." Si decommenta una regola alla volta e quattro finestre mostrano che cosa cambia a ogni larghezza.</li></ul>
+<p><strong>Tutto in cinque mosse</strong> (il riepilogo finale della pagina, C)</p>
+<ul><li><strong>Scrivo il cartello</strong>: <code>@media screen and (min-width: 480px) { … }</code></li><li><strong>Parto dal foglietto</strong>: <code>.card { flex-basis: 100%; }</code>: la base, senza <code>@media</code>, in cima</li><li><strong>Aggiungo salendo</strong>: <code>(min-width: 676px)</code>, <code>(min-width: 876px)</code>: dal piccolo al grande</li><li><strong>Scelgo dove</strong>: il breakpoint va dove la pagina si rompe, non dove c'è un telefono</li><li><strong>Non tolgo il viewport</strong>: <code>&lt;meta name="viewport" …&gt;</code></li></ul>
+<hr>
+<h2 id="fonti-e-tracciabilità-del-capitolo">Fonti e tracciabilità del capitolo</h2>
+<ul><li><strong>C</strong> <code>2026-11-05/colpo_d_occhio__media-query-a-colpo-d-occhio.md</code> (+ <code>.scripts.txt</code>): la pagina "Le media query, a colpo d'occhio", usata solo nella sezione "Ripasso a colpo d'occhio" (stato iniziale della pagina; risultati delle prove ed esempi "Tutto insieme" non riportati).</li><li><strong>D</strong> <code>2026-11-05/dispensa__css-media-query.md</code>: 12 capitoli interni, esempi ed esercizi guidati (riportati fedelmente); i laboratori interattivi della dispensa descritti per nome.</li><li><strong>P</strong> "Responsive Web Design e Fluidità" (slide 2-22). Le schermate del live coding (P 15-20) sono immagini: dal testo solo le etichette. Gli esempi CodePen (P 4-5) non sono accessibili.</li><li><strong>L</strong> <code>2026-11-05/laboratorio__media-query-in-pratica</code>: laboratori "Accesa o spenta?", "Una pagina, quattro soglie", "Stesso risultato?", "Stesse regole, altro ordine", "Lo stesso telefono" (stato iniziale), esercizio, errori comuni. Il gioco "Media Query Arcade" non è stato usato.</li><li><strong>R</strong> README di <code>htmlcss-media-query</code>.</li><li><strong>Verifiche:</strong> pagina del live coding in riquadri di 12 larghezze diverse e telefono emulato da 375px, in un browser Chromium. Dettagli in <code>reports/manuale_log.md</code>.</li></ul>
+<nav class="chap-pager nav-ui" aria-label="Capitolo precedente e successivo"><a class="prev" href="08-css-layout-container-e-colonne.html" rel="prev"><small>← Capitolo precedente</small>8. Layout: container e incolonnamento</a><a class="next" href="10-css-grid.html" rel="next"><small>Capitolo successivo →</small>10. CSS Grid: la griglia</a><a class="home" href="index.html"><small>Torna a</small>Indice del manuale</a></nav>
+<p class="doc-meta">Pagina generata il 17/12/2026 da <code>chapters/09-css-media-query.md</code>
+con <code>manual/build_html.py</code>. Il testo di riferimento è il file Markdown.</p>
+</main>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='manuale-tema';
+  try{var t=localStorage.getItem(key); if(t) root.setAttribute('data-theme',t);}catch(e){}
+  var temaBtn=document.getElementById('tema');
+  if(temaBtn) temaBtn.addEventListener('click',function(){
+    var dark=root.getAttribute('data-theme')==='dark' ||
+      (!root.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches);
+    var next=dark?'light':'dark'; root.setAttribute('data-theme',next);
+    try{localStorage.setItem(key,next);}catch(e){}
+  });
+  var all=document.querySelectorAll('details'), btn=document.getElementById('soluzioni');
+  if(btn) btn.addEventListener('click',function(){
+    var open=btn.getAttribute('data-open')!=='1';
+    all.forEach(function(d){d.open=open;});
+    btn.setAttribute('data-open',open?'1':'0');
+    btn.textContent=open?'Chiudi le soluzioni':'Apri le soluzioni';
+  });
+  var sel=document.getElementById('vai-capitolo');
+  if(sel) sel.addEventListener('change',function(){ if(sel.value) location.href=sel.value; });
+  var idx=document.getElementById('indice');
+  if(idx) idx.addEventListener('click',function(){
+    document.querySelector('nav.toc').classList.toggle('open');
+  });
+  document.querySelectorAll('figure.code .copy').forEach(function(b){
+    b.addEventListener('click',function(){
+      var lines=b.closest('figure').querySelectorAll('.ln'), text=[];
+      lines.forEach(function(l){text.push(l.textContent);});
+      var done=function(){b.textContent='Copiato';setTimeout(function(){b.textContent='Copia';},1400);};
+      var pick=function(){  /* copia non permessa: seleziona il codice, poi Ctrl+C / Cmd+C */
+        try{var r=document.createRange();r.selectNodeContents(b.closest('figure').querySelector('pre')||b.closest('figure'));
+          var s=window.getSelection();s.removeAllRanges();s.addRange(r);
+          b.textContent='Selezionato: premi Ctrl+C';setTimeout(function(){b.textContent='Copia';},2500);}catch(e){}
+      };
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        try{navigator.clipboard.writeText(text.join('\n')).then(done,pick);}catch(e){pick();}
+      }else{pick();}
+    });
+  });
+  var links={}, heads=document.querySelectorAll('main h2[id]');
+  document.querySelectorAll('nav.toc a').forEach(function(a){links[a.getAttribute('href').slice(1)]=a;});
+  if('IntersectionObserver' in window){
+    var obs=new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){
+          Object.keys(links).forEach(function(k){links[k].classList.remove('active');});
+          var a=links[e.target.id]; if(a) a.classList.add('active');
+        }
+      });
+    },{rootMargin:'0px 0px -75% 0px'});
+    heads.forEach(function(h){obs.observe(h);});
+  }
+})();
+</script>
+</body>
+</html>

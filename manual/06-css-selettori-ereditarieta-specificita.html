@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Selettori avanzati, ereditarietà e specificità</title>
+<style>
+:root{
+  --bg:#fbfaf7;--surface:#ffffff;--text:#1f2328;--muted:#5b6270;--border:#e3e0d8;--accent:#2f5fb3;
+  --code-bg:#f4f2ec;--code-text:#24292f;--inline-code:#efece4;
+  --t-com:#6a737d;--t-str:#0a7a3e;--t-kw:#8250df;--t-num:#b35900;
+  --b-corso:#2f5fb3;--b-corso-bg:#eef3fc;
+  --b-approf:#6b5bb5;--b-approf-bg:#f3f1fb;
+  --b-corr:#b4471c;--b-corr-bg:#fdf1ec;
+  --b-fonti:#8a6d00;--b-fonti-bg:#fbf6e3;
+  --b-gen:#5b6270;--b-gen-bg:#f1f2f4;
+  --shadow:0 1px 2px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15171b;--surface:#1c1f24;--text:#e6e6e6;--muted:#a3a9b4;--border:#2e333b;--accent:#7fa7ff;
+    --code-bg:#20242b;--code-text:#e1e4e8;--inline-code:#2a2f37;
+    --t-com:#8b949e;--t-str:#7ee2a8;--t-kw:#d2a8ff;--t-num:#ffb86b;
+    --b-corso:#7fa7ff;--b-corso-bg:#1b2436;
+    --b-approf:#b4a6ff;--b-approf-bg:#221f33;
+    --b-corr:#ff9a73;--b-corr-bg:#33211b;
+    --b-fonti:#e6c35c;--b-fonti-bg:#2d2817;
+    --b-gen:#a3a9b4;--b-gen-bg:#24272c;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15171b;--surface:#1c1f24;--text:#e6e6e6;--muted:#a3a9b4;--border:#2e333b;--accent:#7fa7ff;
+  --code-bg:#20242b;--code-text:#e1e4e8;--inline-code:#2a2f37;
+  --t-com:#8b949e;--t-str:#7ee2a8;--t-kw:#d2a8ff;--t-num:#ffb86b;
+  --b-corso:#7fa7ff;--b-corso-bg:#1b2436;
+  --b-approf:#b4a6ff;--b-approf-bg:#221f33;
+  --b-corr:#ff9a73;--b-corr-bg:#33211b;
+  --b-fonti:#e6c35c;--b-fonti-bg:#2d2817;
+  --b-gen:#a3a9b4;--b-gen-bg:#24272c;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.65 Charter,"Iowan Old Style",Georgia,"Times New Roman",serif}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);max-width:1180px;margin:0 auto;gap:40px;padding:0 24px}
+nav.toc{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:28px 0;
+  font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+nav.toc .toc-title{font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-size:12px;margin:0 0 10px}
+nav.toc ol{list-style:none;margin:0;padding:0}
+nav.toc a{display:block;padding:5px 10px;border-left:2px solid transparent;color:var(--muted);text-decoration:none;border-radius:0 6px 6px 0}
+nav.toc a:hover{color:var(--text);background:var(--surface)}
+nav.toc a.active{color:var(--accent);border-left-color:var(--accent);background:var(--surface)}
+nav.toc code{font-size:.92em;background:none;padding:0}
+.toc-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.toc-tools button{font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:6px 10px;border-radius:6px;
+  border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+.toc-tools button:hover{border-color:var(--accent)}
+main{min-width:0;padding:28px 0 80px;max-width:780px}
+h1{font-size:2.1rem;line-height:1.2;margin:.3em 0 .4em}
+h2{font-size:1.55rem;line-height:1.25;margin:2.2em 0 .6em;padding-top:.4em;border-top:1px solid var(--border)}
+h3{font-size:1.2rem;margin:1.8em 0 .5em}
+h1,h2,h3,h4{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:-.01em}
+hr{border:0;border-top:1px solid var(--border);margin:2em 0}
+h2+hr,hr+h2{border-top:0}
+a{color:var(--accent)}
+p,li{hyphens:auto}
+ul,ol{padding-left:1.4em}
+li{margin:.25em 0}
+strong{font-weight:650}
+code{font:.86em/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--inline-code);padding:.1em .35em;border-radius:4px;hyphens:none;-webkit-hyphens:none}
+p code,li code,blockquote code,summary code,h1 code,h2 code,h3 code,h4 code{overflow-wrap:anywhere}
+.table-wrap{overflow-x:auto;margin:1em 0;border:1px solid var(--border);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+th,td{padding:8px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--border)}
+th{background:var(--code-bg);font-weight:600}
+tr:last-child td{border-bottom:0}
+figure.code{margin:1em 0;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--code-bg)}
+figure.code figcaption{display:flex;justify-content:space-between;align-items:center;padding:4px 10px;
+  font:12px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--muted);border-bottom:1px solid var(--border)}
+figure.code .copy{font:inherit;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:5px;padding:2px 8px;cursor:pointer}
+figure.code .copy:hover{color:var(--text)}
+pre{margin:0;padding:12px 0;overflow-x:auto;color:var(--code-text)}
+pre code{display:block;background:none;padding:0;font-size:14px;line-height:1.55;counter-reset:ln}
+pre .ln{display:block;padding:0 16px;white-space:pre}
+figure.numbered pre .ln{padding-left:0}
+figure.numbered pre .ln::before{counter-increment:ln;content:counter(ln);display:inline-block;width:3.2em;padding-right:1em;
+  margin-right:.2em;text-align:right;color:var(--t-com);opacity:.7;user-select:none;-webkit-user-select:none}
+.t-com{color:var(--t-com);font-style:italic}.t-str{color:var(--t-str)}.t-kw{color:var(--t-kw)}.t-num{color:var(--t-num)}
+.box,blockquote{margin:1.3em 0;padding:12px 18px;border-radius:8px;border-left:4px solid var(--border);background:var(--surface);box-shadow:var(--shadow)}
+.box>:last-child,blockquote>:last-child{margin-bottom:0}
+.box>p:first-of-type{margin-top:.3em}
+.box-label{font:600 12px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;text-transform:uppercase;letter-spacing:.07em;margin:4px 0 6px}
+.box-corso{border-left-color:var(--b-corso);background:var(--b-corso-bg)}.box-corso .box-label{color:var(--b-corso)}
+.box-approfondimento{border-left-color:var(--b-approf);background:var(--b-approf-bg)}.box-approfondimento .box-label{color:var(--b-approf)}
+.box-correzione{border-left-color:var(--b-corr);background:var(--b-corr-bg)}.box-correzione .box-label{color:var(--b-corr)}
+.box-fonti{border-left-color:var(--b-fonti);background:var(--b-fonti-bg)}.box-fonti .box-label{color:var(--b-fonti)}
+.box-generato{border-left-color:var(--b-gen);background:var(--b-gen-bg)}.box-generato .box-label{color:var(--b-gen)}
+.box figure.code{background:var(--surface)}
+details{margin:1em 0;border:1px solid var(--border);border-radius:8px;background:var(--surface);padding:0 16px}
+details>summary{cursor:pointer;padding:10px 0;font:600 15px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--accent)}
+details[open]>summary{border-bottom:1px solid var(--border);margin-bottom:.6em}
+details[open]{padding-bottom:8px}
+.doc-meta{color:var(--muted);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;border-top:1px solid var(--border);margin-top:4em;padding-top:1em}
+.toc-toggle{display:none;font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:6px 10px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+.nav-ui{font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.home-link{display:inline-block;margin:0 0 12px;color:var(--accent);text-decoration:none;font-weight:600}
+.home-link:hover{text-decoration:underline}
+.jump{display:block;width:100%;margin:0 0 18px;padding:6px 8px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.chap-top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;margin:0 0 18px;padding-bottom:10px;border-bottom:1px solid var(--border);color:var(--muted)}
+.chap-top a{color:var(--accent);text-decoration:none}.chap-top a:hover{text-decoration:underline}
+.chap-pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:3em 0 0}
+.chap-pager a{display:block;padding:14px 16px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);text-decoration:none}
+.chap-pager a:hover{border-color:var(--accent)}
+.chap-pager small{display:block;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-size:11.5px;margin-bottom:3px}
+.chap-pager .next{text-align:right;grid-column:2}
+.chap-pager .home{grid-column:1 / -1;text-align:center}
+.idx-part{margin:2.2em 0 .6em}
+.idx-list{list-style:none;margin:0;padding:0}
+.idx-list li{margin:0 0 10px}
+.idx-list a,.idx-list .todo{display:grid;grid-template-columns:3.2em 1fr;gap:4px 10px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);text-decoration:none}
+.idx-list a:hover{border-color:var(--accent)}
+.idx-list .num{font-weight:700;color:var(--accent);font-size:1.15em}
+.idx-list .t{font-weight:600}
+.idx-list .meta{grid-column:2;color:var(--muted);font-size:13px}
+.idx-list .todo{opacity:.65}
+.idx-tools{display:flex;gap:8px;margin:0 0 1em}
+.idx-tools button{font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:6px 10px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+@media (max-width:560px){.chap-pager{grid-template-columns:1fr}.chap-pager .next{grid-column:1}}
+@media (max-width:900px){
+  .layout{display:block;padding:0 16px}
+  nav.toc{position:static;max-height:none;padding:16px 0 0}
+  nav.toc ol{display:none}
+  nav.toc.open ol{display:block}
+  .toc-toggle{display:inline-block}
+  body{font-size:16.5px}
+  h1{font-size:1.7rem}
+}
+@media print{
+  nav.toc{display:none}.layout{display:block}
+  details{border:0;padding:0}details>summary{display:none}
+  figure.code .copy{display:none}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc" aria-label="Indice del capitolo">
+  <div class="nav-ui"><a class="home-link" href="index.html">← Indice del manuale</a>
+  <label class="toc-title" for="vai-capitolo">Vai al capitolo</label>
+  <select class="jump" id="vai-capitolo"><option value="01-web-e-ambiente-di-lavoro.html">1. Come funziona il web e l&#x27;ambiente di lavoro</option><option value="02-html-struttura-e-contenuti.html">2. HTML: struttura e contenuti</option><option value="03-git-e-github.html">3. Git e GitHub</option><option value="04-css-basi-e-box-model.html">4. Basi di CSS e box model</option><option value="05-css-proprieta-comuni-e-position.html">5. Proprietà comuni e position</option><option value="06-css-selettori-ereditarieta-specificita.html" selected>6. Selettori avanzati, ereditarietà e specificità</option><option value="07-css-flexbox.html">7. Flexbox</option><option value="08-css-layout-container-e-colonne.html">8. Layout: container e incolonnamento</option><option value="09-css-media-query.html">9. Media query e responsive design</option><option value="10-css-grid.html">10. CSS Grid: la griglia</option><option value="11-css-grid-aree-e-responsive.html">11. CSS Grid: nomi, aree e responsive</option><option value="12-css-bootstrap-e-tailwind.html">12. Framework CSS: Bootstrap e Tailwind</option><option value="13-ai-concetti-e-uso-critico.html">13. Intelligenza artificiale: concetti e uso critico</option><option value="14-prompt-design-e-vibe-coding.html">14. Prompt design e vibe coding</option><option value="15-ai-ide-mcp-e-skill.html">15. L&#x27;AI nell&#x27;IDE e nel design: agenti, MCP e skill</option><option value="16-js-variabili-e-tipi.html">16. Primi passi in JavaScript: come ragiona un computer, variabili e tipi</option><option value="17-js-condizioni-e-dati-utente.html">17. Condizioni, confronti e dati dall&#x27;utente</option><option value="18-js-cicli-for-e-while.html">18. I cicli: for, while e do / while</option><option value="19-js-array.html">19. Gli array</option><option value="20-js-funzioni.html">20. Le funzioni</option><option value="21-js-scope-e-arrow-function.html">21. Scope e arrow function</option><option value="22-js-metodi-degli-array.html">22. I metodi degli array</option><option value="23-js-dom-selezionare-e-modificare.html">23. Selezionare e modificare il DOM</option><option value="24-js-dom-liste-e-form.html">24. Liste e form nel DOM</option><option value="25-js-oggetti.html">25. Gli oggetti</option><option value="26-js-oggetti-scorciatoie.html">26. Oggetti parte 2: scorciatoie, destructuring, spread e rest</option><option value="27-js-localstorage.html">27. Il localStorage: la memoria del browser</option><option value="28-js-http-ajax-api.html">28. HTTP, chiamate AJAX e API</option><option value="29-js-timing-functions-e-async-await.html">29. Timing functions, try/catch e async/await</option><option value="30-ai-custom-agent-e-richiesta-llm.html">30. Custom Agent e prima richiesta a un LLM</option><option value="31-ai-boolzapp-e-gestione-errori.html">31. Boolzapp AI e la gestione degli errori</option><option value="32-node-pnpm-e-package-json.html">32. Node, pnpm e il package.json</option><option value="33-react-vite-componenti-e-jsx.html">33. React: Vite, i componenti e il JSX</option></select></div>
+  <p class="toc-title">Indice del capitolo</p>
+  <button type="button" class="toc-toggle toc-tools-btn" id="indice">Mostra/nascondi indice</button>
+  <ol><li><a href="#come-leggere-questo-capitolo">Come leggere questo capitolo</a></li><li><a href="#obiettivi-del-capitolo">Obiettivi del capitolo</a></li><li><a href="#61-selettori-combinati">6.1 Selettori combinati</a></li><li><a href="#62-divcard-contro-div-card">6.2 <code>div.card</code> contro <code>div .card</code></a></li><li><a href="#63-selettori-di-attributo">6.3 Selettori di attributo</a></li><li><a href="#64-pseudo-classi">6.4 Pseudo-classi</a></li><li><a href="#65-pseudo-elementi">6.5 Pseudo-elementi</a></li><li><a href="#66-ereditarietà">6.6 Ereditarietà</a></li><li><a href="#67-specificità-chi-vince">6.7 Specificità: chi vince?</a></li><li><a href="#68-le-regole-barrate-nellinspector">6.8 Le regole barrate nell'inspector</a></li><li><a href="#69-errori-comuni">6.9 Errori comuni</a></li><li><a href="#610-esercizi">6.10 Esercizi</a></li><li><a href="#611-domande-di-verifica">6.11 Domande di verifica</a></li><li><a href="#612-riepilogo">6.12 Riepilogo</a></li><li><a href="#ripasso-a-colpo-docchio">Ripasso a colpo d'occhio</a></li><li><a href="#fonti-e-tracciabilità-del-capitolo">Fonti e tracciabilità del capitolo</a></li></ol>
+  <div class="toc-tools">
+    <button type="button" id="soluzioni" data-open="0">Apri le soluzioni</button>
+    <button type="button" id="tema">Chiaro/scuro</button>
+  </div>
+</nav>
+<main>
+<div class="chap-top nav-ui"><span>Capitolo 6 di 33</span><span><a href="05-css-proprieta-comuni-e-position.html" rel="prev">← Cap. 5</a> · <a href="index.html">Indice del manuale</a> · <a href="07-css-flexbox.html" rel="next">Cap. 7 →</a></span></div>
+<h1 id="capitolo-6-selettori-avanzati-ereditarietà-e-specificità">Capitolo 6. Selettori avanzati, ereditarietà e specificità</h1>
+<p><strong>Parte II · CSS</strong> · Lezione di martedì 27/10/2026, "CSS Selettori, Ereditarietà e Specificità"</p>
+<hr>
+<h2 id="come-leggere-questo-capitolo">Come leggere questo capitolo</h2>
+<aside class="box box-fonti"><div class="box-label"><span aria-hidden="true">⚖️</span> Fonti diverse</div><p><strong>Per questa lezione non c'è una dispensa.</strong> Le fonti del corso sono il <strong>laboratorio</strong> (la fonte più ricca), due <strong>presentazioni brevi</strong> (6 e 9 slide) e l'elenco degli argomenti. La teoria che nelle altre lezioni viene dalla dispensa, qui è ricostruita dal laboratorio; quello che non c'è nemmeno lì è segnato come approfondimento.</p></aside>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Una regola o una definizione importante, riportata come la danno i materiali del corso.</p></aside>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Informazioni aggiunte da chi ha scritto il manuale: non sono nei materiali del corso.</p></aside>
+<aside class="box box-correzione"><div class="box-label"><span aria-hidden="true">⚠️</span> Correzione alla slide</div><p>Un errore o un'informazione superata in una slide.</p></aside>
+<p><strong>Sigle delle fonti</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Sigla</th><th>File</th><th>Cos'è</th></tr></thead><tbody><tr><td><strong>L</strong></td><td><code>extracted-content/2026-10-27/laboratorio__selettori-in-pratica.md</code> (+ <code>.rendered.md</code>, <code>.scripts.txt</code>)</td><td>Laboratorio "Selettori e specificità": cheatsheet, 5 laboratori interattivi, problemi comuni</td></tr><tr><td><strong>P8</strong></td><td><code>extracted-content/_slides/8-css-selettori-avanzati-26.md</code></td><td>Presentazione "08 CSS - Selettori Avanzati" (6 slide)</td></tr><tr><td><strong>P8b</strong></td><td><code>extracted-content/_slides/07b-css-eredtarieta-e-specificita-26.md</code></td><td>Presentazione "08b CSS - Eredtarietà e Specificità" (9 slide)</td></tr><tr><td><strong>A</strong></td><td><code>_sito/argomenti.md</code>, <code>2026-10-27/pagina_giorno__2026-10-27.md</code></td><td>Argomenti della lezione</td></tr><tr><td><strong>C</strong></td><td><code>extracted-content/2026-10-27/colpo_d_occhio__selettori-a-colpo-d-occhio.md</code> (+ <code>.scripts.txt</code>)</td><td>Pagina "Selettori e specificità, a colpo d'occhio": ripasso interattivo della lezione, usato nella sezione "Ripasso a colpo d'occhio"</td></tr></tbody></table></div>
+<p><strong>Riferimenti "Slide N" del laboratorio.</strong> Il laboratorio indica "Slide 08 · 3" (selettori combinati), "Slide 08 · 4" (pseudo-classi), "Slide 08b · 3-4" (ereditarietà), "Slide 08b · 7-8" (specificità), e nomina le due presentazioni con gli stessi titoli. Controllati sul testo: corrispondono a P8 e P8b. La regola di specificità della slide P8b 7 è in un'<strong>immagine</strong>: l'ho guardata (sezione 6.6).</p>
+<p><strong>Come sono stati verificati gli esempi.</strong> Tutti i selettori e le sfide del laboratorio sono stati eseguiti in un browser Chromium sullo <strong>stesso HTML</strong> del laboratorio (preso dal suo codice), contando gli elementi selezionati e leggendo i colori calcolati. Gli esempi CodePen del live coding citati dal laboratorio non sono accessibili (403).</p>
+<p><strong>Argomenti della lezione (A):</strong> selettore universale <code>*</code>, selettori composti (<code>p.importante</code>, <code>.a.b</code>), di gruppo con la virgola; combinatori: discendente (spazio), figlio diretto <code>&gt;</code>, fratello adiacente <code>+</code>, fratelli successivi <code>~</code>; differenza tra <code>div.card</code> e <code>div .card</code>; selettori di attributo: <code>[attr]</code>, <code>=</code>, <code>^=</code>, <code>$=</code>, <code>*=</code>, <code>~=</code>; pseudo-classi di stato (<code>:hover</code>, <code>:focus</code>, <code>:active</code>, <code>:visited</code>) e di posizione (<code>:first-child</code>, <code>:last-child</code>, <code>:nth-child()</code> con numeri, odd, even, 3n, 3n+1; <code>:nth-of-type()</code>); pseudo-elementi <code>::before</code> e <code>::after</code> con <code>content</code>; ereditarietà (passano ai figli le proprietà del testo, non quelle della scatola; <code>inherit</code>); specificità (id, classi, tag; a parità vince l'ultima regola; stile inline e <code>!important</code>); leggere le regole barrate nell'inspector.</p>
+<hr>
+<h2 id="obiettivi-del-capitolo">Obiettivi del capitolo</h2>
+<p>Alla fine del capitolo sarai in grado di:</p>
+<ol><li>combinare selettori per indicare un elemento con precisione, senza aggiungere classi all'HTML;</li><li>distinguere discendente, figlio diretto, fratello adiacente e fratelli successivi;</li><li>leggere la differenza tra <code>div.card</code> e <code>div .card</code>;</li><li>selezionare elementi in base ai loro <strong>attributi</strong>;</li><li>usare le <strong>pseudo-classi</strong> di stato e di posizione, e prevedere cosa prende <code>:nth-child</code> con una formula;</li><li>creare contenuti decorativi con <code>::before</code> e <code>::after</code>;</li><li>sapere quali proprietà si <strong>ereditano</strong> e usare <code>inherit</code>;</li><li>calcolare la <strong>specificità</strong> di un selettore e prevedere quale regola vince;</li><li>usare l'inspector per capire perché una regola è <strong>barrata</strong>.</li></ol>
+<p><strong>Cosa serve sapere prima:</strong> il capitolo 4 (selettori di tag, classe, id e discendente; inspector) e il capitolo 5 (position, per decorare con gli pseudo-elementi).</p>
+<hr>
+<h2 id="61-selettori-combinati">6.1 Selettori combinati</h2>
+<p><strong>Fonti:</strong> L ("Selettori combinati", Slide 08 · 3); P8 3.</p>
+<p>Finora hai usato tag, classe, id e il discendente (<code>.card h2</code>). "Combinandoli puoi indicare un elemento con precisione, <strong>senza aggiungere classi all'HTML</strong>." (L)</p>
+<h3 id="il-selettore-universale-e-il-gruppo">Il selettore universale e il gruppo</h3>
+<div class="table-wrap"><table><thead><tr><th>Selettore</th><th>Prende (L)</th></tr></thead><tbody><tr><td><code>*</code></td><td><strong>Tutti</strong> gli elementi (lo usi nel reset, capitolo 4). Le slide lo chiamano <em>Star Selector</em>, "il nostro selettore jolly" (P8 3)</td></tr><tr><td><code>h1, h2, p</code></td><td>La <strong>virgola</strong>: stessa regola per più selettori</td></tr></tbody></table></div>
+<h3 id="selettori-composti-attaccati">Selettori composti (attaccati)</h3>
+<div class="table-wrap"><table><thead><tr><th>Selettore</th><th>Prende (L)</th></tr></thead><tbody><tr><td><code>p.importante</code></td><td>Attaccati, <strong>senza spazio</strong>: un <code>&lt;p&gt;</code> che ha <strong>anche</strong> la classe <code>importante</code></td></tr><tr><td><code>.card.evidenza</code></td><td>Un elemento con <strong>entrambe</strong> le classi</td></tr></tbody></table></div>
+<p>Le slide lo chiamano <em>AND Selector</em>: "Seleziona ogni tag che risponde a tutti i selettori specificati. Nel nostro esempio tutti i <code>&lt;div&gt;</code> che hanno anche la classe 'starred'" (P8 3, esempio <code>div.starred</code>).</p>
+<h3 id="i-combinatori">I combinatori</h3>
+<p>Un <strong>combinatore</strong> è il simbolo tra due selettori che dice in che <strong>relazione</strong> stanno i due elementi:</p>
+<div class="table-wrap"><table><thead><tr><th>Selettore</th><th>Combinatore</th><th>Prende (L)</th></tr></thead><tbody><tr><td><code>.card p</code></td><td>spazio</td><td>I <code>p</code> <strong>dentro</strong> <code>.card</code>, a qualsiasi profondità (discendenti)</td></tr><tr><td><code>.card &gt; p</code></td><td><code>&gt;</code></td><td>Solo i <code>p</code> <strong>figli diretti</strong> di <code>.card</code></td></tr><tr><td><code>.card + p</code></td><td><code>+</code></td><td>Il <code>p</code> che viene <strong>subito dopo</strong> <code>.card</code>, allo stesso livello</td></tr><tr><td><code>.card ~ p</code></td><td><code>~</code></td><td><strong>Tutti</strong> i <code>p</code> che vengono dopo <code>.card</code>, allo stesso livello (fratelli)</td></tr></tbody></table></div>
+<figure class="code numbered"><figcaption><span>Testo</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&lt;div class=&quot;card&quot;&gt;          ◄── .card</span><span class="ln">    &lt;h3&gt;…&lt;/h3&gt;                  figlio diretto</span><span class="ln">    &lt;p&gt;…&lt;/p&gt;                    figlio diretto        → .card p  e  .card &gt; p</span><span class="ln">    &lt;div class=&quot;box&quot;&gt;</span><span class="ln">        &lt;p&gt;…&lt;/p&gt;                nipote (discendente)  → solo .card p</span><span class="ln">    &lt;/div&gt;</span><span class="ln">&lt;/div&gt;</span><span class="ln">&lt;p&gt;…&lt;/p&gt;                    ◄── fratello subito dopo  → .card + p  e  .card ~ p</span><span class="ln">&lt;p&gt;…&lt;/p&gt;                    ◄── fratello successivo   → solo .card ~ p</span></code></pre></figure>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Il disegno è del manuale. I nomi delle relazioni vengono dall'albero genealogico: un elemento dentro un altro è <strong>figlio</strong>; dentro un figlio è <strong>nipote</strong>; tutti quelli contenuti, a qualsiasi livello, sono <strong>discendenti</strong>; elementi con lo stesso genitore sono <strong>fratelli</strong>. <code>+</code> e <code>~</code> guardano solo <strong>in avanti</strong>: non esiste un combinatore per il fratello che viene prima.</p></aside>
+<h3 id="il-laboratorio-cosa-prende-questo-selettore">Il laboratorio "Cosa prende questo selettore?"</h3>
+<p>Il laboratorio mette a disposizione un pezzo di HTML e una casella in cui scrivere un selettore: gli elementi presi si colorano. Ecco l'HTML (L):</p>
+<figure class="code numbered"><figcaption><span>HTML</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&lt;<span class="t-kw">div</span> class=&quot;card&quot;&gt;</span><span class="ln">  &lt;<span class="t-kw">h3</span>&gt;Titolo della card&lt;/<span class="t-kw">h3</span>&gt;</span><span class="ln">  &lt;<span class="t-kw">p</span> class=&quot;importante&quot;&gt;Paragrafo importante&lt;/<span class="t-kw">p</span>&gt;</span><span class="ln">  &lt;<span class="t-kw">p</span>&gt;Paragrafo con &lt;<span class="t-kw">a</span> href=&quot;https://www.example.com&quot;&gt;un link&lt;/<span class="t-kw">a</span>&gt;&lt;/<span class="t-kw">p</span>&gt;</span><span class="ln">  &lt;<span class="t-kw">div</span> class=&quot;box&quot;&gt;</span><span class="ln">    &lt;<span class="t-kw">p</span>&gt;Paragrafo nel box&lt;/<span class="t-kw">p</span>&gt;</span><span class="ln">  &lt;/<span class="t-kw">div</span>&gt;</span><span class="ln">&lt;/<span class="t-kw">div</span>&gt;</span><span class="ln">&lt;<span class="t-kw">p</span>&gt;Paragrafo dopo la card&lt;/<span class="t-kw">p</span>&gt;</span><span class="ln">&lt;<span class="t-kw">p</span> class=&quot;importante&quot;&gt;Altro paragrafo dopo&lt;/<span class="t-kw">p</span>&gt;</span><span class="ln">&lt;<span class="t-kw">ul</span>&gt;</span><span class="ln">  &lt;<span class="t-kw">li</span>&gt;Uno&lt;/<span class="t-kw">li</span>&gt;</span><span class="ln">  &lt;<span class="t-kw">li</span>&gt;Due&lt;/<span class="t-kw">li</span>&gt;</span><span class="ln">  &lt;<span class="t-kw">li</span>&gt;Tre&lt;/<span class="t-kw">li</span>&gt;</span><span class="ln">  &lt;<span class="t-kw">li</span>&gt;Quattro&lt;/<span class="t-kw">li</span>&gt;</span><span class="ln">&lt;/<span class="t-kw">ul</span>&gt;</span><span class="ln">&lt;<span class="t-kw">form</span>&gt;</span><span class="ln">  &lt;<span class="t-kw">input</span> type=&quot;text&quot; placeholder=&quot;nome&quot;&gt;</span><span class="ln">  &lt;<span class="t-kw">input</span> type=&quot;email&quot; placeholder=&quot;email&quot;&gt;</span><span class="ln">&lt;/<span class="t-kw">form</span>&gt;</span></code></pre></figure>
+<p>E i selettori proposti dai bottoni del laboratorio, con il numero di elementi presi <strong>verificato nel browser</strong> e il commento del laboratorio quando c'è:</p>
+<div class="table-wrap"><table><thead><tr><th>Selettore</th><th>Elementi</th><th>Quali</th><th>Commento (L)</th></tr></thead><tbody><tr><td><code>p</code></td><td>5</td><td>Tutti i paragrafi</td><td>—</td></tr><tr><td><code>.importante</code></td><td>2</td><td>I due <code>p.importante</code></td><td>—</td></tr><tr><td><code>p.importante</code></td><td>2</td><td>Gli stessi</td><td>"Attaccati: un p che ha anche la classe importante. Ovunque si trovi."</td></tr><tr><td><code>.card p</code></td><td>3</td><td>I 2 <code>p</code> della card + quello nel box</td><td>"Con lo spazio prendi i discendenti: anche il paragrafo dentro <strong>.box</strong>, che è un nipote della card."</td></tr><tr><td><code>.card &gt; p</code></td><td>2</td><td>I 2 <code>p</code> figli diretti</td><td>"Con <strong>&gt;</strong> solo i figli diretti: il paragrafo dentro .box resta fuori."</td></tr><tr><td><code>.card + p</code></td><td>1</td><td>"Paragrafo dopo la card"</td><td>"Con <strong>+</strong> solo il primo fratello subito dopo la card."</td></tr><tr><td><code>.card ~ p</code></td><td>2</td><td>I due <code>p</code> dopo la card</td><td>"Con <strong>~</strong> tutti i fratelli che vengono dopo la card, non quelli dentro."</td></tr><tr><td><code>div *</code></td><td>6</td><td>Tutto ciò che sta dentro un <code>div</code> (h3, 3 p, a, div.box)</td><td>—</td></tr><tr><td><code>li:first-child</code></td><td>1</td><td>"Uno"</td><td>—</td></tr><tr><td><code>li:nth-child(odd)</code></td><td>2</td><td>"Uno" e "Tre"</td><td>"Il 1° e il 3° li: odd vuol dire dispari."</td></tr><tr><td><code>input[type="email"]</code></td><td>1</td><td>Il campo email</td><td>"Solo il campo con type="email"."</td></tr><tr><td><code>a[href^="https"]</code></td><td>1</td><td>Il link</td><td>"I link il cui indirizzo inizia con https."</td></tr><tr><td><code>h3, li</code></td><td>5</td><td>L'h3 e i 4 li</td><td>"La virgola mette insieme due selettori diversi nella stessa regola."</td></tr></tbody></table></div>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Nota che <code>p.importante</code> e <code>.importante</code> prendono gli stessi due elementi <strong>qui</strong>, perché tutti gli elementi con quella classe sono paragrafi. Se ci fosse anche un <code>&lt;div class="importante"&gt;</code>, <code>.importante</code> lo prenderebbe e <code>p.importante</code> no.</p></aside>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>Selettore universale <code>*</code></strong>: tutti gli elementi.</li><li><strong>Gruppo (virgola)</strong>: la stessa regola per più selettori.</li><li><strong>Selettore composto</strong> (+): più selettori attaccati che devono valere per lo <strong>stesso</strong> elemento (<code>p.importante</code>).</li><li><strong>Combinatore</strong> (+): il simbolo che indica la relazione tra due elementi (spazio, <code>&gt;</code>, <code>+</code>, <code>~</code>).</li><li><strong>Discendente / figlio diretto / fratello adiacente / fratelli successivi</strong>: spazio / <code>&gt;</code> / <code>+</code> / <code>~</code>.</li></ul>
+<hr>
+<h2 id="62-divcard-contro-div-card">6.2 <code>div.card</code> contro <code>div .card</code></h2>
+<p><strong>Fonti:</strong> A; L ("Problemi comuni").</p>
+<p>Uno spazio cambia tutto:</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"<code>div.card</code> (un div con classe card) è diverso da <code>div .card</code> (un elemento con classe card <strong>dentro</strong> un div)." (L, problemi comuni)</p></aside>
+<div class="table-wrap"><table><thead><tr><th>Selettore</th><th>Si legge</th><th>Esempio che prende</th></tr></thead><tbody><tr><td><code>div.card</code></td><td>"un <code>div</code> che <strong>è</strong> <code>.card</code>"</td><td><code>&lt;div class="card"&gt;</code></td></tr><tr><td><code>div .card</code></td><td>"un <code>.card</code> che sta <strong>dentro</strong> un <code>div</code>"</td><td>il <code>&lt;p class="card"&gt;</code> in <code>&lt;div&gt;&lt;p class="card"&gt;</code></td></tr></tbody></table></div>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Il trucco del laboratorio per le pseudo-classi vale per tutti i selettori: <strong>leggi da destra</strong>. L'ultimo pezzo è l'elemento che viene selezionato, il resto sono condizioni. <code>div .card</code> → "prendo i <code>.card</code>… che stanno dentro un <code>div</code>". <code>div.card</code> → "prendo i <code>div</code>… che hanno classe card".</p></aside>
+<hr>
+<h2 id="63-selettori-di-attributo">6.3 Selettori di attributo</h2>
+<p><strong>Fonti:</strong> L ("Selettori di attributo"); P8 3; A.</p>
+<p>Si può selezionare un elemento in base ai suoi <strong>attributi</strong> HTML, scritti tra <strong>parentesi quadre</strong> (L):</p>
+<div class="table-wrap"><table><thead><tr><th>Selettore</th><th>Prende</th></tr></thead><tbody><tr><td><code>a[target]</code></td><td>I link che <strong>hanno</strong> l'attributo <code>target</code>, con qualsiasi valore</td></tr><tr><td><code>input[type="email"]</code></td><td>Gli <code>input</code> con <code>type</code> <strong>uguale</strong> a <code>email</code></td></tr><tr><td><code>a[href^="https"]</code></td><td>Il valore <strong>inizia</strong> con…</td></tr><tr><td><code>a[href$=".pdf"]</code></td><td>Il valore <strong>finisce</strong> con…</td></tr><tr><td><code>img[alt*="gatto"]</code></td><td>Il valore <strong>contiene</strong>…</td></tr></tbody></table></div>
+<p>Le slide mostrano l'esempio <code>input[type="email"]</code>: "Seleziona tutti i tag che hanno l'attributo e il relativo valore specificati" (P8 3).</p>
+<aside class="box box-fonti"><div class="box-label"><span aria-hidden="true">⚖️</span> Fonti diverse</div><p>Gli argomenti della lezione (A) elencano anche <strong><code>~=</code></strong>, che il laboratorio e le slide non trattano. Lo spiego qui sotto come approfondimento.</p></aside>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p><code>[attr~="parola"]</code> prende gli elementi in cui il valore dell'attributo è un <strong>elenco di parole separate da spazi</strong> e una di queste è esattamente <code>parola</code>. <em>Verificato nel browser:</em> <code>[class~="b"]</code> prende <code>class="a b c"</code> ma <strong>non</strong> <code>class="ab"</code>. Confronto con <code>*=</code>: <code>[class*="b"]</code> prenderebbe tutti e due, perché <code>*=</code> cerca un pezzo di testo qualsiasi. Per le classi <code>[class~="b"]</code> equivale a <code>.b</code>; <code>~=</code> è utile per altri attributi che contengono elenchi di parole.</p></aside>
+<p><strong>Simboli da ricordare:</strong> <code>^</code> <strong>inizio</strong> (come in molti strumenti di ricerca), <code>$</code> <strong>fine</strong>, <code>*</code> <strong>ovunque</strong>, <code>~</code> <strong>una parola dell'elenco</strong>.</p>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>Selettore di attributo</strong>: seleziona in base a un attributo, tra parentesi quadre.</li><li><strong><code>=</code>, <code>^=</code>, <code>$=</code>, <code>*=</code>, <code>~=</code></strong>: uguale, inizia con, finisce con, contiene, contiene la parola.</li></ul>
+<hr>
+<h2 id="64-pseudo-classi">6.4 Pseudo-classi</h2>
+<p><strong>Fonti:</strong> L ("Pseudo-classi", Slide 08 · 4, laboratorio "Chi viene contato?"); P8 4.</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Una pseudo-classe si scrive con <strong>un</strong> due punti e seleziona un elemento in base al suo <strong>stato</strong> (il mouse è sopra, ci hai cliccato dentro) o alla sua <strong>posizione</strong> tra i fratelli. (L)</p></aside>
+<h3 id="pseudo-classi-di-stato">Pseudo-classi di stato</h3>
+<div class="table-wrap"><table><thead><tr><th>Selettore</th><th>Quando (L)</th></tr></thead><tbody><tr><td><code>a:hover</code></td><td>Quando il mouse è sopra l'elemento. "Funziona su qualsiasi elemento, non solo sui link"</td></tr><tr><td><code>input:focus</code></td><td>Quando l'elemento è attivo: ci hai cliccato dentro o ci sei arrivato con Tab</td></tr><tr><td><code>a:active</code></td><td>Nel momento in cui lo stai cliccando</td></tr><tr><td><code>a:visited</code></td><td>Un link già visitato</td></tr><tr><td><code>.card:hover h3</code></td><td>Gli <code>h3</code> di una card quando il mouse è sopra la <strong>card</strong></td></tr></tbody></table></div>
+<p>Le slide mostrano un esempio sui link di una lista (P8 4):</p>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">li a:hover {</span><span class="ln">    text-decoration: underline;</span><span class="ln">    color: #FFFFFF;</span><span class="ln">}</span><span class="ln">li a:focus {}</span><span class="ln">li a:active {}</span><span class="ln">li a:visited {}</span></code></pre></figure>
+<ul><li><strong>righe 1-4</strong>: quando il mouse passa su un link della lista, il link si sottolinea e diventa bianco.</li><li><strong>righe 5-7</strong>: le regole per gli altri stati, lasciate vuote nell'esempio delle slide: sono "segnaposto" da riempire.</li></ul>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"<code>.card:hover h3</code> e <code>.card h3:hover</code> sono diversi: il primo cambia il titolo quando sei sopra la <strong>card</strong>, il secondo solo quando sei sopra il <strong>titolo</strong>. Leggi il selettore da destra: l'ultimo pezzo è l'elemento che cambia." (L, problemi comuni)</p></aside>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Se scrivi regole per più stati dello stesso link, l'ordine conta (a parità di specificità vince l'ultima, sezione 6.6). L'ordine consigliato è <code>:visited</code>, <code>:hover</code>, <code>:focus</code>, <code>:active</code>: altrimenti, per esempio, <code>:visited</code> scritto dopo <code>:hover</code> nasconderebbe l'effetto hover sui link già visitati. Per motivi di privacy i browser permettono di cambiare pochissime proprietà con <code>:visited</code>, in pratica solo i colori.</p></aside>
+<h3 id="pseudo-classi-di-posizione">Pseudo-classi di posizione</h3>
+<div class="table-wrap"><table><thead><tr><th>Selettore</th><th>Prende (L)</th></tr></thead><tbody><tr><td><code>li:first-child</code></td><td>Un <code>li</code> che è il <strong>primo figlio</strong> del suo genitore</td></tr><tr><td><code>li:last-child</code></td><td>Un <code>li</code> che è l'<strong>ultimo figlio</strong></td></tr><tr><td><code>li:nth-child(3)</code></td><td>Il <strong>terzo figlio</strong>, <strong>se è un <code>li</code></strong></td></tr><tr><td><code>li:nth-child(odd)</code> · <code>(even)</code></td><td>Dispari, pari</td></tr><tr><td><code>li:nth-child(3n)</code></td><td>Uno ogni tre: 3°, 6°, 9°…</td></tr><tr><td><code>p:nth-of-type(2)</code></td><td>Il secondo <code>p</code>, <strong>contando solo i <code>p</code></strong></td></tr></tbody></table></div>
+<p>Le slide le usano per togliere il bordo al primo e all'ultimo elemento di un menu (P8 4):</p>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">ul li:first-child {</span><span class="ln">    border-left: none;</span><span class="ln">}</span><span class="ln">ul li:last-child {</span><span class="ln">    border-right: none;</span><span class="ln">}</span></code></pre></figure>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"<strong>Attenzione:</strong> <code>:nth-child</code> conta <strong>tutti</strong> i fratelli, di qualsiasi tag. Se prima dei tuoi paragrafi c'è un titolo, il primo paragrafo è il figlio numero 2." (L)</p></aside>
+<h3 id="le-formule-di-nth-child">Le formule di <code>:nth-child</code></h3>
+<p>Dentro le parentesi puoi scrivere un numero, <code>odd</code>, <code>even</code> o una <strong>formula con <code>n</code></strong>. "Con <strong>n</strong> il browser prova n = 0, 1, 2, 3… e prende i risultati che esistono." (L)</p>
+<div class="table-wrap"><table><thead><tr><th>Formula</th><th>Calcolo</th><th>Posizioni prese</th></tr></thead><tbody><tr><td><code>3n</code></td><td>3·0, 3·1, 3·2…</td><td>3, 6, 9… (lo 0 non esiste)</td></tr><tr><td><code>3n+1</code></td><td>3·0+1, 3·1+1…</td><td>1, 4, 7…</td></tr><tr><td><code>n+5</code></td><td>0+5, 1+5…</td><td>5, 6, 7… (<strong>dalla quinta in poi</strong>)</td></tr><tr><td><code>-n+3</code></td><td>3, 2, 1, 0, −1…</td><td>3, 2, 1 (<strong>le prime tre</strong>)</td></tr><tr><td><code>odd</code> / <code>even</code></td><td>—</td><td>1, 3, 5… / 2, 4, 6…</td></tr></tbody></table></div>
+<h3 id="il-laboratorio-chi-viene-contato">Il laboratorio "Chi viene contato?"</h3>
+<p>Il laboratorio ha una lista di <strong>8 paragrafi</strong> (p 1…p 8), un interruttore per aggiungere <strong>un titolo <code>&lt;h4&gt;</code> prima</strong> dei paragrafi, e un selettore <code>.lista &gt; p:nth-child(…)</code> o <code>.lista &gt; p:nth-of-type(…)</code> con una formula a scelta. Nello stato iniziale il titolo c'è e il risultato è: "<code>.lista &gt; p:nth-child(2)</code> prende: <strong>p 1</strong>. Conta tutti i figli, titolo compreso" (L).</p>
+<p>I risultati delle formule proposte dal laboratorio, <strong>verificati nel browser</strong>:</p>
+<div class="table-wrap"><table><thead><tr><th>Formula</th><th><code>nth-child</code>, <strong>con</strong> il titolo</th><th><code>nth-child</code>, <strong>senza</strong> titolo</th><th><code>nth-of-type</code> (con o senza titolo)</th></tr></thead><tbody><tr><td><code>1</code></td><td>nessuno (il figlio 1 è l'<code>h4</code>)</td><td>p 1</td><td>p 1</td></tr><tr><td><code>2</code></td><td>p 1</td><td>p 2</td><td>p 2</td></tr><tr><td><code>odd</code></td><td>p 2, p 4, p 6, p 8</td><td>p 1, p 3, p 5, p 7</td><td>p 1, p 3, p 5, p 7</td></tr><tr><td><code>even</code></td><td>p 1, p 3, p 5, p 7</td><td>p 2, p 4, p 6, p 8</td><td>p 2, p 4, p 6, p 8</td></tr><tr><td><code>3n</code></td><td>p 2, p 5, p 8</td><td>p 3, p 6</td><td>p 3, p 6</td></tr><tr><td><code>3n+1</code></td><td>p 3, p 6</td><td>p 1, p 4, p 7</td><td>p 1, p 4, p 7</td></tr><tr><td><code>n+5</code></td><td>p 4…p 8</td><td>p 5…p 8</td><td>p 5…p 8</td></tr><tr><td><code>-n+3</code></td><td>p 1, p 2</td><td>p 1, p 2, p 3</td><td>p 1, p 2, p 3</td></tr></tbody></table></div>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>La tabella mostra il punto chiave: con il titolo davanti, <code>nth-child</code> <strong>sposta tutto di uno</strong>, mentre <code>nth-of-type</code> "conta solo i fratelli dello stesso tag: il titolo non pesa" (L). Regola pratica: se i fratelli sono tutti dello stesso tag (come gli <code>li</code> di una lista), <code>nth-child</code> e <code>nth-of-type</code> danno lo stesso risultato; se sono mescolati, usa <code>nth-of-type</code>.</p></aside>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>Pseudo-classe</strong>: selettore con un <code>:</code> che dipende dallo stato o dalla posizione dell'elemento.</li><li><strong><code>:hover</code> / <code>:focus</code> / <code>:active</code> / <code>:visited</code></strong>: mouse sopra / elemento attivo / durante il clic / link visitato.</li><li><strong><code>:first-child</code> / <code>:last-child</code></strong>: primo / ultimo figlio del genitore.</li><li><strong><code>:nth-child(formula)</code></strong>: i figli in quelle posizioni, contando <strong>tutti</strong> i fratelli.</li><li><strong><code>:nth-of-type(formula)</code></strong>: come sopra, contando solo i fratelli <strong>dello stesso tag</strong>.</li></ul>
+<hr>
+<h2 id="65-pseudo-elementi">6.5 Pseudo-elementi</h2>
+<p><strong>Fonti:</strong> L ("Pseudo-elementi", laboratorio "Dove finiscono ::before e ::after?"); A. (Le slide non li trattano; il laboratorio li indica come argomento del "Live coding".)</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Uno pseudo-elemento si scrive con <strong>due</strong> due punti e crea un pezzo di pagina che <strong>nell'HTML non c'è</strong>. I più usati sono <code>::before</code> e <code>::after</code>: un elemento in più all'inizio e alla fine del <strong>contenuto</strong> dell'elemento. (L)</p></aside>
+<div class="table-wrap"><table><thead><tr><th>Pseudo-elemento</th><th>Cosa fa (L)</th></tr></thead><tbody><tr><td><code>.prezzo::before { content: "€ "; }</code></td><td>Aggiunge qualcosa <strong>prima</strong> del contenuto</td></tr><tr><td><code>.nuovo::after { content: "NEW"; }</code></td><td>Aggiunge qualcosa <strong>dopo</strong> il contenuto</td></tr><tr><td><code>p::first-letter</code></td><td>La prima lettera, per i capilettera</td></tr><tr><td><code>input::placeholder</code></td><td>Il testo segnaposto di un campo</td></tr><tr><td><code>::selection</code></td><td>Il testo selezionato con il mouse</td></tr></tbody></table></div>
+<h3 id="la-regola-di-content">La regola di <code>content</code></h3>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Senza <code>content</code> <strong>non compare niente</strong>. Con <code>content: ""</code> vuoto serve <strong>una misura</strong> (<code>width</code> e <code>height</code>, con <code>display: block</code> o <code>position: absolute</code>). <code>::before</code> e <code>::after</code> <strong>non funzionano su <code>img</code> e <code>input</code></strong>, che non hanno un contenuto. (L, cheatsheet e problemi comuni)</p></aside>
+<h3 id="decorare-con-gli-pseudo-elementi">Decorare con gli pseudo-elementi</h3>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"Per le decorazioni si usa lo schema che conosci già: l'elemento in <code>position: relative</code>, lo pseudo-elemento in <code>position: absolute</code> con <code>top</code>, <code>left</code> e magari <code>translate</code>." (L)</p></aside>
+<p>Il laboratorio "Dove finiscono ::before e ::after?" parte da questo CSS (stato iniziale, L):</p>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">.box {</span><span class="ln">  position: relative;</span><span class="ln">}</span><span class="ln">.box::before {</span><span class="ln">  content: &quot;★ &quot;;</span><span class="ln">}</span><span class="ln">.box::after {</span><span class="ln">  content: &quot; ✔&quot;;</span><span class="ln">}</span></code></pre></figure>
+<ul><li><strong>righe 1-3</strong>: la scatola fa da riferimento (serve quando gli pseudo-elementi diventano absolute).</li><li><strong>righe 4-6</strong>: una stellina <strong>prima</strong> del testo della scatola.</li><li><strong>righe 7-9</strong>: una spunta <strong>dopo</strong> il testo.</li></ul>
+<p>Con gli interruttori del laboratorio si possono posizionare gli pseudo-elementi con absolute agli angoli ed evidenziarli.</p>
+<h3 id="esempio-un-nastro-new-decorativo">Esempio: un nastro "NEW" decorativo</h3>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">.card {</span><span class="ln">    position: relative;</span><span class="ln">}</span><span class="ln"> </span><span class="ln">.card::after {</span><span class="ln">    content: &quot;NEW&quot;;</span><span class="ln">    position: absolute;</span><span class="ln">    top: 0;</span><span class="ln">    right: 0;</span><span class="ln">    translate: 10% -50%;</span><span class="ln">    padding: 2px 8px;</span><span class="ln">    background-color: crimson;</span><span class="ln">    color: white;</span><span class="ln">}</span></code></pre></figure>
+<ul><li><strong>righe 1-3</strong>: la card è il riferimento.</li><li><strong>righe 5-14</strong>: lo stesso badge del capitolo 5, ma <strong>senza aggiungere nulla all'HTML</strong>: lo crea il CSS. Ogni elemento <code>.card</code> avrà il suo badge.</li></ul>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>L'esempio è del manuale (unisce la cheatsheet <code>.nuovo::after</code> e la ricetta del capitolo 5). Quando usare uno pseudo-elemento e quando un elemento vero? Lo pseudo-elemento va bene per le <strong>decorazioni</strong> (icone, virgolette, nastri, linee); se il testo è un'<strong>informazione</strong> importante, mettilo nell'HTML: alcuni strumenti, come gli screen reader, possono non leggere il <code>content</code> del CSS. Il doppio due punti <code>::</code> è la scrittura moderna; nel codice vecchio troverai <code>:before</code> con un solo due punti, che i browser accettano ancora.</p></aside>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>Pseudo-elemento</strong>: un pezzo di pagina creato dal CSS, scritto con <code>::</code>.</li><li><strong><code>::before</code> / <code>::after</code></strong>: un elemento in più all'inizio / alla fine del contenuto; richiedono <code>content</code>.</li><li><strong><code>content</code></strong>: la proprietà che dà il contenuto a <code>::before</code> e <code>::after</code>.</li></ul>
+<hr>
+<h2 id="66-ereditarietà">6.6 Ereditarietà</h2>
+<p><strong>Fonti:</strong> L ("Ereditarietà", Slide 08b · 3-4, laboratorio "Metti le proprietà sulla card"); P8b 2-5.</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Alcune proprietà date a un elemento <strong>passano da sole a tutti i suoi discendenti</strong>. Per questo basta mettere <code>font-family</code> sul <code>body</code> per cambiare il font di tutta la pagina. (L) Le slide: "Le impostazioni di stile applicate ad un elemento vengono ereditate anche dai suoi discendenti." (P8b 3)</p></aside>
+<figure class="code numbered"><figcaption><span>HTML</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&lt;<span class="t-kw">div</span> class=&quot;starred&quot;&gt;</span><span class="ln">  &lt;<span class="t-kw">h3</span>&gt;Titolo&lt;/<span class="t-kw">h3</span>&gt;</span><span class="ln">&lt;/<span class="t-kw">div</span>&gt;</span></code></pre></figure>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">.starred {</span><span class="ln">  color: red;</span><span class="ln">}</span></code></pre></figure>
+<p>Il titolo <code>h3</code> è rosso, anche se la regola è sul <code>div</code>: ha <strong>ereditato</strong> il colore (P8b 3).</p>
+<h3 id="chi-passa-ai-figli-e-chi-no">Chi passa ai figli e chi no</h3>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>(L, cheatsheet)</p>
+<ul><li><strong>Si ereditano</strong>: <code>color</code>, <code>font-*</code>, <code>line-height</code>, <code>letter-spacing</code>, <code>text-align</code>, <code>text-transform</code>, <code>list-style</code>: <strong>riguardano il testo</strong>.</li><li><strong>Non si ereditano</strong>: <code>width</code>, <code>height</code>, <code>margin</code>, <code>padding</code>, <code>border</code>, <code>background</code>, <code>position</code>: <strong>riguardano la scatola</strong>.</li><li><code>color: inherit</code> forza un elemento a prendere il valore del genitore.</li></ul></aside>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Perché ha senso: se il bordo si ereditasse, ogni paragrafo dentro una card avrebbe il suo bordo, e ogni parola in grassetto dentro il paragrafo un altro ancora. Le proprietà del testo invece è comodo che "scendano": le scrivi una volta sul contenitore. Anche <code>position</code> (P7 3, capitolo 5: "non viene ereditata") e <code>display</code> non si ereditano.</p></aside>
+<aside class="box box-correzione"><div class="box-label"><span aria-hidden="true">⚠️</span> Correzione alla slide</div><p><em>P8b 4, "Quali elementi CSS sono ereditabili?".</em> La slide riporta un lungo elenco di proprietà ereditabili che comprende proprietà <strong>audio ormai abbandonate</strong>, come <code>azimuth</code>, <code>elevation</code>, <code>pitch</code>, <code>richness</code>, <code>speak-header</code>, <code>voice-family</code>, <code>volume</code>, che i browser di oggi non supportano. La stessa slide cita una risposta di StackOverflow: "They're kind of random, but have some vague correlation" ("Sono un po' casuali, ma hanno una vaga correlazione"). Non c'è bisogno di impararle: vale la regola del laboratorio, <strong>testo sì, scatola no</strong>. (Il link della slide a StackOverflow non è accessibile.)</p></aside>
+<h3 id="le-eccezioni">Le eccezioni</h3>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"<strong>Le eccezioni che fregano:</strong> i link hanno già un colore deciso dal browser, quindi <strong>non</strong> prendono il <code>color</code> del genitore. I campi dei form (<code>button</code>, <code>input</code>, <code>select</code>) non prendono il font. Si sistemano con <code>color: inherit</code> e <code>font-family: inherit</code>." (L)</p></aside>
+<p>Il laboratorio "Metti le proprietà sulla card" parte da questo CSS (stato iniziale, L):</p>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">.card {</span><span class="ln">  color: #ffd23f;</span><span class="ln">  font-family: Georgia, serif;</span><span class="ln">  border: 3px solid #00e366;</span><span class="ln">}</span></code></pre></figure>
+<p>"Passano ai figli: <strong>color, font-family</strong>. Restano sulla card: <strong>border</strong>. Guarda il <strong>link</strong> e il <strong>bottone</strong>: restano come prima." (L)</p>
+<p><em>Verificato nel browser</em> con la stessa regola: il paragrafo dentro la card diventa giallo (<code>rgb(255, 210, 63)</code>) e non ha bordo; il <strong>link</strong> resta blu (<code>rgb(0, 0, 238)</code>, il colore dei link del browser) e il <strong>bottone</strong> resta in Arial. Aggiungendo <code>a, button { color: inherit; font-family: inherit; }</code>, il link diventa giallo e il bottone in Georgia.</p>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>Ereditarietà</strong>: il passaggio automatico di alcune proprietà da un elemento ai suoi discendenti.</li><li><strong><code>inherit</code></strong>: valore che forza un elemento a prendere il valore del genitore.</li><li><strong>Stile del browser</strong> (+): gli stili che il browser applica da sé (il blu dei link, il font dei bottoni); vincono sull'ereditarietà.</li></ul>
+<hr>
+<h2 id="67-specificità-chi-vince">6.7 Specificità: chi vince?</h2>
+<p><strong>Fonti:</strong> L ("Specificità: chi vince?", Slide 08b · 7-8, sfida "Due regole, un link"); P8b 6-8.</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Quando due regole danno valori diversi alla <strong>stessa proprietà</strong> dello <strong>stesso elemento</strong>, il browser applica quella più <strong>specifica</strong>. Se sono specifiche uguali, vince quella scritta <strong>dopo</strong>. (L) Le slide: "Quando la specificità della selezione ha lo stesso peso, si è nel caso di default, dove le regole scritte dopo nel file, vincono su quelle scritte prima. La stessa cosa vale per l'ordine di inclusione di più file CSS." (P8b 7)</p></aside>
+<h3 id="come-si-calcola">Come si calcola</h3>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>Conti <strong>tre cose</strong> nel selettore e le confronti da sinistra, <strong>come un punteggio a tre cifre</strong>: <strong>ID · CLASSI · TAG</strong>. (L)</p></aside>
+<div class="table-wrap"><table><thead><tr><th>Cosa c'è nel selettore</th><th>Punti (L)</th></tr></thead><tbody><tr><td>Ogni <strong>id</strong> (<code>#menu</code>)</td><td><strong>1-0-0</strong></td></tr><tr><td>Ogni <strong>classe</strong>, <strong>attributo</strong> o <strong>pseudo-classe</strong> (<code>.voce</code>, <code>[type="email"]</code>, <code>:hover</code>)</td><td><strong>0-1-0</strong></td></tr><tr><td>Ogni <strong>tag</strong> o <strong>pseudo-elemento</strong> (<code>li</code>, <code>::before</code>)</td><td><strong>0-0-1</strong></td></tr><tr><td><code>*</code>, <code>&gt;</code>, <code>+</code>, <code>~</code>, spazio</td><td><strong>non contano</strong></td></tr></tbody></table></div>
+<p>Esempio del laboratorio: <code>.menu li a</code> vale <strong>0-1-2</strong> (una classe, due tag): "batte <code>li a</code> (0-0-2), perde contro <code>.voce.attiva</code> (0-2-0)" (L).</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"<strong>Una classe batte qualsiasi numero di tag</strong>, un id batte qualsiasi numero di classi: le colonne non si sommano tra loro. E l'ordine conta solo a parità di punteggio, anche tra file diversi: se colleghi due CSS, a parità vince quello collegato dopo." (L)</p></aside>
+<p>La slide P8b 7 mostra la stessa gerarchia in un'immagine con <strong>quattro</strong> caselle, dalla più forte alla più debole: <em>Style attribute</em> (lo stile inline), <em>ID</em>, <em>Class, pseudo-class, attribute</em>, <em>Elements</em> (i tag). È il punteggio del laboratorio con, davanti, una colonna in più per lo stile inline.</p>
+<h3 id="inline-e-important">Inline e <code>!important</code></h3>
+<div class="table-wrap"><table><thead><tr><th>Cosa</th><th>Effetto (L)</th></tr></thead><tbody><tr><td><code>style="…"</code></td><td>Lo stile <strong>inline</strong> batte qualsiasi selettore</td></tr><tr><td><code>color: red !important</code></td><td><strong>Batte tutto, anche l'inline</strong>. "Evitalo: poi per vincere serve un altro <code>!important</code>"</td></tr></tbody></table></div>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p><code>!important</code> si scrive <strong>dopo il valore, prima del punto e virgola</strong>, ed è spesso il segno che un CSS sta sfuggendo di mano: ogni <code>!important</code> costringe a scriverne altri. Lo ritroverai nel capitolo 15 tra i difetti tipici del CSS generato dall'AI (le regole della skill del 12/11 dicono "mai !important").</p></aside>
+<h3 id="la-sfida-due-regole-un-link">La sfida "Due regole, un link"</h3>
+<p>Il laboratorio propone un link dentro un menu e sei coppie di regole: la regola A (rossa) è scritta prima, la B (blu) dopo. Ecco l'HTML (L):</p>
+<figure class="code numbered"><figcaption><span>HTML</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&lt;<span class="t-kw">nav</span> id=&quot;menu&quot; class=&quot;menu&quot;&gt;</span><span class="ln">  &lt;<span class="t-kw">ul</span>&gt;</span><span class="ln">    &lt;<span class="t-kw">li</span> class=&quot;voce&quot;&gt;</span><span class="ln">      &lt;<span class="t-kw">a</span> id=&quot;chi&quot; class=&quot;link attivo&quot; href=&quot;/chi-siamo&quot;&gt;Chi siamo&lt;/<span class="t-kw">a</span>&gt;</span><span class="ln">    &lt;/<span class="t-kw">li</span>&gt;</span><span class="ln">  &lt;/<span class="t-kw">ul</span>&gt;</span><span class="ln">&lt;/<span class="t-kw">nav</span>&gt;</span></code></pre></figure>
+<p>I risultati, <strong>verificati nel browser</strong> applicando davvero le due regole:</p>
+<div class="table-wrap"><table><thead><tr><th>Regola A (rossa, prima)</th><th>Regola B (blu, dopo)</th><th>Punteggi</th><th>Colore del link</th><th>Perché</th></tr></thead><tbody><tr><td><code>a</code></td><td><code>.link</code></td><td>0-0-1 contro 0-1-0</td><td><strong>Blu</strong></td><td>Prima colonna diversa: classi (L)</td></tr><tr><td><code>.link</code></td><td><code>.attivo</code></td><td>0-1-0 contro 0-1-0</td><td><strong>Blu</strong></td><td>Pari: vince la scritta dopo</td></tr><tr><td><code>.menu a</code></td><td><code>.link</code></td><td>0-1-1 contro 0-1-0</td><td><strong>Rosso</strong></td><td>Classi pari, poi un tag in più</td></tr><tr><td><code>nav ul li a</code></td><td><code>.attivo</code></td><td>0-0-4 contro 0-1-0</td><td><strong>Blu</strong></td><td>Una classe batte 4 tag</td></tr><tr><td><code>#chi</code></td><td><code>.menu .voce .link.attivo</code></td><td>1-0-0 contro 0-4-0</td><td><strong>Rosso</strong></td><td>Un id batte 4 classi</td></tr><tr><td><code>[href^="/chi"]</code></td><td><code>.link</code></td><td>0-1-0 contro 0-1-0</td><td><strong>Blu</strong></td><td>Un attributo pesa come una classe: pari, vince la dopo</td></tr></tbody></table></div>
+<p>Nello stato iniziale il laboratorio mostra la prima coppia: "Il link è <strong>blu</strong>: vince B. Si confronta da sinistra: la prima colonna diversa è <strong>classi</strong> (0 contro 1). 0-0-1 contro 0-1-0." (L)</p>
+<h3 id="per-approfondire">Per approfondire</h3>
+<p>Le slide e il laboratorio consigliano due letture (P8b 8; L): <strong>Poker &amp; CSS</strong> (la specificità spiegata con le mani di poker, "Leggero") e la guida di <strong>Smashing Magazine</strong> sulla specificità ("la guida completa. Impegnativa").</p>
+<p><strong>Definizioni</strong></p>
+<ul><li><strong>Specificità</strong>: il "peso" di un selettore, che decide quale regola vince a parità di proprietà ed elemento.</li><li><strong>Punteggio ID-CLASSI-TAG</strong>: il modo di calcolarla, confrontando le colonne da sinistra.</li><li><strong><code>!important</code></strong>: rende una dichiarazione vincente su tutto; da evitare.</li><li><strong>Cascata</strong> (+): l'insieme di regole (specificità e ordine) con cui il CSS decide chi vince: è il <em>Cascading</em> di CSS.</li></ul>
+<hr>
+<h2 id="68-le-regole-barrate-nellinspector">6.8 Le regole barrate nell'inspector</h2>
+<p><strong>Fonti:</strong> L ("Problemi comuni"); A.</p>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p>"Seleziona l'elemento con l'inspector: nel pannello Styles vedi tutte le regole che lo riguardano, <strong>dalla più specifica in alto</strong>. Quelle <strong>barrate</strong> hanno perso." (L)</p></aside>
+<p>Come leggere il pannello Styles quando una regola non funziona:</p>
+<div class="table-wrap"><table><thead><tr><th>Cosa vedi</th><th>Cosa vuol dire (L)</th><th>Cosa fare (L)</th></tr></thead><tbody><tr><td>La tua regola c'è ma è <strong>barrata</strong></td><td>Un'altra regola più specifica (o uguale ma scritta dopo) dà un valore diverso alla stessa proprietà</td><td>Guarda quale vince, più in alto; rendi il tuo selettore più specifico, per esempio aggiungendo il genitore (<code>.card .titolo</code> invece di <code>.titolo</code>). <strong>Non usare <code>!important</code> per scorciatoia</strong></td></tr><tr><td>La tua regola <strong>non compare</strong> proprio</td><td>Il selettore non prende l'elemento</td><td>Controlla gli spazi (<code>div.card</code> ≠ <code>div .card</code>), le maiuscole e i trattini del nome della classe</td></tr><tr><td><code>:nth-child</code> prende l'elemento sbagliato</td><td>Conta tutti i fratelli</td><td>Guarda l'albero: sposta il numero di uno, oppure usa <code>:nth-of-type</code></td></tr><tr><td><code>::before</code>/<code>::after</code> non si vede</td><td>Manca <code>content</code>; <code>content</code> vuoto senza misura; su <code>img</code>/<code>input</code> non funziona</td><td>Vedi la sezione 6.5</td></tr><tr><td><code>:hover</code> funziona sull'elemento sbagliato</td><td><code>.card:hover h3</code> ≠ <code>.card h3:hover</code></td><td>Leggi da destra</td></tr><tr><td>Il link non prende il colore del genitore</td><td>Il colore del browser vince sull'ereditarietà</td><td>Colore suo o <code>color: inherit</code></td></tr><tr><td>Due file CSS, uno non "vince" mai</td><td>A parità vince il file collegato dopo</td><td>Controlla l'ordine dei <code>&lt;link&gt;</code></td></tr></tbody></table></div>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Nel pannello Styles, accanto a ogni regola, c'è il nome del file e la riga: cliccandolo vai direttamente al punto del CSS. Le proprietà <strong>ereditate</strong> compaiono più in basso, in sezioni intitolate "Inherited from…" seguite dal genitore da cui arrivano.</p></aside>
+<hr>
+<h2 id="69-errori-comuni">6.9 Errori comuni</h2>
+<div class="table-wrap"><table><thead><tr><th>Errore</th><th>Esempio</th><th>Correzione</th></tr></thead><tbody><tr><td>Spazio di troppo o mancante</td><td><code>div .card</code> al posto di <code>div.card</code></td><td>Leggi da destra: chi viene selezionato?</td></tr><tr><td><code>nth-child</code> contato male</td><td><code>p:nth-child(1)</code> con un titolo davanti: non prende niente</td><td><code>p:nth-of-type(1)</code></td></tr><tr><td><code>::before</code> senza <code>content</code></td><td><code>.x::before { color: red; }</code></td><td><code>content: "…"</code> (anche vuoto, con una misura)</td></tr><tr><td>Un solo <code>:</code> per gli pseudo-elementi nel codice moderno</td><td><code>p:first-letter</code></td><td>Funziona, ma la scrittura del corso è <code>::</code></td></tr><tr><td>Aspettarsi che il bordo si erediti</td><td>Bordo sulla card, nessun bordo sui figli</td><td>È giusto così: le proprietà della scatola non si ereditano</td></tr><tr><td>Link che non cambiano colore</td><td><code>.card { color: white; }</code> e i link restano blu</td><td><code>.card a { color: inherit; }</code></td></tr><tr><td><code>!important</code> per "vincere"</td><td><code>color: red !important</code></td><td>Un selettore più specifico</td></tr><tr><td>Pensare che 11 classi battano un id</td><td><code>.a.b.c…</code> contro <code>#x</code></td><td>Le colonne non si sommano: l'id vince sempre</td></tr></tbody></table></div>
+<hr>
+<h2 id="610-esercizi">6.10 Esercizi</h2>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p>Il laboratorio non ha esercizi con soluzione e la lezione non ha dispensa: <strong>tutti gli esercizi di questo capitolo sono stati scritti per il manuale</strong>, usando gli esempi del laboratorio. Le soluzioni sono state verificate nel browser.</p></aside>
+<h3 id="esercizio-1-cosa-prende-aggiunto">Esercizio 1 · Cosa prende? (aggiunto)</h3>
+<p>Con l'HTML del laboratorio (sezione 6.1), quanti e quali elementi prendono questi selettori?</p>
+<ol><li><code>.card h3 + p</code></li><li><code>.box p</code></li><li><code>form input</code></li><li><code>li:last-child</code></li><li><code>.card &gt; *</code></li></ol>
+<details>
+<summary>Soluzione commentata</summary>
+<ol><li><strong>1</strong>: il <code>p.importante</code> della card, che viene subito dopo l'<code>h3</code>, allo stesso livello.</li><li><strong>1</strong>: il "Paragrafo nel box".</li><li><strong>2</strong>: i due campi del form.</li><li><strong>1</strong>: il <code>li</code> "Quattro".</li><li><strong>4</strong>: i figli diretti della card: <code>h3</code>, i due <code>p</code>, il <code>div.box</code> (non il <code>p</code> dentro il box, né il link, che sono nipoti).</li></ol>
+<p><em>Verificato nel browser.</em></p>
+</details>
+<h3 id="esercizio-2-scrivi-il-selettore-aggiunto">Esercizio 2 · Scrivi il selettore (aggiunto)</h3>
+<p>Scrivi un selettore per:</p>
+<ol><li>tutti i link che portano a un PDF;</li><li>i link che si aprono in una nuova scheda (hanno l'attributo <code>target</code>);</li><li>i paragrafi di una <code>.card</code> che hanno anche la classe <code>nota</code>, ma solo se sono figli diretti;</li><li>ogni secondo <code>li</code> di una lista <code>.menu</code> (2°, 4°, 6°…);</li><li>il primo paragrafo dopo un <code>h2</code>, allo stesso livello.</li></ol>
+<details>
+<summary>Soluzione commentata</summary>
+<ol><li><code>a[href$=".pdf"]</code>: l'indirizzo <strong>finisce</strong> con <code>.pdf</code>.</li><li><code>a[target]</code>: basta che l'attributo ci sia.</li><li><code>.card &gt; p.nota</code>: <code>&gt;</code> per i figli diretti, <code>p.nota</code> attaccati per "un p che è anche nota".</li><li><code>.menu li:nth-child(even)</code> (oppure <code>2n</code>).</li><li><code>h2 + p</code>.</li></ol>
+</details>
+<h3 id="esercizio-3-righe-a-zebra-aggiunto">Esercizio 3 · Righe a zebra (aggiunto)</h3>
+<p>Colora di grigio chiaro una riga sì e una no di una tabella (le righe sono <code>tr</code>), a partire dalla seconda, e cambia lo sfondo della riga sotto il mouse in giallo chiaro.</p>
+<details>
+<summary>Soluzione commentata</summary>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">tr:nth-child(even) {</span><span class="ln">    background-color: #f2f2f2;</span><span class="ln">}</span><span class="ln"> </span><span class="ln">tr:hover {</span><span class="ln">    background-color: lightyellow;</span><span class="ln">}</span></code></pre></figure>
+<ul><li><strong>righe 1-3</strong>: le righe pari (2ª, 4ª…), "a zebra".</li><li><strong>righe 5-7</strong>: la riga sotto il mouse. Vince sulle pari anche se hanno la stessa specificità? <code>tr:nth-child(even)</code> vale 0-1-1, <code>tr:hover</code> vale 0-1-1: <strong>pari</strong>, e <code>:hover</code> è scritta <strong>dopo</strong>, quindi vince. Se le scrivessi in ordine inverso, le righe pari non cambierebbero colore al passaggio del mouse.</li></ul>
+</details>
+<h3 id="esercizio-4-il-prezzo-con-leuro-aggiunto">Esercizio 4 · Il prezzo con l'euro (aggiunto)</h3>
+<p>Senza modificare l'HTML <code>&lt;span class="prezzo"&gt;12&lt;/span&gt;</code>, fai comparire <code>€ 12</code> e, dopo il numero, la scritta ",00".</p>
+<details>
+<summary>Soluzione commentata</summary>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">.prezzo::before {</span><span class="ln">    content: &quot;€ &quot;;</span><span class="ln">}</span><span class="ln"> </span><span class="ln">.prezzo::after {</span><span class="ln">    content: &quot;,00&quot;;</span><span class="ln">}</span></code></pre></figure>
+<p><code>::before</code> aggiunge "€ " prima del contenuto, <code>::after</code> aggiunge ",00" dopo. Lo spazio dopo "€" è dentro le virgolette.</p>
+</details>
+<h3 id="esercizio-5-specificità-aggiunto">Esercizio 5 · Specificità (aggiunto)</h3>
+<p>Calcola la specificità di ogni selettore e ordinali dal più forte al più debole:</p>
+<p><code>#header .menu a</code> · <code>.menu a:hover</code> · <code>nav ul li a</code> · <code>a</code> · <code>.menu .link</code> · <code>#header a</code></p>
+<details>
+<summary>Soluzione commentata</summary>
+<div class="table-wrap"><table><thead><tr><th>Selettore</th><th>ID-CLASSI-TAG</th></tr></thead><tbody><tr><td><code>#header .menu a</code></td><td>1-1-1</td></tr><tr><td><code>#header a</code></td><td>1-0-1</td></tr><tr><td><code>.menu a:hover</code></td><td>0-2-1 (<code>.menu</code> + <code>:hover</code>)</td></tr><tr><td><code>.menu .link</code></td><td>0-2-0</td></tr><tr><td><code>nav ul li a</code></td><td>0-0-4</td></tr><tr><td><code>a</code></td><td>0-0-1</td></tr></tbody></table></div>
+<p>Ordine: <code>#header .menu a</code> &gt; <code>#header a</code> &gt; <code>.menu a:hover</code> &gt; <code>.menu .link</code> &gt; <code>nav ul li a</code> &gt; <code>a</code>. Gli id vincono su tutto; tra i due con l'id decide la colonna delle classi; tra <code>.menu a:hover</code> e <code>.menu .link</code> le classi sono pari (2) e decide il tag in più.</p>
+</details>
+<h3 id="esercizio-6-chi-vince-aggiunto">Esercizio 6 · Chi vince? (aggiunto)</h3>
+<p>Di che colore è il link?</p>
+<figure class="code "><figcaption><span>HTML</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">&lt;<span class="t-kw">div</span> class=&quot;card&quot;&gt;&lt;<span class="t-kw">a</span> class=&quot;link&quot; href=&quot;#&quot;&gt;Leggi&lt;/<span class="t-kw">a</span>&gt;&lt;/<span class="t-kw">div</span>&gt;</span></code></pre></figure>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">.card .link { color: green; }</span><span class="ln">a.link { color: orange; }</span><span class="ln">.card a { color: purple; }</span></code></pre></figure>
+<details>
+<summary>Soluzione commentata</summary>
+<p><strong>Verde.</strong> Punteggi: <code>.card .link</code> 0-2-0, <code>a.link</code> 0-1-1, <code>.card a</code> 0-1-1. Il primo ha due classi: vince, anche se è scritto per primo. Tra gli altri due, pari (0-1-1), vincerebbe <code>.card a</code> (scritto dopo), ma perdono entrambi contro 0-2-0. <em>Verificato nel browser.</em></p>
+</details>
+<h3 id="esercizio-7-il-footer-chiaro-aggiunto">Esercizio 7 · Il footer chiaro (aggiunto)</h3>
+<p>Hai <code>footer { color: white; font-family: Georgia, serif; }</code>, ma i link e il bottone del footer non diventano bianchi e in Georgia. Perché? Correggi senza ripetere i valori.</p>
+<details>
+<summary>Soluzione commentata</summary>
+<p>I link hanno un colore dato dal browser e i bottoni un font dato dal browser: questi stili vincono sull'ereditarietà (L).</p>
+<figure class="code numbered"><figcaption><span>CSS</span><button type="button" class="copy" aria-label="Copia il codice">Copia</button></figcaption><pre><code><span class="ln">footer a,</span><span class="ln">footer button {</span><span class="ln">    color: inherit;</span><span class="ln">    font-family: inherit;</span><span class="ln">}</span></code></pre></figure>
+<p>Un selettore di gruppo (virgola) per due elementi, e <code>inherit</code> per prendere i valori del <code>footer</code> senza riscriverli: se un giorno cambi il colore del footer, cambiano anche link e bottone.</p>
+</details>
+<hr>
+<h2 id="611-domande-di-verifica">6.11 Domande di verifica</h2>
+<ol><li>Che differenza c'è tra <code>.card p</code> e <code>.card &gt; p</code>?</li><li>Che differenza c'è tra <code>.card + p</code> e <code>.card ~ p</code>?</li><li>Cosa prende <code>div.card</code>? E <code>div .card</code>?</li><li>Cosa vogliono dire <code>^=</code>, <code>$=</code>, <code>*=</code> in un selettore di attributo?</li><li>Quante volte si scrivono i due punti per una pseudo-classe e per uno pseudo-elemento?</li><li>Con un titolo <code>h4</code> prima di otto paragrafi, cosa prende <code>p:nth-child(1)</code>? E <code>p:nth-of-type(1)</code>?</li><li>Cosa prende <code>li:nth-child(-n+3)</code>?</li><li>Cosa serve sempre per far comparire un <code>::before</code>?</li><li>Quali proprietà si ereditano e quali no? Fai due esempi per gruppo.</li><li>Perché i link non prendono il colore del genitore?</li><li>Qual è la specificità di <code>.menu li a</code>? Chi vince tra lei e <code>.voce.attiva</code>?</li><li>Due regole hanno la stessa specificità: quale vince?</li><li>Perché <code>!important</code> va evitato?</li><li>Nell'inspector, cosa vuol dire una regola barrata?</li></ol>
+<details>
+<summary>Risposte</summary>
+<ol><li><code>.card p</code> prende tutti i paragrafi dentro la card, a qualsiasi profondità; <code>.card &gt; p</code> solo i figli diretti.</li><li><code>+</code> prende solo il primo fratello subito dopo; <code>~</code> tutti i fratelli che vengono dopo.</li><li>Un <code>div</code> con classe card / un elemento con classe card dentro un <code>div</code>.</li><li>Inizia con, finisce con, contiene.</li><li>Uno (<code>:hover</code>) per le pseudo-classi, due (<code>::before</code>) per gli pseudo-elementi.</li><li>Niente (il figlio 1 è l'<code>h4</code>); il primo paragrafo.</li><li>I primi tre <code>li</code>.</li><li>La proprietà <code>content</code> (anche vuota, ma allora con una misura).</li><li>Si ereditano le proprietà del testo (<code>color</code>, <code>font-family</code>, <code>line-height</code>…); non si ereditano quelle della scatola (<code>border</code>, <code>margin</code>, <code>padding</code>, <code>background</code>…).</li><li>Perché il browser dà già ai link un suo colore, che vince sull'ereditarietà; si usa <code>color: inherit</code>.</li><li>0-1-2; vince <code>.voce.attiva</code> (0-2-0), perché ha più classi.</li><li>Quella scritta dopo (anche tra file diversi: quello collegato dopo).</li><li>Perché batte tutto, e per vincere su di lei serve un altro <code>!important</code>: il CSS diventa ingestibile.</li><li>Che la regola arriva all'elemento, ma ha perso contro un'altra (più specifica o scritta dopo).</li></ol>
+</details>
+<hr>
+<h2 id="612-riepilogo">6.12 Riepilogo</h2>
+<ul><li><strong>Combinare</strong>: <code>*</code>, gruppo <code>a, b</code>, composto <code>p.importante</code> / <code>.a.b</code>; combinatori: spazio (discendenti), <code>&gt;</code> (figli diretti), <code>+</code> (fratello subito dopo), <code>~</code> (fratelli dopo). <code>div.card</code> ≠ <code>div .card</code>.</li><li><strong>Attributi</strong>: <code>[attr]</code>, <code>=</code>, <code>^=</code> (inizia), <code>$=</code> (finisce), <code>*=</code> (contiene), <code>~=</code> (una parola dell'elenco).</li><li><strong>Pseudo-classi</strong> (<code>:</code>): stato (<code>:hover</code>, <code>:focus</code>, <code>:active</code>, <code>:visited</code>) e posizione (<code>:first-child</code>, <code>:last-child</code>, <code>:nth-child(n | odd | even | an+b)</code>, <code>:nth-of-type()</code>). <code>nth-child</code> conta <strong>tutti</strong> i fratelli.</li><li><strong>Pseudo-elementi</strong> (<code>::</code>): <code>::before</code>, <code>::after</code> (con <code>content</code>), <code>::first-letter</code>, <code>::placeholder</code>, <code>::selection</code>.</li><li><strong>Ereditarietà</strong>: il testo sì, la scatola no; <code>inherit</code>. Link e campi dei form fanno eccezione.</li><li><strong>Specificità</strong>: ID-CLASSI-TAG da sinistra; a parità vince l'ultima; inline batte i selettori; <code>!important</code> batte tutto (evitalo).</li><li><strong>Inspector</strong>: nel pannello Styles le regole perdenti sono barrate; leggi chi vince e perché.</li></ul>
+<hr>
+<h2 id="ripasso-a-colpo-docchio">Ripasso a colpo d'occhio</h2>
+<p>Tra i materiali della lezione del 27/10 c'è anche la pagina <strong>"Selettori e specificità, a colpo d'occhio"</strong> (<strong>C</strong> nelle sigle): un ripasso interattivo della lezione, ambientato nel <strong>bar di Pinco Pallo</strong>. Ogni sezione spiega un'idea in una o due frasi e chiede una <strong>prova</strong> (un pulsante, un cursore, un clic sul disegno); ogni prova vale un timbro sulla "Tessera del bar di Pinco Pallo". Alla fine c'è un esempio completo da far avanzare con "Passo avanti" e un riepilogo in poche mosse.</p>
+<aside class="box box-approfondimento"><div class="box-label"><span aria-hidden="true">🔎</span> Approfondimento</div><p><em>Come leggere questo ripasso.</em> Il testo estratto della pagina mostra lo <strong>stato iniziale</strong>: i risultati delle prove e il codice degli esempi "Tutto insieme" compaiono solo usando la pagina (sono negli script, file <code>.scripts.txt</code>) e qui non li riporto. Le frasi tra virgolette sono copiate dal testo della pagina; il rimando tra parentesi dice dove l'argomento è spiegato per intero in questo manuale.</p></aside>
+<aside class="box box-corso"><div class="box-label"><span aria-hidden="true">📘</span> Dal corso</div><p><em>La metafora della pagina.</em> "Il CSS è il cameriere del bar di Pinco Pallo. Ogni regola è un ordine: il selettore dice a chi portarlo, le proprietà dicono che cosa portare." E: "Quello che arriva al tavolo passa anche ai piatti. E se due ordini si contraddicono, vince il più preciso."</p>
+<p>Legenda dei colori del disegno: classe e attributo, id, chi riceve l'ordine. (C)</p></aside>
+<p><strong>Le sezioni della pagina, una frase ciascuna</strong></p>
+<ul><li><strong>Mirare meglio</strong> (§6.1): "Metti insieme i pezzi: attaccati descrivono un elemento solo, separati descrivono dove si trova."</li><li><strong>Lo spazio conta</strong> (§6.2): "Senza spazio: un elemento con tutte e due le cose. Con lo spazio: un elemento dentro un altro." E: "È l'errore più frequente."</li><li><strong>Leggere il biglietto</strong> (§6.3): "Le quadre guardano un attributo: se c'è, com'è, come inizia, come finisce, che cosa contiene."</li><li><strong>Solo quando chiami</strong> (§6.4): "Una pseudo-classe (un due punti) vale solo in un momento: il mouse è sopra, ci hai cliccato."</li><li><strong>Il secondo del vassoio</strong> (§6.4): "<code>:nth-child</code> conta tutti i figli, di qualsiasi tag. <code>:nth-of-type</code> conta solo quelli del suo tag."</li><li><strong>Il cameriere aggiunge</strong> (§6.5): "Uno pseudo-elemento (due due punti) mette un pezzo che nell'HTML non c'è: <code>::before</code> all'inizio, <code>::after</code> alla fine." La prova chiede di dimenticare <code>content</code> e guardare che succede.</li><li><strong>Dal tavolo ai piatti</strong> (§6.6): "Le proprietà del testo passano ai figli. Quelle della scatola restano al tavolo."</li><li><strong>Vince l'ordine più preciso</strong> (§6.7): "si contano id, classi e tag, e si confronta da sinistra. A pari punti vince l'ordine scritto dopo."</li><li><strong>Tutto insieme: nove ordini per il tavolo 4</strong> (§6.8): "Una pagina vera, con regole che litigano." A ogni passo "l'inspector dice chi ha vinto e chi è barrato".</li></ul>
+<p><strong>Tutto in sei mosse</strong> (il riepilogo finale della pagina, C)</p>
+<ul><li><strong>Prendo</strong>: <code>p</code> · <code>.dolce</code> · <code>#tavolo-4</code> · <code>p.dolce</code> · <code>.tavolo p</code> · <code>.tavolo &gt; p</code></li><li><strong>Leggo il biglietto</strong>: <code>a[target]</code> · <code>a[href^="https"]</code> · <code>a[href$=".pdf"]</code></li><li><strong>Quando e dove</strong>: <code>.tavolo:hover</code> · <code>input:focus</code> · <code>li:nth-child(odd)</code> · <code>p:nth-of-type(2)</code></li><li><strong>Aggiungo</strong>: <code>.prezzo::before { content: "€ "; }</code></li><li><strong>Passa ai figli</strong>: <code>color</code>, <code>font-family</code>: sì; <code>border</code>, <code>background</code>: no; <code>color: inherit;</code></li><li><strong>Vince il più preciso</strong>: id – classi – tag; a pari punti l'ultima; <code>style="…"</code> e <code>!important</code>: evitali</li></ul>
+<hr>
+<h2 id="fonti-e-tracciabilità-del-capitolo">Fonti e tracciabilità del capitolo</h2>
+<ul><li><strong>C</strong> <code>2026-10-27/colpo_d_occhio__selettori-a-colpo-d-occhio.md</code> (+ <code>.scripts.txt</code>): la pagina "Selettori e specificità, a colpo d'occhio", usata solo nella sezione "Ripasso a colpo d'occhio" (stato iniziale della pagina; risultati delle prove ed esempi "Tutto insieme" non riportati).</li><li><strong>L</strong> <code>2026-10-27/laboratorio__selettori-in-pratica</code>: cheatsheet completa, laboratori "Cosa prende questo selettore?", "Chi viene contato?", "Dove finiscono ::before e ::after?", "Metti le proprietà sulla card", sfida "Due regole, un link" (stato iniziale; HTML, preset e note presi dal file <code>.scripts.txt</code> della stessa pagina), problemi comuni.</li><li><strong>P8</strong> "08 CSS - Selettori Avanzati" (slide 3-4); <strong>P8b</strong> "08b CSS - Eredtarietà e Specificità" (slide 3-8, con l'immagine della slide 7 guardata: <code>materials/_slides/_img/d44099a6fcca__…png</code>).</li><li>Nessuna dispensa per la lezione. Il gioco "Selettori Arcade" non è stato usato (escluso per regola).</li><li><strong>Verifiche:</strong> pagina di prova con l'HTML del laboratorio in un browser Chromium (conteggi, formule, duelli, ereditarietà, <code>~=</code>). Dettagli in <code>reports/manuale_log.md</code>.</li></ul>
+<nav class="chap-pager nav-ui" aria-label="Capitolo precedente e successivo"><a class="prev" href="05-css-proprieta-comuni-e-position.html" rel="prev"><small>← Capitolo precedente</small>5. Proprietà comuni e position</a><a class="next" href="07-css-flexbox.html" rel="next"><small>Capitolo successivo →</small>7. Flexbox</a><a class="home" href="index.html"><small>Torna a</small>Indice del manuale</a></nav>
+<p class="doc-meta">Pagina generata il 17/12/2026 da <code>chapters/06-css-selettori-ereditarieta-specificita.md</code>
+con <code>manual/build_html.py</code>. Il testo di riferimento è il file Markdown.</p>
+</main>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, key='manuale-tema';
+  try{var t=localStorage.getItem(key); if(t) root.setAttribute('data-theme',t);}catch(e){}
+  var temaBtn=document.getElementById('tema');
+  if(temaBtn) temaBtn.addEventListener('click',function(){
+    var dark=root.getAttribute('data-theme')==='dark' ||
+      (!root.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches);
+    var next=dark?'light':'dark'; root.setAttribute('data-theme',next);
+    try{localStorage.setItem(key,next);}catch(e){}
+  });
+  var all=document.querySelectorAll('details'), btn=document.getElementById('soluzioni');
+  if(btn) btn.addEventListener('click',function(){
+    var open=btn.getAttribute('data-open')!=='1';
+    all.forEach(function(d){d.open=open;});
+    btn.setAttribute('data-open',open?'1':'0');
+    btn.textContent=open?'Chiudi le soluzioni':'Apri le soluzioni';
+  });
+  var sel=document.getElementById('vai-capitolo');
+  if(sel) sel.addEventListener('change',function(){ if(sel.value) location.href=sel.value; });
+  var idx=document.getElementById('indice');
+  if(idx) idx.addEventListener('click',function(){
+    document.querySelector('nav.toc').classList.toggle('open');
+  });
+  document.querySelectorAll('figure.code .copy').forEach(function(b){
+    b.addEventListener('click',function(){
+      var lines=b.closest('figure').querySelectorAll('.ln'), text=[];
+      lines.forEach(function(l){text.push(l.textContent);});
+      var done=function(){b.textContent='Copiato';setTimeout(function(){b.textContent='Copia';},1400);};
+      var pick=function(){  /* copia non permessa: seleziona il codice, poi Ctrl+C / Cmd+C */
+        try{var r=document.createRange();r.selectNodeContents(b.closest('figure').querySelector('pre')||b.closest('figure'));
+          var s=window.getSelection();s.removeAllRanges();s.addRange(r);
+          b.textContent='Selezionato: premi Ctrl+C';setTimeout(function(){b.textContent='Copia';},2500);}catch(e){}
+      };
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        try{navigator.clipboard.writeText(text.join('\n')).then(done,pick);}catch(e){pick();}
+      }else{pick();}
+    });
+  });
+  var links={}, heads=document.querySelectorAll('main h2[id]');
+  document.querySelectorAll('nav.toc a').forEach(function(a){links[a.getAttribute('href').slice(1)]=a;});
+  if('IntersectionObserver' in window){
+    var obs=new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){
+          Object.keys(links).forEach(function(k){links[k].classList.remove('active');});
+          var a=links[e.target.id]; if(a) a.classList.add('active');
+        }
+      });
+    },{rootMargin:'0px 0px -75% 0px'});
+    heads.forEach(function(h){obs.observe(h);});
+  }
+})();
+</script>
+</body>
+</html>
