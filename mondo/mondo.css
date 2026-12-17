@@ -178,3 +178,5 @@ kbd{font:600 .8em var(--testo);border:1px solid currentColor;border-radius:4px;p
 @media (prefers-reduced-motion:reduce){#splash .faro i::after{display:none}#splash .faro i::before{animation:none;transform:rotate(-3deg)}#splash,#splash *{transition:none}}
 @media (max-height:520px){#splash .centro{top:9vh}#splash .faro{width:48px}}
 #inizio .collegamento{background:none;min-height:40px}
+/* In fondo allo schermo se c'è posto, altrimenti si scorre: con flex-end il titolo uscirebbe in alto, irraggiungibile */
+#inizio[data-vista=principale]{justify-content:flex-start}#inizio[data-vista=principale] h1{margin-top:auto}
