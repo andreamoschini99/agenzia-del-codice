@@ -122,7 +122,11 @@ function creaScene({ io, citta, calmo, suona, stanza, curato, partenza, dietroEr
       { dura: 8, testo: FESTA[1], vista: volo([30, 34, 92], [-20, 58, 128], [0, 14, 0], [0, 16, -6]), centro: () => [0, 0, 20], entra() { s.fuoco = 0; }, ogni: fuochi }
     ], poi, true, 21.8); // i fuochi si vedono meglio di notte
   }
+  // ---------- I titoli di coda: un giro lento sopra l'isola, finché non si chiudono (titoli.js) ----------
+  function titoli() {
+    avvia([{ dura: 1e9, centro: () => [10, 0, 0], entra() { box.hidden = true; suona('record'); }, vista: (k, t) => { const a = rad(140) + (calmo ? 0 : t * .03); return { occhio: [8 + Math.sin(a) * 96, 34, Math.cos(a) * 88], mira: [4, 6, 0] }; } }], null, false, 19.2);
+  }
   document.getElementById('cinema-salta').onclick = () => chiudi();
   box.addEventListener('click', (e) => { if (s?.tocco && e.target.id !== 'cinema-salta') avanti(); });
-  return { get attiva() { return !!s; }, get tocco() { return !!s?.tocco; }, avanti, salta: () => chiudi(), passo, vista, centro, disegna, aggiornaCase, spento, arrivo, rinascita, parte, festa, puntoDiVista, PARTI, get ora() { return s?.ora ?? null; }, get scritte() { return scritte; }, get festeggia() { return festeggia; } };
+  return { get attiva() { return !!s; }, get tocco() { return !!s?.tocco; }, avanti, salta: () => chiudi(), passo, vista, centro, disegna, aggiornaCase, spento, arrivo, rinascita, parte, festa, titoli, puntoDiVista, PARTI, get ora() { return s?.ora ?? null; }, get scritte() { return scritte; }, get festeggia() { return festeggia; } };
 }

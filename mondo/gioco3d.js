@@ -1,5 +1,5 @@
 // Il mondo: personaggio, telecamera, comandi, abitanti, mappa, e il legame con il caso (motore.js).
-(() => {
+(async () => {
   const el = (id) => document.getElementById(id);
   const tela = el('mondo'), ADA = CASI.find((c) => c.id === 'menu-fantasma');
   ripulisci();
@@ -9,8 +9,9 @@
   let giraEroe = 0;
   const calmo = matchMedia('(prefers-reduced-motion:reduce)').matches;
   let grafica, citta; const sceltaGrafica = () => leggi(CHIAVE + ':grafica')?.livello; // vuota: il gioco sceglie da solo, e scende se il dispositivo fatica
-  try { grafica = new Grafica(tela, sceltaGrafica() || (matchMedia('(pointer:coarse)').matches ? 'media' : 'alta')); citta = costruisciCitta(grafica); } catch (e) {
-    console.error(e);
+  el('inizio').inert = true; splash.passo(55, 'Accendo il faro…'); await splash.respiro();
+  try { grafica = new Grafica(tela, sceltaGrafica() || (matchMedia('(pointer:coarse)').matches ? 'media' : 'alta')); splash.passo(70, 'Costruisco l\'isola…'); await splash.respiro(); citta = costruisciCitta(grafica); splash.passo(88, 'Sveglio gli abitanti…'); await splash.respiro(); } catch (e) {
+    console.error(e); splash.togli();
     el('inizio').dataset.senza = 'si'; el('inizio').classList.add('niente3d'); creaConMenu(() => {}).pronto();
     el('inizio-corpo').insertAdjacentHTML('beforebegin', '<p>Questo browser non riesce a mostrare il mondo 3D. La stessa storia si gioca nella versione senza 3D.</p>');
     return;
@@ -77,12 +78,14 @@
     document.title = 'Agenzia del Codice';
     pannello.scrollTop = 0;
   }
+  let coda = false; // finita la storia, chiusa l'ultima lettera, partono i titoli di coda
+  const titoli = () => { coda = false; scene.titoli(); mostraTitoli({ giocatore: true, fine: () => { scene.salta(); tela.focus(); } }); };
   // Fine di un livello: il palazzo rinasce, le stelle si accendono, poi si legge la soluzione
   function rinasce(c, voto, nuovo) {
-    const leggi2 = () => { attiva(c); if (nuovo) esulta(c); apri('soluzione'); }, tutto = nuovo && !frontiera() && salvati._festa !== ULTIMO;
+    const leggi2 = () => { attiva(c); if (nuovo) esulta(c); apri('soluzione'); coda = tutto; }, tutto = nuovo && !frontiera() && salvati._festa !== ULTIMO;
     scene.rinascita(c, voto, nuovo, () => { if (!tutto) return leggi2(); salvati._festa = ULTIMO; salva(); scene.festa(leggi2); }); chiudi();
   }
-  pannello.addEventListener('close', () => { suono.suona('chiudi'); ripulisci(); salva(); attiva(attuale()); mostraScadenze(); tela.focus(); });
+  pannello.addEventListener('close', () => { suono.suona('chiudi'); ripulisci(); salva(); attiva(attuale()); mostraScadenze(); tela.focus(); if (coda) titoli(); });
   el('chiudi-pannello').onclick = chiudi;
   el('apri-taccuino').onclick = () => {
     if (partita) return avvisa('Prima finisci il minigioco, o esci.');
@@ -678,6 +681,7 @@
     personaVicina: () => presenti().map(dove).sort((a, b) => Math.hypot(a.x - io.x, a.z - io.z) - Math.hypot(b.x - io.x, b.z - io.z))[0],
     vicinoA: (c, id) => { const p = postiDi.get(c)[id]; return Math.hypot(p.x - io.x, p.z - io.z) < 4.5; } });
   menu = creaConMenu(entra); menu.pronto();
+  splash.passo(95); await splash.respiro(); disegna(0); splash.via(); // il primo disegno è il più lento: si fa a schermo ancora coperto
   // trascinando lo sfondo si gira il personaggio che si sta creando
   let presa = null; const sfondo = el('inizio');
   sfondo.addEventListener('pointerdown', (e) => { if (bozza && !e.target.closest('#inizio-corpo')) { presa = e.clientX; sfondo.setPointerCapture(e.pointerId); } });

@@ -240,23 +240,24 @@ function costruisciCitta(grafica) {
       for (const e of [-.75, .75]) { const [a, , b] = f.gira(px, pz, r.gira)(e, 0, 0); f.scatola(a, y, b, .07, 1.15, .4, '#4a4d5c', r); } }
     f.casa = prima;
   }
+  // Due superfici non stanno mai alla stessa altezza, nemmeno se una copre l'altra: quando il tetto è rotto si vedono tutte e due, e sfarfallano
   for (const [chiave, [x, z, gradi]] of Object.entries(PALAZZI).sort(([a], [b]) => (a > 0 ? a : 99) - (b > 0 ? b : 99))) {
     const n = Number(chiave), y = quota(x, z), h = altezza(n), r = { gira: rad(gradi) };
     f.casa = verde.casa = n + 1; let tinta = '#8d857e';
     const js = (n >= 16 && n <= 29) || n > 31, css = n >= 4 && n <= 12, ai = [13, 14, 15, 30, 31].includes(n);
     if (js) {
       const c = ['#b8604a', '#7f86a8', '#c99b6b', '#8a6f8f', '#5f8a94', '#a6545c', '#9aa0b5'][n % 7], w = 11, d = 10; tinta = c; misure(n + 1, y, y + h);
-      con(n % 3 ? MATERIA.mattoni : MATERIA.intonaco, () => f.scatola(x, y - 2, z, w, h + 2, d, c, r)); con(MATERIA.pietra, () => f.scatola(x, y, z, w + .3, 4.4, d + .3, '#6a6474', r));
-      con(MATERIA.pietra, () => { f.scatola(x, y + 4.4, z, w + .6, .22, d + .6, '#d8cdbf', r); f.scatola(x, y + h - .3, z, w + .3, .3, d + .3, '#cbbfb2', r); f.scatola(x, y + h, z, w + .8, .28, d + .8, '#e3d8cb', r);
-        for (const [a, b, e, g1] of [[0, d / 2 + .1, w + .5, .25], [0, -d / 2 - .1, w + .5, .25], [w / 2 + .1, 0, .25, d + .5], [-w / 2 - .1, 0, .25, d + .5]]) { const [p, , q] = f.gira(x, z, rad(gradi))(a, 0, b); f.scatola(p, y + h + .28, q, e, .55, g1, '#d8cdbf', r); } });
-      con(MATERIA.metallo, () => { for (const [a, b] of [[3.6, -2.6], [2.1, -3]]) { f.scatola(x + a, y + h + .28, z + b, 1.1, .8, .9, '#aab0bd'); f.tondo(x + a, y + h + 1.08, z + b, .34, .34, .06, '#3b4257', { lati: 10 }); } });
-      f.scatola(x, y + h + .2, z, w * .5, 2.4, d * .45, c, r); f.scatola(x, y + h + 2.6, z, w * .5 + .4, .2, d * .45 + .4, '#cbbfb2', r);
-      con(MATERIA.legno, () => { f.tondo(x + 3.4, y + h + .9, z + 2.4, 1, 1, 1.7, '#8a6248', { lati: 14 }); for (const [a, b] of [[.6, .6], [-.6, .6], [.6, -.6], [-.6, -.6]]) f.scatola(x + 3.4 + a, y + h + .2, z + 2.4 + b, .14, .8, .14, '#4a372c'); }); con(MATERIA.metallo, () => f.tondo(x + 3.4, y + h + 2.6, z + 2.4, 1.2, 0, .8, '#5c4438', { lati: 14 }));
+      con(n % 3 ? MATERIA.mattoni : MATERIA.intonaco, () => f.scatola(x, y - 2, z, w, h + 1.9, d, c, r)); con(MATERIA.pietra, () => f.scatola(x, y, z, w + .3, 4.35, d + .3, '#6a6474', r));
+      con(MATERIA.pietra, () => { f.scatola(x, y + 4.4, z, w + .6, .22, d + .6, '#d8cdbf', r); f.scatola(x, y + h - .3, z, w + .3, .25, d + .3, '#cbbfb2', r); f.scatola(x, y + h, z, w + .8, .28, d + .8, '#e3d8cb', r);
+        for (const [a, b, e, g1] of [[0, d / 2 + .1, w + .5, .25], [0, -d / 2 - .1, w + .5, .25], [w / 2 + .1, 0, .25, d + .5], [-w / 2 - .1, 0, .25, d + .5]]) { const [p, , q] = f.gira(x, z, rad(gradi))(a, 0, b); f.scatola(p, y + h + .2, q, e, .63, g1, '#d8cdbf', r); } });
+      con(MATERIA.metallo, () => { for (const [a, b] of [[3.6, -2.6], [2.1, -3]]) { f.scatola(x + a, y + h + .2, z + b, 1.1, .88, .9, '#aab0bd'); f.tondo(x + a, y + h + 1.05, z + b, .34, .34, .09, '#3b4257', { lati: 10 }); } });
+      f.scatola(x, y + h + .15, z, w * .5, 2.4, d * .45, c, r); f.scatola(x, y + h + 2.6, z, w * .5 + .4, .2, d * .45 + .4, '#cbbfb2', r);
+      con(MATERIA.legno, () => { f.tondo(x + 3.4, y + h + .9, z + 2.4, 1, 1, 1.65, '#8a6248', { lati: 14 }); for (const [a, b] of [[.6, .6], [-.6, .6], [.6, -.6], [-.6, -.6]]) f.scatola(x + 3.4 + a, y + h + .2, z + 2.4 + b, .14, .8, .14, '#4a372c'); }); con(MATERIA.metallo, () => f.tondo(x + 3.4, y + h + 2.6, z + 2.4, 1.2, 0, .8, '#5c4438', { lati: 14 }));
       f.tondo(x - 3.6, y + h + .5, z - 2, .07, .05, 4, '#3b4257', { lati: 5 }); alone(x - 3.6, y + h + 4.6, z - 2, '#ff5a4a', .5, 1.2);
       facciate(x, z, gradi, w, d, y + 5.4, y + h, n === 28 ? .75 : .38, { balconi: .34, fiori: .1 }); muro(x, z, w, d, h);
     } else if (css) {
       const c = ['#e58f7b', '#f0c36a', '#8fc0a9', '#7fa8d9', '#d88fb0', '#b7a1dc', '#f2a65a', '#9ccf7e', '#e9b9a0'][n - 4], w = 10, d = 9, k = h * .7; tinta = c; misure(n + 1, y, y + k + (n % 3 ? 3.4 : .4));
-      f.scatola(x, y - 2, z, w, k + 2, d, c, r); con(MATERIA.pietra, () => { f.scatola(x, y, z, w + .3, .9, d + .3, '#e6dccf', r); f.scatola(x, y + 4.35, z, w + .24, .2, d + .24, '#f4ece2', r); });
+      f.scatola(x, y - 2, z, w, k + 1.94, d, c, r); con(MATERIA.pietra, () => { f.scatola(x, y, z, w + .3, .9, d + .3, '#e6dccf', r); f.scatola(x, y + 4.35, z, w + .24, .2, d + .24, '#f4ece2', r); });
       if (n % 3 === 0) { f.scatola(x, y + k, z, w + .6, .5, d + .6, '#f4ece2', r); con(MATERIA.foglie, () => { for (const q of [-3.4, -1.7, 0, 1.7, 3.4]) verde.sfera(x + q, y + k + .8, z + (q % 2 ? 1 : -1), .85, '#4c8a4c', { lati: 9, anelli: 6, ruga: .2 }); }); }
       else f.tetto(x, y + k, z, w + 1.2, 3.4, d + 1.2, scegli(['#8c4a44', '#4b5f86', '#7a4f6b']), rad(gradi));
       facciate(x, z, gradi, w, d, y + 4.9, y + k, .45, { persiane: ['#3f6f63', '#4b5f86', '#7a4f6b', '#8a5a3c'][n % 4], fiori: .4 }); muro(x, z, w + .8, d + .8, k + 3);
@@ -270,7 +271,7 @@ function costruisciCitta(grafica) {
       con(MATERIA.pannelli, () => f.scatola(x, y, z, 8, 4.3, w + .1, '#b9c5da', r)); muro(x, z, w, w, k);
     } else {
       const borgo = n === 2, c = !n ? '#c98a5a' : borgo ? '#efdfc4' : n === 1 ? '#a4503f' : '#8f4b45', w = borgo ? 11 : 13, d = 10, k = borgo ? 8 : 9.5; tinta = c; misure(n + 1, y, y + k + 4);
-      con(borgo || !n ? MATERIA.intonaco : MATERIA.mattoni, () => f.scatola(x, y - 2, z, w, k + 2, d, c, r)); con(MATERIA.pietra, () => f.scatola(x, y, z, w + .3, .9, d + .3, '#a89c92', r)); f.tetto(x, y + k, z, w + 1.2, 4, d + 1.4, borgo ? '#a2503c' : '#3e4a63', rad(gradi));
+      con(borgo || !n ? MATERIA.intonaco : MATERIA.mattoni, () => f.scatola(x, y - 2, z, w, k + 1.94, d, c, r)); con(MATERIA.pietra, () => f.scatola(x, y, z, w + .3, .9, d + .3, '#a89c92', r)); f.tetto(x, y + k, z, w + 1.2, 4, d + 1.4, borgo ? '#a2503c' : '#3e4a63', rad(gradi));
       facciate(x, z, gradi, w, d, y + 5, y + k, .5, { persiane: borgo ? '#4f7a5a' : '#39465f', fiori: .4 }); muro(x, z, w + .8, d + 1, k + 3.6);
     }
     ingresso(x, z, gradi, ai ? 10.2 : css ? 9 : 10.3, y, n, ai ? '#37517a' : scegli(['#7a3b34', '#2f5d62', '#564079', '#3c5a3a']), undefined, !ai && n !== 28);
@@ -326,7 +327,7 @@ function costruisciCitta(grafica) {
 
   // ---------- L'agenzia ----------
   misure(AGENZIA, 0, 8.5); f.casa = verde.casa = AGENZIA; macerie(-95, 0, 90, 15, 10, '#8a5a62');
-  con(MATERIA.mattoni, () => f.scatola(-95, -1, 0, 10, 9, 15, '#8a5a62')); con(MATERIA.pietra, () => { f.scatola(-95, 8, 0, 10.6, .5, 15.6, '#e3d8cb'); f.scatola(-95, 0, 0, 10.3, 4, 15.3, '#6b5666'); f.scatola(-95, 4, 0, 10.6, .2, 15.6, '#d8cdbf'); }); facciate(-95, 0, 90, 15, 10, 4.9, 8.2, .6, { fiori: .5 }); muro(-95, 0, 10.3, 15.3, 9);
+  con(MATERIA.mattoni, () => f.scatola(-95, -1, 0, 10, 8.94, 15, '#8a5a62')); con(MATERIA.pietra, () => { f.scatola(-95, 8, 0, 10.6, .5, 15.6, '#e3d8cb'); f.scatola(-95, 0, 0, 10.3, 4, 15.3, '#6b5666'); f.scatola(-95, 4, 0, 10.6, .2, 15.6, '#d8cdbf'); }); facciate(-95, 0, 90, 15, 10, 4.9, 8.2, .6, { fiori: .5 }); muro(-95, 0, 10.3, 15.3, 9);
   con(MATERIA.legno, () => f.scatola(-89.8, 0, 0, .25, 2.9, 2.3, '#e0a93a')); con(MATERIA.vetro, () => { const g = f.gira(-95, 0, rad(90)); for (const z of [-4.4, 4.4]) pannello(f, g, 0, z, .8, 5.27, 3.4, 2, colore('#ffcf8c'), .4); for (const q of [-.55, .55]) pannello(f, g, 0, q, 1.3, 5.34, .8, 1.2, colore('#f7c67e'), .35); });
   f.scatola(-89.7, 3.2, 0, .25, 1.35, 11, '#1d2c45'); cartello(fisso, -89.54, 3.28, 0, 10.7, 1.2, 90, 600, 68, scritta('AGENZIA DEL CODICE', '#1d2c45', '#ffd257', 54));
   f.tondo(-95, 8.5, 0, .25, .25, 3, '#2a3142', { lati: 6 }); // lente gigante sul tetto
@@ -339,7 +340,7 @@ function costruisciCitta(grafica) {
     con(MATERIA.metallo, () => f.scatola(x, y, z, 6.2, 2.6, 2.5, MAT[i], { gira: rad(g) })); for (let k = -2.6; k <= 2.7; k += .65) { const [a, , b] = f.gira(x, z, rad(g))(k, 0, 0); f.scatola(a, y + .1, b, .12, 2.4, 2.62, '#2a3142', { gira: rad(g) }); }
     if (!y) muro(x, z, g ? 2.6 : 6.4, g ? 6.4 : 2.6, 2.7);
   }
-  con(MATERIA.mattoni, () => f.scatola(81, 0, 51, 12, 5.4, 8, '#7d7488')); f.tetto(81, 5.4, 51, 13, 1.8, 9, '#3e4a63'); muro(81, 51, 12, 8, 6); for (const x of [78, 84]) f.scatola(x, 0, 55, 3.8, 3.4, .2, '#394561');
+  con(MATERIA.mattoni, () => f.scatola(81, 0, 51, 12, 5.34, 8, '#7d7488')); f.tetto(81, 5.4, 51, 13, 1.8, 9, '#3e4a63'); muro(81, 51, 12, 8, 6); for (const x of [78, 84]) f.scatola(x, 0, 55, 3.8, 3.4, .2, '#394561');
   f.scatola(81, 4, 55.1, 8.4, 1.2, .2, '#1d2c45'); cartello(fisso, 81, 4.05, 55.22, 8.2, 1.1, 0, 480, 64, scritta('DEPOSITO NETWORK', '#1d2c45', '#ffd257', 52)); luci.push([81, 3.8, 57]);
   { // il furgone, targa 200
     const x = 76.5, z = 58.6; f.scatola(x, .55, z, 2.2, 2.3, 3.9, '#f4ead4'); f.scatola(x, .55, z + 2.7, 2.1, 1.5, 1.6, '#c8402f'); f.scatola(x, 1.35, z + 3.1, 1.9, .75, 1, '#27324c');
@@ -368,7 +369,7 @@ function costruisciCitta(grafica) {
 
   // ---------- Borgo HTML e il cantiere Elements ----------
   for (const [x, z, g, c] of [[-50, 80, 180, '#e8cfa4'], [-12, 81, 180, '#dfb695'], [-52, 50, 0, '#f0dcc0'], [-36, 48, 0, '#d9b48c']]) di(3, () => {
-    f.scatola(x, -1, z, 8, 5.4, 7, c); con(MATERIA.pietra, () => f.scatola(x, 0, z, 8.2, .7, 7.2, '#b5aaa2')); f.tetto(x, 4.4, z, 9, 3, 8, '#a2503c'); muro(x, z, 8.8, 7.8, 7); const s1 = g ? -1 : 1; con(MATERIA.legno, () => f.scatola(x, 0, z + 3.5 * s1, 1.4, 2.3, .3, '#6b4a35')); for (const q of [-2.5, 2.5]) finestra(f.gira(x, z, 0), g, q, 1.2, 3.56 * s1, 1.2, 1.4, true, '#4f7a5a'); f.scatola(x + 2.5, 6, z, .8, 2, .8, '#8d4a3b');
+    f.scatola(x, -1, z, 8, 5.34, 7, c); con(MATERIA.pietra, () => f.scatola(x, 0, z, 8.2, .7, 7.2, '#b5aaa2')); f.tetto(x, 4.4, z, 9, 3, 8, '#a2503c'); muro(x, z, 8.8, 7.8, 7); const s1 = g ? -1 : 1; con(MATERIA.legno, () => f.scatola(x, 0, z + 3.5 * s1, 1.4, 2.3, .3, '#6b4a35')); for (const q of [-2.5, 2.5]) finestra(f.gira(x, z, 0), g, q, 1.2, 3.56 * s1, 1.2, 1.4, true, '#4f7a5a'); f.scatola(x + 2.5, 6, z, .8, 2, .8, '#8d4a3b');
   });
   { // scheletro di una pagina: body, h1, p, ul vuota
     const x = -47, z = 66; for (const a of [-3.4, 3.4]) for (const b of [-1.2, 1.2]) f.tondo(x + b, 0, z + a, .1, .1, 8, '#d9a441', { lati: 6 });

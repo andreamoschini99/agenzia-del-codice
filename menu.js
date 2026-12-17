@@ -14,8 +14,9 @@ function creaMenu({ gioca, anteprima = () => {}, clic = () => {} }) {
     const n = pieni().length;
     mostra('principale', `<p>Zero, detective dell'isola, non si trova più. Restano ${ULTIMO} casi, dal più facile al più difficile, e un diario senza pagine. Tocca a te.</p>
       <div class="voci"><button type="button" id="nuovo" class="${n ? '' : 'primario'}">Nuovo gioco</button><button type="button" id="continua" class="${n ? 'primario' : ''}" ${n ? '' : 'disabled'}>Continua</button>${n ? '' : '<button type="button" id="importa">Importa una partita</button>'}</div>
+      <button type="button" class="collegamento" id="vedi-titoli">Titoli di coda</button>
       ${memoriaOk ? '' : '<p class="piccolo">Questo browser non permette di salvare: se chiudi la pagina, la partita si perde.</p>'}${senza()}`);
-    su('#nuovo', () => crea()); su('#importa', importa); su('#continua', () => posti()); legaSenza(); $(n ? '#continua' : '#nuovo').focus({ preventScroll: true });
+    su('#nuovo', () => crea()); su('#vedi-titoli', () => { radice.hidden = true; mostraTitoli({ fine: () => { radice.hidden = false; } }); }); su('#importa', importa); su('#continua', () => posti()); legaSenza(); $(n ? '#continua' : '#nuovo').focus({ preventScroll: true });
   }
 
   const quando = (t) => { if (!t) return ''; const d = new Date(t), oggi = new Date(), ieri = new Date(Date.now() - 864e5), ora = d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });

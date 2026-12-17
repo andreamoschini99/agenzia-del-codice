@@ -166,3 +166,15 @@ kbd{font:600 .8em var(--testo);border:1px solid currentColor;border-radius:4px;p
 .in-scena #hud{visibility:hidden}
 @media (prefers-reduced-motion:reduce){#cinema,#cinema *,#cinema::before,#cinema::after{animation:none!important}}
 #cinema.voto::after{height:15vh}#cinema.voto #cinema-testo{bottom:0;height:15vh;display:flex;flex-direction:column;justify-content:center}
+/* Schermata di caricamento (splash.js). Le animazioni usano solo transform e opacity: scorrono anche mentre il gioco costruisce la città */
+#splash{position:fixed;inset:0;z-index:20;overflow:hidden;background:linear-gradient(#0b1226,#1c2a52 62%,#3a3f6b);transition:opacity .8s}
+#splash.via{opacity:0;pointer-events:none}
+#splash-citta{position:absolute;left:0;bottom:0;width:100%;height:min(46vh,420px)}#splash-citta .case{fill:#0a1124}#splash-citta rect{fill:#1a2545;transition:fill .5s}#splash-citta .accesa{fill:var(--luce)}
+#splash .faro{position:absolute;right:13%;bottom:min(12vh,110px);width:min(9.5vh,86px)}#splash .faro svg{display:block;width:100%;position:relative}
+#splash .faro i{position:absolute;left:50%;top:19%;width:0;height:0}#splash .faro i::before,#splash .faro i::after{content:"";position:absolute;top:-38px;right:0;width:min(80vw,900px);height:76px;background:linear-gradient(270deg,rgb(255 226 150/.55),transparent);clip-path:polygon(100% 46%,100% 54%,0 100%,0 0);transform-origin:100% 50%;animation:fascio 7s linear infinite}#splash .faro i::after{animation-delay:-3.5s}
+@keyframes fascio{from{transform:rotateY(0) rotate(-3deg)}to{transform:rotateY(360deg) rotate(-3deg)}}
+#splash .centro{position:absolute;left:0;right:0;top:20vh;text-align:center;padding:0 24px}#splash .nome{margin:0 0 14px;font:700 clamp(2.8rem,9vw,6rem)/1 var(--titoli);color:var(--luce);text-wrap:balance}
+#splash-testo{margin:0 0 16px;font-size:1.15rem;min-height:1.6em}#splash .binario{width:min(340px,76vw);height:6px;margin:0 auto;border-radius:3px;background:rgb(255 255 255/.18);overflow:hidden}#splash-barra{height:100%;border-radius:3px;background:var(--luce);transform:scaleX(0);transform-origin:0 50%;transition:transform .45s ease-out}
+@media (prefers-reduced-motion:reduce){#splash .faro i::after{display:none}#splash .faro i::before{animation:none;transform:rotate(-3deg)}#splash,#splash *{transition:none}}
+@media (max-height:520px){#splash .centro{top:9vh}#splash .faro{width:48px}}
+#inizio .collegamento{background:none;min-height:40px}

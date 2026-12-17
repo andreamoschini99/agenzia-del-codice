@@ -41,9 +41,11 @@
 <script src="mondo/persone.js"></script>
 <script src="motore.js"></script>
 <script src="tutorial.js"></script>
+<script src="titoli.js"></script>
 <script>
 if (!posto && memoriaOk) location.replace('index.html'); // nessuna partita aperta: si sceglie nella schermata principale
-document.getElementById('chi-gioca').innerHTML = `${sicuro(eroe().nome)} <a href="index.html">Schermata principale</a> <button type="button" class="collegamento" id="rifai-tutorial">Rifai il tutorial</button>`;
+document.getElementById('chi-gioca').innerHTML = `${sicuro(eroe().nome)} <a href="index.html">Schermata principale</a> <button type="button" class="collegamento" id="rifai-tutorial">Rifai il tutorial</button> <button type="button" class="collegamento" id="vedi-titoli">Titoli di coda</button>`;
+document.getElementById('vedi-titoli').onclick = () => mostraTitoli({ giocatore: !frontiera() });
 const guida = creaTutorial(); document.getElementById('rifai-tutorial').onclick = () => { location.hash = ''; guida.ricomincia(); };
 </script>
 </body>

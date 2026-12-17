@@ -8,6 +8,13 @@
 <link rel="stylesheet" href="mondo/mondo.css">
 </head>
 <body data-mondo="3d">
+<section id="splash" aria-label="Caricamento">
+  <div class="faro" aria-hidden="true"><i></i><svg viewBox="0 0 40 120"><path d="M14 30h12l5 90H9z" fill="#e9eff7"/><path d="M13 50h14l1 17H12zM11 85h18l1 18H10z" fill="#c8402f"/><path d="M12 16h16v14H12z" fill="#ffd257"/><path d="M9 16h22L20 4z" fill="#30496f"/></svg></div>
+  <svg id="splash-citta" viewBox="0 0 1200 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+  <div class="centro"><p class="nome">Agenzia del Codice</p><p id="splash-testo" role="status">Apro i fascicoli…</p>
+    <div class="binario" role="progressbar" aria-label="Caricamento" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="splash-barra"></div></div></div>
+</section>
+<script src="splash.js"></script>
 <canvas id="mondo" tabindex="0" aria-label="L'isola del web in 3D. Muoviti con le frecce o WASD, interagisci con E. La Mappa permette di raggiungere ogni luogo senza camminare."></canvas>
 
 <div id="hud" hidden>
@@ -100,6 +107,7 @@
 <script src="esecutore.js"></script>
 <script src="ripasso.js"></script>
 <script src="motore.js"></script>
+<script src="titoli.js"></script>
 <script src="menu.js"></script>
 <script src="tutorial.js"></script>
 <script src="mondo/suono.js"></script>

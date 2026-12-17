@@ -146,7 +146,9 @@ const SHADER = {
       float s=0.,b=.0005+.0014*(1.-nl); for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++) s+=texture(uMappa,vec3(q.xy+vec2(i,j)*1.35/float(textureSize(uMappa,0).x),q.z-b)); return s/9.; }
     // mattoni o lastre sfalsate: (distanza dalla fuga in metri, numero a caso del pezzo)
     vec2 corsi(vec2 u,vec2 m){ vec2 q=u/m; q.x+=.5*mod(floor(q.y),2.); vec2 f=fract(q); return vec2(min(min(f.x,1.-f.x)*m.x,min(f.y,1.-f.y)*m.y),caso(floor(q))); }
-    void main(){
+    // Fori e bordi rotti: invece di tenere o togliere tutto il punto, quanto ne resta coperto (d > 0 = pieno). Senza, da lontano sfarfallano
+    float resta(float d){ return clamp(d/max(fwidth(d),1e-5)+.5,0.,1.); }
+    void main(){ float copre=1.;
       if(uEroe.w>.5){ // dissolve ciò che sta fra la telecamera e il personaggio
         vec3 a=uEroe.xyz-uOcchio,q=vP-uOcchio; float t=dot(q,a)/dot(a,a),lato=length(q-a*clamp(t,0.,1.));
         float via=max(1.-smoothstep(1.6,2.6,lato),0.)*(1.-smoothstep(.85,1.,t)); via=max(via,1.-smoothstep(3.,5.,length(q)));
@@ -155,7 +157,8 @@ const SHADER = {
       // palazzi in rovina: rotto = questo punto non è ancora stato ricostruito
       float B=vB,onda=0.; bool rotto=false; vec4 casa=uCasa[vI];
       if(vI>0){ float fr=casa.x; if(casa.x>casa.y-3.) fr+=(rum(vec2(vP.x+vP.z,vP.y)*1.7)-.5)*1.1; rotto=casa.w>.5&&vP.y>fr; if(casa.x>casa.y-3.&&casa.x<casa.z+9.) onda=1.-smoothstep(0.,.75,abs(vP.y-fr)); if(vD>0&&!rotto) discard;
-        if(rotto&&vD==0){ B=0.; vec3 b=floor(vP*vec3(1.7,2.6,1.7)); float giu=min(max(strati((b.xz+b.y*.23)*.17+float(vI)*5.3)-.43,0.)*24.,(casa.z-casa.y)*.34); if(vP.y>casa.z-giu||vP.y>casa.z+1.1) discard; } }
+        if(rotto&&vD==0){ B=0.; vec3 a=(vP-n*.04)*vec3(1.7,2.6,1.7),b=floor(a); float fine=max(length(dFdx(vP)),length(dFdy(vP))); b=mix(b,a-.5,smoothstep(.05,.14,fine)); /* da vicino mattoni interi, da lontano un profilo morbido */
+          float giu=min(max(strati((b.xz+b.y*.23)*.17+float(vI)*5.3)-.43,0.)*24.,(casa.z-casa.y)*.34); copre=resta(min(casa.z-giu,casa.z+1.1)-vP.y); if(copre<.1) discard; } }
       // coordinate in metri sulla superficie
       vec3 nl0=normalize(vF); vec3 ta=abs(nl0.y)>.98?vec3(1,0,0):normalize(vec3(nl0.z,0.,-nl0.x)),bi=abs(nl0.y)>.98?vec3(0,0,1):cross(nl0,ta); vec2 u=vec2(dot(vL,ta),dot(vL,bi));
       float px=max(length(dFdx(u)),length(dFdy(u))),vicino=1.-smoothstep(.02,.10,px),H=0.,L=0.,avvolge=0.,riflette=0.,luceOmbra=1.; vec3 proprio=vec3(0.);
@@ -176,7 +179,7 @@ const SHADER = {
           if(nv%4==0){ for(int i=0;i<3;i++){ float y=q.y-.22-float(i)*.28+(q.x-.5)*(i==1?.28:-.16); if(abs(y)<.085){ c=vec3(.21,.145,.09)*(.6+.6*rum(vec2(q.x*3.+float(i)*7.,q.y*40.)))*smoothstep(.085,.06,abs(y)); proprio=vec3(0.); L=riflette=0.; } } }
           else if(nv%4<3){ vec2 e=q-vec2(.5+.12*sin(float(nv)*3.),.52); float an=atan(e.y,e.x),rr=length(e)*(1.+.42*sin(an*5.+float(nv))+.25*sin(an*11.)); float buco=1.-smoothstep(.25,.25+w*1.5,rr); c=mix(c,vec3(.006),buco); c+=vec3(.16,.19,.24)*(1.-smoothstep(.0,.018+w,abs(rr-.27))); L*=1.-buco; riflette*=1.-buco; proprio*=1.-buco; } } }
       else if(vK==8){ vec3 an3=abs(nl0); vec2 q=(an3.y>max(an3.x,an3.z)?vL.xz:an3.x>an3.z?vL.zy:vL.xy)*3.4; float g=rum(q*2.),k=rum(q*4.7+9.); vec2 fo=q*1.6,fi=floor(fo); float vic=9.,tf=0.; if(dist<45.) for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){ vec2 e=vec2(i,j),w=e+vec2(caso(fi+e),caso(fi+e+17.))-fract(fo); float an=caso(fi+e+5.)*6.28; w=vec2(w.x*cos(an)+w.y*sin(an),(w.y*cos(an)-w.x*sin(an))*1.9); float l=dot(w,w); if(l<vic){ vic=l; tf=caso(fi+e+3.); } }
-        float fog=1.-smoothstep(.02,.07,px); c*=mix(1.,(.62+.7*tf)*(1.18-.62*smoothstep(.1,.9,vic)),fog); if(dist<70.&&-dot(n,v)<.46&&g*.6+k*.4>.30-dot(n,v)*.95) discard;
+        float fog=1.-smoothstep(.02,.07,px); c*=mix(1.,(.62+.7*tf)*(1.18-.62*smoothstep(.1,.9,vic)),fog); if(dist<90.&&-dot(n,v)<.46) copre=min(copre,mix(1.,resta(.30-dot(n,v)*.95-g*.6-k*.4),1.-smoothstep(45.,90.,dist)));
         c*=(.62+.62*g)*(.8+.4*k)*(.78+.3*(n.y*.5+.5)); c.r*=1.+.25*k; H=(g*.05-min(vic,1.)*.045)*(1.-smoothstep(.02,.10,px)); avvolge=.45; }
       else if(vK==9){ float g=rum(u*90.)*.5+rum(u*vec2(14.,5.))*.5; c*=.88+.24*g*(1.-smoothstep(.004,.03,px))+.12*smoothstep(.004,.03,px); c*=.80; avvolge=.2; proprio+=c*.08*pow(1.-max(-dot(n,v),0.),3.); }
       else if(vK==10){
@@ -193,15 +196,15 @@ const SHADER = {
         c=r/tot; if(poz>.0){ c*=mix(1.,.5,poz); L=mix(L,1.,poz); riflette=poz*.55; H*=1.-poz; } }
       else if(vK==11){ avvolge=.4; c*=1.02; proprio+=c*vec3(.22,.08,.05)*pow(1.-max(-dot(n,v),0.),2.); }
       else if(vK==12){ vec2 p=vP.xz; n=normalize(vec3((cos(p.x*1.1+uT)+cos(p.x*.7-p.y*1.9+uT*1.4)*.6)*.05,1.,(cos(p.y*1.3-uT*.9)+cos(p.y*.8+p.x*1.7+uT*1.2)*.6)*.05)); float k=pow(1.-abs(strati(p*.9+uT*.12)-.5)*2.,34.); c=c*.6+vec3(.16,.30,.30)*k; L=1.; riflette=.55; }
-      else if(vK==13){ float b=abs(fract(vU.x/.13)-.5)*.13; if(b>.018&&vU.y<.9&&vU.y>.08) discard; L=.5; }
+      else if(vK==13){ float b=abs(fract(vU.x/.13)-.5)*.13; float w=fwidth(vU.x); if(vU.y<.9&&vU.y>.08) copre=mix(clamp((.018-b)/max(w,1e-4)+.5,0.,1.),.36,smoothstep(.03,.09,w)); L=.5; }
       else if(vK==14){ vec2 f=abs(fract(u/vec2(1.5,1.5))-.5); c*=mix(1.,mix(.72,1.,smoothstep(.0,.02+px,(.5-max(f.x,f.y))*1.5)),vicino); L=.6; riflette=.22; }
       if(rotto&&vK!=7){ if(vK==14&&abs(n.y)<.9) u=vec2(vP.x+vP.z,vP.y); /* le torri sono tonde: macchie senza righe */ float lu=dot(c,vec3(.3,.59,.11)),id=float(vI)*3.7;
-        if(vK==8){ if(rum(vL.xz*5.+vL.y*4.)>.60) discard; c=vec3(.17,.105,.05)*(.45+lu*5.); }
-        else if(vK==9){ if(strati(u*2.1+id)>.60) discard; c=mix(c,vec3(lu),.6)*.5; }
+        if(vK==8){ copre=min(copre,resta(.60-rum(vL.xz*5.+vL.y*4.))); c=vec3(.17,.105,.05)*(.45+lu*5.); }
+        else if(vK==9){ copre=min(copre,resta(.60-strati(u*2.1+id))); c=mix(c,vec3(lu),.6)*.5; }
         else if(vK==6) c=mix(c*.55,vec3(.20,.085,.04)*(.6+.6*rum(u*9.)),smoothstep(.36,.6,strati(u*1.7+id)));
         else if(vD==0){
           float cola=rum(vec2(u.x*2.3,u.y*.22)+id),mac=strati(u*.33+id),cre=abs(strati(u*.42+id+11.)-.5); vec2 bl=floor(u/vec2(.34,.42));
-          if(vK==5&&strati(bl*.21+id)>.57) discard;
+          if(vK==5) copre=min(copre,resta(.57-strati(bl*.21+id)));
           c=mix(c,vec3(lu)*vec3(.86,.86,.90),.62)*(.34+.46*cola);
           if(vK==1||vK==14){ float via=smoothstep(.535,.55,mac+.05*rum(u*7.)); vec2 m=corsi(u,vec2(.5,.17)); vec3 sotto=vK==1?vec3(.20,.085,.06)*(.55+.6*m.y)*mix(.4,1.,smoothstep(.004,.02+px,m.x)):vec3(.035,.04,.05); c=mix(c,sotto,via); H-=via*.02*vicino; L*=1.-via; riflette*=.25*(1.-via); }
           else if(vK==2||vK==3){ vec2 m=corsi(u,vK==2?vec2(.5,.17):vec2(1.1,.46)); c=mix(c,vec3(.02,.018,.02),step(.955-.2*smoothstep(.52,.66,mac),m.y)*vicino); }
@@ -217,7 +220,7 @@ const SHADER = {
       vec3 r=c*l+c*(vK==7?0.:B)*mix(.9,2.4,min(ACCESO,1.))+proprio;
       if(L>0.){ vec3 h=normalize(SOLE-v); r+=LUCE*1.06*pow(max(dot(n,h),0.),mix(10.,160.,L))*L*om*(vK==7?3.:.55); }
       if(riflette>0.){ vec3 s=reflect(v,n); s.y=abs(s.y); float f=pow(1.-max(-dot(v,n),0.),3.); r=mix(r,volta(s)*1.25,riflette*(.25+.75*f)); r+=lampioni(vP+s*3.,s)*riflette*.18; }
-      o=vec4(nebbia(r,vP-uOcchio),1.); }`],
+      if(copre<.1) discard; o=vec4(nebbia(r,vP-uOcchio),copre); }`],
   ombra: [`layout(location=0) in vec3 aP; layout(location=3) in vec2 aB; layout(location=5) in mat4 iM; layout(location=10) in float iK; uniform mat4 uVP; ${CASE_GLSL}
     void main(){ vec4 p=iM*vec4(aP,1.); int k=int(aB.y+.5),i=(k/16)%64; if(i>0&&iK<.5){ p.xz+=pende(p.xyz,i); vec4 c=uCasa[i]; if(k>=1024?c.w<.5||c.x>p.y:c.w>.5&&p.y>c.z+1.1&&c.x<p.y) p.y=-60.; } gl_Position=uVP*p; }`, `void main(){}`],
   // ciuffi d'erba attorno al personaggio: nessun dato da caricare, la posizione si calcola dal numero del ciuffo
@@ -442,9 +445,10 @@ class Grafica {
     const tex = (i, x, u) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x); gl.uniform1i(u, i); };
     p = usa('base'); gl.uniformMatrix4fv(p.uVP, false, vp); gl.uniformMatrix4fv(p.uOmbra, false, ombraVP); gl.uniform4f(p.uEroe, 0, 0, 0, 0); gl.uniform3fv(p.uOcchio, s.occhio); gl.uniform1f(p.uLato, s.lato); gl.uniform1f(p.uT, T);
     gl.uniform4fv(p.uCasa, s.casa); gl.uniform3fv(p.uPiazze, s.piazze); gl.uniform4fv(p.uLuci, bufLuci); tex(0, s.immagineTerra, p.uTerra); tex(1, this.mappa, p.uMappa); tex(2, s.classi, p.uClassi);
+    gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); // la trasparenza dice quanti campioni del punto accendere: vedi resta()
     insieme('n'); this.disegna(s.fissi);
     if (s.eroe) gl.uniform4f(p.uEroe, ...s.eroe, 1);
-    this.disegna(s.verde); gl.uniform4f(p.uEroe, 0, 0, 0, 0); this.disegna(s.terra);
+    this.disegna(s.verde); gl.uniform4f(p.uEroe, 0, 0, 0, 0); this.disegna(s.terra); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
     if (R.erba && s.piedi) { const [n, d] = R.erba; p = usa('erba'); gl.uniformMatrix4fv(p.uVP, false, vp); gl.uniformMatrix4fv(p.uOmbra, false, ombraVP); gl.uniform3fv(p.uOcchio, s.occhio); gl.uniform3fv(p.uEroe, s.piedi); gl.uniform4fv(p.uLuci, bufLuci);
       const av = norma([s.mira[0] - s.occhio[0], 0, s.mira[2] - s.occhio[2]]), rg = n * d / 2; gl.uniform2f(p.uC, s.occhio[0] + av[0] * rg * .8, s.occhio[2] + av[2] * rg * .8); gl.uniform1f(p.uT, T); gl.uniform1f(p.uLato, s.lato); gl.uniform1f(p.uPasso, d); gl.uniform1f(p.uRaggio, rg); gl.uniform1i(p.uN, n);
       tex(1, this.mappa, p.uMappa); tex(2, s.classi, p.uClassi); gl.bindVertexArray(this.vuoto); gl.drawArraysInstanced(gl.TRIANGLES, 0, 15, n * n); }
