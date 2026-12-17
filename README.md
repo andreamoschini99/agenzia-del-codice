@@ -42,3 +42,9 @@ Le partite restano salvate nel browser. Si possono esportare in un file e import
 Il manuale rielabora, a scopo di studio, le lezioni di un corso di sviluppo web. Nelle pagine, i riquadri distinguono
 ciò che viene dal corso, gli approfondimenti aggiunti, le correzioni e i contenuti generati con l'AI.
 Le storie e il codice dei casi sono generati con l'AI; gli errori da trovare vengono dal manuale.
+
+## Copyright
+
+Copyright © 2026 andreamoschini99. Tutti i diritti riservati. Puoi giocare, guardare il codice e fare un fork su GitHub;
+per ogni altro uso serve il mio permesso scritto. I contenuti ripresi dalle lezioni del corso appartengono ai rispettivi autori.
+Il testo completo è in [LICENSE](LICENSE).
