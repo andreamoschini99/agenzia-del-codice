@@ -6,8 +6,10 @@ raccogli gli indizi, scopri quale errore ha rotto il codice e lo ripari.
 
 ## Come si gioca
 
-Scarica il progetto (**Code → Download ZIP**), apri la cartella e fai doppio clic su `index.html`.
-Non serve installare niente e non serve internet.
+**[Gioca subito nel browser](https://andreamoschini99.github.io/agenzia-del-codice/)**, anche dal telefono.
+
+Oppure scarica il progetto (**Code → Download ZIP**), apri la cartella e fai doppio clic su `index.html`.
+Non serve installare niente e, una volta scaricato, non serve internet.
 
 - `index.html`: il gioco nella città 3D. Serve un browser con WebGL2.
 - `semplice.html`: la stessa indagine senza 3D, con gli stessi salvataggi.
