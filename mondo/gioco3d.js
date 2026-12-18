@@ -645,7 +645,7 @@
   const audio = el('audio'); const mostraVolumi = () => { const p = suono.preferenze; el('vol-musica').value = p.musica; el('vol-suoni').value = p.suoni; el('vol-muto').checked = p.muto; el('apri-audio').setAttribute('aria-pressed', !p.muto); };
   for (const [id, k] of [['vol-musica', 'musica'], ['vol-suoni', 'suoni'], ['vol-muto', 'muto']]) el(id).oninput = (e) => { suono.regola({ [k]: k === 'muto' ? e.target.checked : Number(e.target.value) }); scrivi(CHIAVE + ':audio', suono.preferenze); if (k !== 'musica') suono.suona('clic'); };
   el('apri-audio').onclick = () => { ferma(); mostraVolumi(); mostraGrafica(); mostraTempo(); audio.showModal(); }; el('chiudi-audio').onclick = () => audio.close(); el('apri-segnala').onclick = () => { audio.close(); apriSegnala(); }; audio.addEventListener('close', () => tela.focus()); audio.addEventListener('click', (e) => { if (e.target === audio) audio.close(); });
-  addEventListener('pointerdown', () => suono.contesto && suono.accendi());
+  for (const tipo of ['pointerdown', 'touchend', 'click', 'keydown']) addEventListener(tipo, () => suono.contesto && suono.accendi(), true); // su iPhone l'audio si sblocca solo dentro un tocco
 
   // ---------- Minigiochi ----------
   const graffe = () => (salvati._graffe ||= []), record = (g) => salvati._giochi?.[g.id];

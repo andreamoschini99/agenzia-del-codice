@@ -10,8 +10,25 @@ const suono = (() => {
     'Porto Web e Git': { bpm: 74, scala: [57, 60, 62, 64, 67, 69, 72], giro: [[33, 55, 60, 64, 67], [41, 55, 57, 60, 64], [38, 53, 57, 60, 64], [40, 55, 59, 62, 64]] },
     'Borgo HTML': { bpm: 88, scala: [67, 69, 71, 74, 76, 79, 81], giro: [[43, 59, 62, 66, 69], [40, 59, 62, 64, 67], [36, 55, 59, 64, 67], [38, 57, 60, 66, 69]] }
   };
+  // iPhone e iPad: l'audio del browser segue l'interruttore «silenzioso» e a volte resta in pausa ('interrupted').
+  // Con il tipo di sessione 'playback' il gioco suona come un video; sui sistemi più vecchi lo stesso effetto
+  // si ottiene facendo partire un file audio muto dentro il tocco del giocatore.
+  const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let muto = null;
+  function sessione() {
+    try { if (navigator.audioSession) { navigator.audioSession.type = 'playback'; return; } } catch (e) { /* non supportato */ }
+    if (!IOS) return;
+    if (!muto) {
+      const n = 800, b = new Uint8Array(44 + n), v = new DataView(b.buffer), testo = (o, t) => [...t].forEach((x, i) => { b[o + i] = x.charCodeAt(0); });
+      testo(0, 'RIFF'); v.setUint32(4, 36 + n, true); testo(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+      v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); testo(36, 'data'); v.setUint32(40, n, true); b.fill(128, 44);
+      muto = new Audio('data:audio/wav;base64,' + btoa(String.fromCharCode(...b))); muto.loop = true; muto.setAttribute('playsinline', '');
+    }
+    if (muto.paused) muto.play().catch(() => {});
+  }
   function accendi() {
-    if (c) { if (c.state === 'suspended' && !document.hidden) c.resume(); return; }
+    sessione();
+    if (c) { if (c.state !== 'running' && c.state !== 'closed' && !document.hidden) c.resume().catch(() => {}); return; }
     const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
     c = new A();
     const nodo = (g, verso) => { const n = c.createGain(); n.gain.value = g; n.connect(verso); return n; };
@@ -150,7 +167,7 @@ const suono = (() => {
     record: (t) => [67, 72, 76, 79, 84].forEach((m, i) => nota(m, t + i * .1, .5, S({ forza: .1, onda: 'triangle' })))
   };
   const suona = (nome, ...a) => { if (nome === 'colonna') return colonna(...a); if (!c || c.state !== 'running' || pref.muto || !EFFETTI[nome]) return; EFFETTI[nome](c.currentTime + .005, ...a); };
-  addEventListener('visibilitychange', () => { if (c) document.hidden ? c.suspend() : c.resume(); });
+  addEventListener('visibilitychange', () => { if (!c) return; if (document.hidden) { c.suspend(); if (muto) muto.pause(); } else c.resume().catch(() => {}); });
   return { accendi, suona, EFFETTI: Object.keys(EFFETTI), get contesto() { return c; }, get uscite() { return usc; }, get battuta() { return battuta; },
     get preferenze() { return pref; }, regola(p) { pref = { ...pref, ...p }; volumi(); },
     stanza(s) { if (s !== stanza) { if (stanza === 'filmato') spegniColonna(1.1); /* a fine filmato l'ultima nota sfuma dentro la musica della città */ stanza = s; volumi(); } }, colonna, quartiere(q) { if (GIRI[q]) quartiere = q; }, mare(v) { if (c) usc.mare.gain.setTargetAtTime(v * .34, c.currentTime, .6); } };
