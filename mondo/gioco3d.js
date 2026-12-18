@@ -398,7 +398,9 @@
     if (!partita && !recita) for (const g of presenti()) { // sopra la testa: il saluto o le chiacchiere, poi il nome di chi ti sta vicino
       if (discorso) break; const p = dove(g), y = quota(p.x, p.z) + (g.aspetto?.k < .8 ? 1.85 : g.siede ? 2.1 : 2.4), detto = [g.saluto, g.battuta].find((q) => q && tempo < q.fino);
       if (detto) etichette.push({ t: detto.t, x: p.x, y: y + (g.battuta === detto && COPPIE.some((c) => c.b === g) ? .6 : 0), z: p.z, h: .5, fondo: '#f2f5fa', ink: '#14233a' });
-      else if (g.fermo) etichette.push({ t: g.nome, x: p.x, y, z: p.z, h: .4, fondo: '#14233a', ink: '#f2f5fa' }); }
+      else if (g.fermo) etichette.push({ t: g.nome, x: p.x, y, z: p.z, h: .4, fondo: '#14233a', ink: '#f2f5fa' });
+      if (favori.attende(g) && Math.hypot(p.x - vista.occhio[0], p.z - vista.occhio[2]) < 70) etichette.push({ t: '!', x: p.x, y: y + (detto || g.fermo ? .62 : 0) + (calmo ? 0 : Math.sin(tempo * 3) * .05), z: p.z, h: .55, fondo: '#ffd257', ink: '#14233a' }); }
+    if (!partita && !recita) favori.disegna(etichette, vista);
     if (!partita) for (const c of CASI) { // le stelle sopra chi hai già aiutato
       const p = postiDi.get(c).racconto, x = p.sx ?? 28, z = p.sz ?? 9.4; if (!completato(c) || Math.hypot(x - vista.occhio[0], z - vista.occhio[2]) > 60) continue;
       etichette.push({ t: '★'.repeat(stelleDi(c)), x, y: quota(x, z) + 2.35, z, h: .42, fondo: '#17222f', ink: '#ffd257' }); }
@@ -432,7 +434,7 @@
     for (const q of [...segnali(), ...(meta ? [{ forte: true, meta }] : [])]) { const p = q.meta || posti[q.id]; let dx = (p.x - io.x) * k, dz = (p.z - io.z) * k; const l = Math.hypot(dx, dz), f = l > 138 ? 138 / l : 1;
       mini.beginPath(); mini.arc(160 + dx * f, 160 + dz * f, q.forte ? 12 : 8.5, 0, 7); mini.fillStyle = q.id === 'accusa' ? '#ff8a5c' : '#ffd257'; mini.strokeStyle = '#14233a'; mini.lineWidth = 3.5; mini.stroke(); mini.fill(); }
     for (const g of mini3.giochi) { const dx = (g.posto.x - io.x) * k, dz = (g.posto.z - io.z) * k, l = Math.hypot(dx, dz), f = l > 138 ? 138 / l : 1; mini.fillStyle = MINI_COLORI.azzurro; mini.strokeStyle = '#14233a'; mini.lineWidth = 3.5; mini.beginPath(); mini.rect(152 + dx * f, 152 + dz * f, 16, 16); mini.stroke(); mini.fill(); }
-    mini.lineWidth = 3; mini.strokeStyle = '#14233a'; mini.fillStyle = '#f2f5fa'; for (const g of presenti()) { const p = dove(g), dx = (p.x - io.x) * k, dz = (p.z - io.z) * k; if (Math.hypot(dx, dz) > 146) continue; mini.beginPath(); mini.arc(160 + dx, 160 + dz, 6, 0, 7); mini.stroke(); mini.fill(); }
+    mini.lineWidth = 3; mini.strokeStyle = '#14233a'; mini.fillStyle = '#f2f5fa'; for (const g of presenti()) { const p = dove(g), dx = (p.x - io.x) * k, dz = (p.z - io.z) * k; if (Math.hypot(dx, dz) > 146) continue; mini.fillStyle = favori.attende(g) ? '#ffd257' : '#f2f5fa'; mini.beginPath(); mini.arc(160 + dx, 160 + dz, favori.attende(g) ? 8 : 6, 0, 7); mini.stroke(); mini.fill(); }
     freccia(mini, 160, 160, 15);
   }
 
@@ -451,7 +453,7 @@
     for (const q of ZONE) { const y = Z(q.z) + (q.z > 50 ? -62 : q.z < -50 ? 4 : q.x < -60 ? 62 : 4); c.strokeText(q.nome, X(q.x), y); c.fillText(q.nome, X(q.x), y); }
     for (const q of segnali()) { const p = posti[q.id]; c.beginPath(); c.arc(X(p.x), Z(p.z), 9, 0, 7); c.lineWidth = 3; c.fillStyle = q.id === 'accusa' ? '#ff8a5c' : '#ffd257'; c.stroke(); c.fill(); }
     for (const g of mini3.giochi) { c.fillStyle = MINI_COLORI.azzurro; c.lineWidth = 3; c.beginPath(); c.rect(X(g.posto.x) - 8, Z(g.posto.z) - 8, 16, 16); c.stroke(); c.fill(); }
-    c.fillStyle = '#f2f5fa'; c.lineWidth = 2.5; for (const g of presenti()) { const p = dove(g); c.beginPath(); c.arc(X(p.x), Z(p.z), 4.5, 0, 7); c.stroke(); c.fill(); }
+    c.fillStyle = '#f2f5fa'; c.lineWidth = 2.5; for (const g of presenti()) { const p = dove(g); c.fillStyle = favori.attende(g) ? '#ffd257' : '#f2f5fa'; c.beginPath(); c.arc(X(p.x), Z(p.z), favori.attende(g) ? 7 : 4.5, 0, 7); c.stroke(); c.fill(); }
     freccia(c, X(io.x), Z(io.z), 15);
     const da = new Set(segnali().map((q) => q.id));
     const pronto = iniziato(caso) && fase(caso) !== 'chiuso';
@@ -459,6 +461,7 @@
       <button type="button" id="mappa-casi">Vai ai livelli<small>${risolti()} di ${ULTIMO} completati</small></button>
       <h3>Minigiochi</h3>${mini3.giochi.map((g) => `<button type="button" data-gioco="${g.id}">${g.nome}${record(g) ? `<small>record ${tempoBello(record(g))}</small>` : ''}</button>`).join('')}
       <p class="piccolo">Graffe trovate: ${graffe().length} di ${GRAFFE.length}</p>
+      <p class="piccolo">Persone aiutate: ${favori.fatti()} di ${RICHIESTE.length}${favori.pronti() ? `. Aspettano una mano: ${favori.pronti()} (punto giallo)` : ''}</p>
       <p class="piccolo">Segreti trovati: ${segreti.trovati().length} di ${SEGRETI.length}</p>${segreti.trovati().length ? `<ul class="segreti">${SEGRETI.filter((s) => segreti.trovati().includes(s.id)).map((s) => `<li>${s.nome}</li>`).join('')}</ul>` : ''}${segreti.tutti() ? '' : `<details class="segreti"><summary>Un indizio sul prossimo segreto</summary><p>${segreti.indizio()}</p></details>`}
       <h3><label for="meta-capitolo">Capitoli</label></h3><select id="meta-capitolo"><option value="">Scegli un capitolo…</option>${CAPITOLI.map((q) => `<option value="${q.n}">${q.n}. ${sicuro(q.titolo)}</option>`).join('')}</select>`;
     $$('#mete [data-gioco]').forEach((b) => { b.onclick = () => { const g = mini3.giochi.find((q) => q.id === b.dataset.gioco); vaiA(g.posto.x, g.posto.z, ...g.guarda); }; });
@@ -540,16 +543,57 @@
 
   // Ci si ferma a due passi dalla persona, dalla parte dove c'è posto
   function raggiungiPersona(g) {
-    const p = dove(g), punto = (a, r) => [p.x + Math.sin(a) * r, p.z + Math.cos(a) * r], da = p.dir + (g.con ? rad(90) : 0); // chi è in coppia si prende di lato
+    const p = dove(g), punto = (a, r) => [p.x + Math.sin(a) * r, p.z + Math.cos(a) * r], altri = presenti().filter((h) => h !== g).map(dove), libero = ([x, z], r) => altri.every((h) => Math.hypot(h.x - x, h.z - z) > Math.max(1.6, r + .3)), da = p.dir + (g.con ? rad(90) : 0); // chi è in coppia si prende di lato
     for (const largo of [true, false]) for (const r of [2.4, 3.2, 1.8]) for (let i = 0; i < 12; i++) { // alle spalle serve spazio anche per la telecamera
-      const a = da + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * rad(30), q = punto(a, r); if (sgombro(...q) && (!largo || [2, 4, 6].every((s) => sgombro(...punto(a, r + s))))) return vaiA(...q, p.x, p.z); }
+      const a = da + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * rad(30), q = punto(a, r); if (sgombro(...q) && libero(q, r) && (!largo || [2, 4, 6].every((s) => sgombro(...punto(a, r + s))))) return vaiA(...q, p.x, p.z); }
     vaiA(p.x, p.z);
   }
+  // ---------- I favori degli abitanti (mondo/richieste.js) ----------
+  const favori = (() => {
+    const st = () => (salvati._aiuti ||= {}), di = (r) => st()[r.id], suo = (g) => RICHIESTE.find((r) => r.chi === g.nome), persona_ = (nome) => GENTE.find((g) => g.nome === nome);
+    const pronta = (r) => !di(r) && (!r.cap || LIVELLI.some((c) => c.capitolo === r.cap && completato(c))) && persona_(r.chi)?.qui;
+    const codice = (l) => `<pre class="codice-dialogo"><code>${l.map((x, i) => `<span>${i + 1}</span>${sicuro(x)}`).join('\n')}</code></pre>`;
+    const sezione = (r) => SEZIONI[r.sez];
+    function grazie(g, r, menu) {
+      st()[r.id] = 'fatto'; salvati._favori = (salvati._favori || 0) + 1; salva(); g.salto = 1.6; suono.suona('giusto');
+      const tutti = fatti() === RICHIESTE.length; if (tutti) { salvati._favori += 2; salva(); }
+      const leggi = r.sez ? [['Rileggi nel manuale', () => { finisci(); apriManuale(r.cap, sezione(r)?.[0]); }]] : [];
+      dice(`${r.perche ? `Esatto! ${r.perche}` : r.consegna}<br><strong>Ti devo un favore: vale un aiuto gratis quando ripari un codice.</strong>${tutti ? '<br><strong>Hai aiutato tutta l\'isola! Altri due favori, da parte di tutti.</strong>' : ''}<small>Persone aiutate: ${fatti()} di ${RICHIESTE.length}</small>`, [...leggi, ['Di niente', () => menu('Grazie ancora. Torna quando vuoi.')]]);
+    }
+    const sbagliato = (r, riprova, menu) => { suono.suona('sbagliato'); dice(`Mmh, non mi torna. ${r.sez ? `Se vuoi ripassare, è la sezione ${r.sez} del manuale.` : ''}`, [['Riprova', riprova], ...(r.sez ? [['Rileggi nel manuale', () => { finisci(); apriManuale(r.cap, sezione(r)?.[0]); }]] : []), ['Ci penso e torno', () => menu('Va bene, io sono qui.')]]); };
+    function domanda(g, r, menu, testo = r.chiede) {
+      const sopra = r.codice ? codice(r.codice) : '';
+      if (r.tipo === 'scegli') return dice(`${testo}${sopra}`, mescola(r.opzioni).map((o) => [sicuro(o), () => (o === r.opzioni[0] ? grazie(g, r, menu) : sbagliato(r, () => domanda(g, r, menu), menu))]));
+      if (r.tipo === 'riga' || r.tipo === 'trova') return dice(`${testo}${sopra}`, r.codice.map((x, i) => [`Riga ${i + 1}`, () => (i + 1 === r.giusta ? grazie(g, r, menu) : sbagliato(r, () => domanda(g, r, menu, testo), menu))]));
+      if (r.tipo === 'ordina') { const presi = []; const passo = () => { const resto = r.passi.filter((x) => !presi.includes(x)); if (!resto.length) return grazie(g, r, menu);
+        dice(`${presi.length ? '' : testo}${sopra}${presi.length ? `<ol class="in-fila">${presi.map((x) => `<li>${sicuro(x)}</li>`).join('')}</ol>E dopo?` : '<br>Che cosa viene per primo?'}`, mescola(resto).map((x) => [sicuro(x), () => { if (x === resto[0]) { presi.push(x); suono.suona('clic'); passo(); } else sbagliato(r, () => domanda(g, r, menu), menu); }])); }; return passo(); }
+    }
+    function fatti() { return RICHIESTE.filter((r) => di(r) === 'fatto').length; }
+    return {
+      fatti, pronti: () => RICHIESTE.filter(pronta).length,
+      // il punto esclamativo: chi ha una richiesta nuova, chi aspetta una consegna, chi aspetta il pezzo ritrovato
+      attende: (g) => RICHIESTE.some((r) => (r.chi === g.nome && (pronta(r) || di(r) === 'trovato')) || (r.tipo === 'porta' && r.a === g.nome && di(r) === 'porta')),
+      voci(g, menu) {
+        const v = [], r = suo(g);
+        for (const q of RICHIESTE) if (q.tipo === 'porta' && q.a === g.nome && di(q) === 'porta') v.push([`Ti porto ${q.cosa}, da parte di ${q.chi}`, () => grazie(g, q, menu)]);
+        if (r && pronta(r)) v.push(['Ti serve una mano?', () => {
+          if (r.tipo === 'porta') return dice(r.chiede, [['Ci penso io', () => { st()[r.id] = 'porta'; salva(); suono.suona('indizio'); menu(`Grazie! ${r.a} è quello con il berretto bianco. Sulla mappa lo trovi con il punto giallo.`); }], ['Adesso no', () => menu('Va bene, non c\'è fretta.')]]);
+          if (r.tipo === 'trova') return dice(r.chiede, [['Lo cerco io', () => { st()[r.id] = 'cerca'; salva(); suono.suona('indizio'); menu('Grazie! Era da queste parti, brilla un po\'. Guarda per terra.'); }], ['Adesso no', () => menu('Va bene, lo cerco io. Cioè, ci provo.')]]);
+          domanda(g, r, menu); }]);
+        if (r && di(r) === 'cerca') v.push(['Lo sto ancora cercando', () => menu('Era da queste parti. Brilla un po\', lo vedi da lontano.')]);
+        if (r && di(r) === 'trovato') v.push([`Ecco ${sicuro(r.cosa)}`, () => domanda(g, r, menu, r.torna)]);
+        if (r && r.tipo === 'porta' && di(r) === 'porta') v.push([`Ho ancora ${r.cosa}`, () => menu(`${r.a} è all'incrocio del Centro. Le aspetta, ma non ha fretta: non passa nessuno.`)]);
+        return v;
+      },
+      aggiorna() { for (const r of RICHIESTE) if (r.tipo === 'trova' && di(r) === 'cerca' && Math.hypot(r.dove[0] - io.x, r.dove[1] - io.z) < 1.6) { st()[r.id] = 'trovato'; salva(); suono.suona('graffa'); avvisa(`Hai trovato ${r.cosa}! Riportalo a ${r.chi}.`); } },
+      disegna(etichette, vista) { for (const r of RICHIESTE) if (r.tipo === 'trova' && di(r) === 'cerca' && Math.hypot(r.dove[0] - vista.occhio[0], r.dove[1] - vista.occhio[2]) < 60) { const [x, z] = r.dove; etichette.push({ t: r.cosa, x, y: quota(x, z) + .9 + (calmo ? 0 : Math.sin(tempo * 2.4) * .12), z, h: .75, fondo: '#14233a', ink: '#ffd257' }); } }
+    };
+  })();
   // Gli abitanti: un indizio sul caso, una domanda di ripasso, quattro chiacchiere
   const giuste = () => (salvati._quiz ||= { giuste: [], sbagliate: [] });
   function parlaAbitante(g) {
     const p = dove(g); io.dir = Math.atan2(p.x - io.x, p.z - io.z); comincia(`${g.nome}, ${g.mestiere}`, g.tono, g); g.saluto = { fino: 0 }; g.frase ??= Math.floor(Math.random() * g.frasi.length); const battute = g.mogio ? g.prima : g.frasi;
-    const menu = (testo) => dice(testo, [['Hai sentito qualcosa in giro?', () => menu(voceDiCitta())], ['Mettimi alla prova', () => quiz()], ['Come va?', () => menu(battute[g.frase++ % battute.length])], ...(daAiutare() ? [['Chi ha bisogno di me?', chiamata]] : []), ['Chi altro c\'è in giro?', altri], ciao]);
+    const menu = (testo) => dice(testo, [...favori.voci(g, menu), ['Hai sentito qualcosa in giro?', () => menu(voceDiCitta())], ['Mettimi alla prova', () => quiz()], ['Come va?', () => menu(battute[g.frase++ % battute.length])], ...(daAiutare() ? [['Chi ha bisogno di me?', chiamata]] : []), ['Chi altro c\'è in giro?', altri], ciao]);
     const altri = () => { // le tre persone più vicine, e ci si arriva con un tasto
       const l = presenti().filter((q) => q !== g).map((q) => ({ q, ...dove(q) })).map((q) => ({ ...q, d: Math.hypot(q.x - p.x, q.z - p.z) })).filter((q) => q.d > 4).sort((a, b) => a.d - b.d).slice(0, 3);
       dice(`Qui vicino trovi ${l.map(({ q }) => `<strong>${q.nome}</strong>, ${q.mestiere}`).join('; ')}. Da chi ti porto?`, [...l.map(({ q }) => [q.nome, () => { finisci(); raggiungiPersona(q); }]), ['Da nessuno, grazie', () => menu('Allora restiamo qui. Si sta bene.')]]); };
@@ -600,7 +644,7 @@
   suono.regola(leggi(CHIAVE + ':audio') || salvati._audio || {}); // l'audio vale per tutte le partite
   const audio = el('audio'); const mostraVolumi = () => { const p = suono.preferenze; el('vol-musica').value = p.musica; el('vol-suoni').value = p.suoni; el('vol-muto').checked = p.muto; el('apri-audio').setAttribute('aria-pressed', !p.muto); };
   for (const [id, k] of [['vol-musica', 'musica'], ['vol-suoni', 'suoni'], ['vol-muto', 'muto']]) el(id).oninput = (e) => { suono.regola({ [k]: k === 'muto' ? e.target.checked : Number(e.target.value) }); scrivi(CHIAVE + ':audio', suono.preferenze); if (k !== 'musica') suono.suona('clic'); };
-  el('apri-audio').onclick = () => { ferma(); mostraVolumi(); mostraGrafica(); mostraTempo(); audio.showModal(); }; el('chiudi-audio').onclick = () => audio.close(); audio.addEventListener('close', () => tela.focus()); audio.addEventListener('click', (e) => { if (e.target === audio) audio.close(); });
+  el('apri-audio').onclick = () => { ferma(); mostraVolumi(); mostraGrafica(); mostraTempo(); audio.showModal(); }; el('chiudi-audio').onclick = () => audio.close(); el('apri-segnala').onclick = () => { audio.close(); apriSegnala(); }; audio.addEventListener('close', () => tela.focus()); audio.addEventListener('click', (e) => { if (e.target === audio) audio.close(); });
   addEventListener('pointerdown', () => suono.contesto && suono.accendi());
 
   // ---------- Minigiochi ----------
@@ -661,7 +705,7 @@
     tempo += dt;
     parla += ((discorso ? 1 : 0) - parla) * (calmo ? 1 : Math.min(1, dt * 6)); muoviAbitanti(dt); suono.stanza(scene.attiva ? stanzaScena : partita ? 'minigioco' : 'citta');
     if (giocando && scene.attiva) scene.passo(dt);
-    else if (giocando) { if (!discorso) muovi(dt); aggiornaGiochi(dt); if (!partita) segreti.aggiorna(dt); cercaVicino(); if (fotogrammi % 2 === 0) minimappa(); if (fotogrammi % 30 === 0) suono.mare(sfumaMare());  }
+    else if (giocando) { if (!discorso) muovi(dt); aggiornaGiochi(dt); if (!partita) { segreti.aggiorna(dt); favori.aggiorna(); } cercaVicino(); if (fotogrammi % 2 === 0) minimappa(); if (fotogrammi % 30 === 0) suono.mare(sfumaMare());  }
     disegna(dt); fotogrammi++;
   }
   const terra = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); terra.canvas.width = terra.canvas.height = LATO; terra.drawImage(citta.telaTerra, 0, 0, LATO, LATO); // copia piccola del terreno dipinto: dice se sotto i piedi c'è erba
@@ -714,6 +758,6 @@
   sfondo.addEventListener('pointerdown', (e) => { if (bozza && !e.target.closest('#inizio-corpo')) { presa = e.clientX; sfondo.setPointerCapture(e.pointerId); } });
   sfondo.addEventListener('pointermove', (e) => { if (presa !== null) { giraEroe += (e.clientX - presa) * .011; presa = e.clientX; } });
   for (const t of ['pointerup', 'pointercancel']) sfondo.addEventListener(t, () => { presa = null; });
-  window.mondo = { regolaGrafica, persona, io, cam, passo, disegna, salta, mini3, gioca, get partita() { return partita; }, citta, grafica, vaiA, segreti, postiDi, attiva, sgombro, get caso() { return caso; }, GENTE, dove, raggiungiPersona, get discorso() { return discorso; }, finisci, apriCasi, suErba, get vicino() { return vicino; }, guida, scene, bici, suBici, get luce() { return luce; } }; // per le prove
+  window.mondo = { regolaGrafica, persona, io, cam, passo, disegna, salta, mini3, gioca, get partita() { return partita; }, citta, grafica, vaiA, segreti, postiDi, attiva, sgombro, get caso() { return caso; }, GENTE, dove, raggiungiPersona, favori, get discorso() { return discorso; }, finisci, apriCasi, suErba, get vicino() { return vicino; }, guida, scene, bici, suBici, get luce() { return luce; } }; // per le prove
   requestAnimationFrame(ciclo);
 })();

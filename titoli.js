@@ -14,7 +14,7 @@ function mostraTitoli({ giocatore = false, fine = () => {} } = {}) {
     ${elenco('Gli abitanti dell\'isola', ABITANTI.map((p) => p.nome))}
     ${voce('E con', 'Zero')}
     ${voce('Costruito con', 'HTML, CSS e JavaScript', 'senza librerie esterne')}
-    ${giocatore ? `<h3>L'indagine di ${sicuro(eroe().nome)}</h3><dl class="conti"><dt>Grado</dt><dd>${gradoOra()}</dd><dt>Casi risolti</dt><dd>${risolti()} su ${ULTIMO}</dd><dt>Stelle</dt><dd>${stelleTotali()} su ${stelleMassime}</dd>${g ? `<dt>Graffe trovate</dt><dd>${(salvati._graffe || []).length} su ${g}</dd>` : ''}</dl>` : ''}
+    ${giocatore ? `<h3>L'indagine di ${sicuro(eroe().nome)}</h3><dl class="conti"><dt>Grado</dt><dd>${gradoOra()}</dd><dt>Casi risolti</dt><dd>${risolti()} su ${ULTIMO}</dd><dt>Stelle</dt><dd>${stelleTotali()} su ${stelleMassime}</dd>${typeof RICHIESTE === 'undefined' ? '' : `<dt>Persone aiutate</dt><dd>${RICHIESTE.filter((r) => salvati._aiuti?.[r.id] === 'fatto').length} su ${RICHIESTE.length}</dd>`}${g ? `<dt>Graffe trovate</dt><dd>${(salvati._graffe || []).length} su ${g}</dd>` : ''}</dl>` : ''}
     <p class="grazie">Grazie per aver letto il codice fino in fondo${giocatore ? `, ${sicuro(eroe().nome)}` : ''}.</p>
     <p>L'isola cresce con il manuale: al prossimo capitolo ci sarà un altro palazzo da riaccendere.</p></div>
     <button type="button" class="chiudi-titoli">Chiudi</button>`;

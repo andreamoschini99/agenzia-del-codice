@@ -208,3 +208,8 @@ pre.numerato .tolta{background:#fbdcd5;text-decoration:line-through;counter-incr
 #titoli .chiudi-titoli{position:absolute;right:max(18px,env(safe-area-inset-right));top:max(18px,env(safe-area-inset-top));background:rgb(20 35 58/.86)}
 #titoli.fermi{overflow:auto}#titoli.fermi .rullo{position:static;padding:72px 24px}#titoli.fermi .chiudi-titoli{position:fixed}
 @media (max-width:560px){#titoli ul{columns:2}}
+/* Segnala un problema (segnala.js) */
+#segnala{max-width:min(560px,calc(100vw - 24px));padding:22px 24px;border:0;border-radius:8px;background:var(--foglio);color:var(--inchiostro)}#segnala::backdrop{background:rgb(10 16 34/.6)}
+#segnala h2{margin-bottom:10px}#segnala pre{white-space:pre-wrap;word-break:break-word;background:var(--codice);padding:10px 12px;border-radius:6px;font:.85rem/1.45 var(--mono);max-height:30vh;overflow:auto}
+#segnala .comandi{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}#segnala .pulsante{display:inline-flex;align-items:center;min-height:44px;padding:9px 16px;border-radius:6px;text-decoration:none;font-weight:600}#segnala .pulsante.primario{background:var(--luce);color:#1a2635}
+#segnala button:not(.primario){border-color:var(--grigio)}.segnala-riga{margin:14px 0 10px;font-size:.95rem}

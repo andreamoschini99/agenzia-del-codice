@@ -4,6 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Agenzia del Codice</title>
+<meta name="description" content="Un gioco investigativo in 3D per ripassare lo sviluppo web: HTML, CSS, Git, JavaScript, React e AI. Si gioca nel browser.">
+<meta property="og:title" content="Agenzia del Codice">
+<meta property="og:description" content="Un gioco investigativo in 3D per ripassare HTML, CSS, JavaScript e React. Si gioca nel browser, anche dal telefono.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://andreamoschini99.github.io/agenzia-del-codice/">
+<meta property="og:image" content="https://andreamoschini99.github.io/agenzia-del-codice/anteprima.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Una città di notte, con il titolo Agenzia del Codice">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14233a">
+<link rel="icon" href="icona.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icona-180.png">
 <link rel="stylesheet" href="stile.css">
 <link rel="stylesheet" href="mondo/mondo.css">
 </head>
@@ -75,6 +88,7 @@
     <p id="grafica-nota" role="status"></p></fieldset>
   <fieldset id="scelta-tempo"><legend>Giorno e notte</legend>
     <label><input type="radio" name="tempo" value="scorre"> Scorrono</label><label><input type="radio" name="tempo" value="12"> Sempre giorno</label><label><input type="radio" name="tempo" value="18.5"> Sempre tramonto</label><label><input type="radio" name="tempo" value="23"> Sempre notte</label></fieldset>
+  <p class="segnala-riga">Qualcosa non va? <button type="button" class="collegamento" id="apri-segnala">Segnala un problema</button></p>
   <button type="button" class="primario" id="chiudi-audio">Fatto</button>
 </dialog>
 
@@ -108,10 +122,12 @@
 <script src="ripasso.js"></script>
 <script src="motore.js"></script>
 <script src="titoli.js"></script>
+<script src="segnala.js"></script>
 <script src="menu.js"></script>
 <script src="tutorial.js"></script>
 <script src="mondo/suono.js"></script>
 <script src="mondo/persone.js"></script>
+<script src="mondo/richieste.js"></script>
 <script src="mondo/giorno.js"></script>
 <script src="mondo/grafica.js"></script>
 <script src="mondo/citta.js"></script>

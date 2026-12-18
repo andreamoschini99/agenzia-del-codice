@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Agenzia del Codice</title>
+<link rel="icon" href="icona.svg" type="image/svg+xml">
 <link rel="stylesheet" href="stile.css">
 </head>
 <body>
@@ -42,9 +43,11 @@
 <script src="motore.js"></script>
 <script src="tutorial.js"></script>
 <script src="titoli.js"></script>
+<script src="segnala.js"></script>
 <script>
 if (!posto && memoriaOk) location.replace('index.html'); // nessuna partita aperta: si sceglie nella schermata principale
-document.getElementById('chi-gioca').innerHTML = `${sicuro(eroe().nome)} <a href="index.html">Schermata principale</a> <button type="button" class="collegamento" id="rifai-tutorial">Rifai il tutorial</button> <button type="button" class="collegamento" id="vedi-titoli">Titoli di coda</button>`;
+document.getElementById('chi-gioca').innerHTML = `${sicuro(eroe().nome)} <a href="index.html">Schermata principale</a> <button type="button" class="collegamento" id="rifai-tutorial">Rifai il tutorial</button> <button type="button" class="collegamento" id="vedi-titoli">Titoli di coda</button> <button type="button" class="collegamento" id="segnala-qui">Segnala un problema</button>`;
+document.getElementById('segnala-qui').onclick = apriSegnala;
 document.getElementById('vedi-titoli').onclick = () => mostraTitoli({ giocatore: !frontiera() });
 const guida = creaTutorial(); document.getElementById('rifai-tutorial').onclick = () => { location.hash = ''; guida.ricomincia(); };
 </script>

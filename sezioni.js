@@ -52,6 +52,10 @@ const SEZIONI = {
   "27-emmet-scrivere-html-più-in-fretta",
   "2.7 Emmet: scrivere HTML più in fretta"
  ],
+ "2.8": [
+  "28-errori-comuni",
+  "2.8 Errori comuni"
+ ],
  "3.1": [
   "31-cosè-git-e-cosè-github",
   "3.1 Cos'è Git, e cos'è GitHub"

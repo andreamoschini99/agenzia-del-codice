@@ -42,7 +42,7 @@ function ripulisci() { for (const x of [...CASI, ...ESERCIZI]) if (salvati[x.id]
 // Progressi di prima che esistessero i livelli: i casi già chiusi ricevono le loro stelle
 function adotta() { for (const x of [...CASI, ...ESERCIZI]) if (salvati[x.id]?.fase === 'chiuso' && !stelleDi(x)) registra(x, salvati[x.id]); segnaFinale(); }
 function daCapo() { // il tutorial già fatto resta fatto
-  const prova = stelleDi(LIVELLI[0]); for (const x of [...CASI, ...ESERCIZI]) if (x.capitolo) delete salvati[x.id]; for (const k of ['_stelle', '_atto', '_caso', '_posizione', '_quiz', '_favori', '_finali', '_ritorno', '_arrivo', '_festa', '_memoria', '_giorno', '_ora', '_serie']) delete salvati[k]; if (prova) salvati._stelle = { [LIVELLI[0].id]: prova }; salva(); }
+  const prova = stelleDi(LIVELLI[0]); for (const x of [...CASI, ...ESERCIZI]) if (x.capitolo) delete salvati[x.id]; for (const k of ['_stelle', '_atto', '_caso', '_posizione', '_quiz', '_favori', '_aiuti', '_finali', '_ritorno', '_arrivo', '_festa', '_memoria', '_giorno', '_ora', '_serie']) delete salvati[k]; if (prova) salvati._stelle = { [LIVELLI[0].id]: prova }; salva(); }
 
 // ---------- La storia ----------
 // scena: il tipo di indizio (mondo/scene.js) e due frasi, per la scena che apre ogni parte dopo la prima. apertura: la stessa storia per intero, si rilegge in Livelli.
