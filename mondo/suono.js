@@ -29,9 +29,9 @@ const suono = (() => {
   }
   function volumi() { if (!c) return; const t = c.currentTime, v = pref.muto ? 0 : 1; usc.musica.gain.setTargetAtTime(v * pref.musica * (stanza === 'indagine' ? .6 : 1), t, .25); usc.suoni.gain.setTargetAtTime(v * pref.suoni, t, .05); }
   // ---------- Strumenti ----------
-  function nota(m, t, dura, { forza = .1, onda = 'sine', attacco = .008, verso = usc.musica, eco = usc.eco, taglio = 0, sale = 0, stona = 0 }) {
+  function nota(m, t, dura, { forza = .1, onda = 'sine', attacco = .008, verso = usc.musica, eco = usc.eco, taglio = 0, sale = 0, stona = 0, tieni = false }) {
     const o = c.createOscillator(), g = c.createGain(); o.type = onda; o.frequency.setValueAtTime(hz(m), t); o.detune.value = stona; if (sale) o.frequency.exponentialRampToValueAtTime(hz(m + sale), t + dura);
-    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(forza, t + attacco); g.gain.exponentialRampToValueAtTime(.0001, t + dura);
+    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(forza, t + attacco); if (tieni) g.gain.setValueAtTime(forza, Math.max(t + attacco, t + dura * .72)); /* tieni: resta acceso, sfuma solo alla fine */ g.gain.exponentialRampToValueAtTime(.0001, t + dura);
     let u = o; if (taglio) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = taglio; o.connect(f); u = f; } u.connect(g); g.connect(verso); if (eco) g.connect(eco); o.start(t); o.stop(t + dura + .05);
   }
   function soffio(t, dura, { forza = .1, tipo = 'bandpass', freq = 2000, q = 1, verso = usc.musica }) {
@@ -44,10 +44,12 @@ const suono = (() => {
   let frase = [], ultima = 3;
   function scorri() {
     if (!c || c.state !== 'running') return;
+    if (inAttesa) { if (performance.now() - inAttesa[2] < 1500) colonna(inAttesa[0], inAttesa[1]); inAttesa = null; } // il browser ha appena acceso l'audio
     if (prossimo < c.currentTime - .5) prossimo = c.currentTime + .05; // dopo una pausa riparte senza rincorrere
     while (prossimo < c.currentTime + .35) { passoMusica(battuta, prossimo); const g = GIRI[quartiere] || GIRI['Centro JavaScript'], bpm = stanza === 'minigioco' ? 126 : g.bpm, ottavo = 30 / bpm; prossimo += ottavo * (battuta % 2 ? .78 : 1.22); /* lo swing: lungo, corto */ battuta++; }
   }
   function passoMusica(n, t) {
+    if (stanza === 'filmato') return; // durante il filmato suona la sua colonna
     const g = GIRI[quartiere] || GIRI['Centro JavaScript'], k = n % 8, giro = Math.floor(n / 8), accordo = g.giro[giro % 4], [basso, ...note] = accordo, quieta = stanza === 'indagine', corsa = stanza === 'minigioco';
     if (!quieta || giro % 2 === 0 || corsa) { if (k === 0) note.forEach((m, i) => piano(m, t + i * .012, .045)); else if (k === 5 && !quieta && giro % 2) note.slice(1).forEach((m) => piano(m, t, .028, .9)); }
     if (k === 0) nota(basso, t, .95, { forza: .2, onda: 'triangle', taglio: 420, eco: null }); // contrabbasso
@@ -58,6 +60,69 @@ const suono = (() => {
     // la melodia: una frase, una pausa; ogni tanto la frase si ripete
     if (k === 0 && giro % 4 === 0 && (!frase.length || Math.random() < .55)) { frase = Array.from({ length: 16 }, (_, i) => { if (Math.random() > (i % 2 ? .22 : .46)) return null; ultima = Math.max(0, Math.min(g.scala.length - 1, ultima + caso([-2, -1, -1, 1, 1, 2]))); return ultima; }); }
     const q = n % 32; if (q < 16 && frase[q] != null && (!quieta || q % 4 === 0)) vibra(g.scala[frase[q]] + (quieta ? -12 : 0), t + Math.random() * .012, quieta ? .035 : .06);
+  }
+  // ---------- La colonna sonora del filmato d'inizio ----------
+  // Una frase per quadro, scritta apposta per il racconto. Torna sempre lo stesso tema (la-re-mi-fa#): acceso, poi stonato, poi spento, poi di nuovo intero.
+  // Ogni quadro suona in un suo volume: se il quadro si salta, la sua musica sfuma e parte quella dopo.
+  let colonnaOra = null, inAttesa = null;
+  function spegniColonna(lento = .3) { if (!colonnaOra || !c) return; const g = colonnaOra, t = c.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.setTargetAtTime(0, t, lento); setTimeout(() => g.disconnect(), lento * 12000); colonnaOra = null; }
+  const COLONNE = {
+    arrivo: [
+      // 0. «C'era un'isola fatta di codice»: un carillon caldo in re maggiore, con qualche luce che brilla in alto
+      ({ carillon, tappeto, basso, luce }) => {
+        tappeto([50, 57, 62, 66], 0, 3.4); tappeto([47, 55, 59, 62, 67], 3.2, 3.6); basso(38, 0, 3.3); basso(43, 3.2, 3.4);
+        [[69, .3], [74, .8], [76, 1.3], [78, 1.8, 1.4], [76, 3.0], [74, 3.5], [71, 4.0], [69, 4.5, 2]].forEach(([m, t, d]) => carillon(m, t, .075, d));
+        [[90, 1.05], [93, 2.5], [86, 3.9], [90, 5.4], [95, 5.9]].forEach(([m, t]) => luce(m, t));
+      },
+      // 1. «Poi sono arrivati gli errori. Piccoli, uno ogni sera»: lo stesso tema, ma una nota sbaglia, un'altra stona, e alla fine si inceppa
+      ({ carillon, tappeto, basso, errore }) => {
+        tappeto([47, 54, 59, 62], 0, 3.1); tappeto([43, 55, 58, 62], 3.0, 3.2); basso(35, 0, 3); basso(31, 3, 3.1);
+        [[69, .2], [74, .7], [76, 1.2], [77, 1.7, 1], [76, 2.7, .8, -35], [74, 3.2], [73, 3.7]].forEach(([m, t, d, s]) => carillon(m, t, .07, d, s));
+        [4.2, 4.45, 4.7, 4.95, 5.2].forEach((t, i) => carillon(74, t, .06 - i * .01, .4, -i * 12));
+        [[1.0, 101], [2.4, 98], [3.45, 104], [4.3, 97], [4.9, 102], [5.4, 99], [5.75, 105]].forEach(([t, m]) => errore(m, t));
+      },
+      // 2. «Una notte non ha funzionato più niente»: il carillon si scarica e scende, resta un bordone scuro in re minore
+      ({ carillon, tappeto, basso, N }) => {
+        N(74, .05, 1.6, { forza: .07, sale: -14 }); N(86, .05, .7, { forza: .02, sale: -14 }); carillon(69, .5, .04, 1.2, -60);
+        N(38, .3, 6.4, { forza: .1, onda: 'triangle', taglio: 300, attacco: 1.4, tieni: true }); N(45, .6, 6.1, { forza: .055, onda: 'triangle', taglio: 300, attacco: 1.6, tieni: true });
+        tappeto([50, 53, 57], 2.2, 4.2, .03); [[50, 2.4], [48, 3.4], [46, 4.4], [45, 5.4]].forEach(([m, t]) => basso(m - 12, t, 1.2, .14));
+      },
+      // 3. «Zero stava indagando. Da quella notte non si trova più»: un clarinetto da giallo, un orologio che ticchetta
+      ({ legno, tappeto, basso, ticchettio }) => {
+        tappeto([50, 53, 57, 64], 0, 3.1, .028); tappeto([45, 61, 64, 67], 2.9, 2.8, .028); basso(38, 0, 3); basso(33, 2.9, 2.6);
+        [[57, .3, .7], [62, 1.0, .6], [65, 1.6, 1.2], [64, 2.8, .6], [61, 3.4, .6], [57, 4.0, 1.5]].forEach(([m, t, d]) => legno(m, t, d));
+        for (let t = .25; t < 5.4; t += .5) ticchettio(t, t % 1 < .5);
+      },
+      // 4. «Stasera qualcuno è venuto a riaprire l'agenzia»: gli accordi salgono verso casa, il tema riprova da capo
+      ({ carillon, tappeto, basso, archi }) => {
+        tappeto([46, 58, 62, 65], 0, 2.6); tappeto([48, 60, 64, 67], 2.5, 2.6); basso(34, 0, 2.5); basso(36, 2.5, 2.5);
+        archi([62, 65, 70], 0, 2.6); archi([64, 67, 72], 2.5, 2.7);
+        [[69, .6], [74, 1.1], [76, 1.6, 1.2], [69, 3.0], [74, 3.5], [76, 4.0], [79, 4.5, .9]].forEach(([m, t, d]) => carillon(m, t, .07, d));
+      },
+      // 5. «Tocca a te»: il tema intero, in alto, e la città comincia a suonare
+      ({ carillon, tappeto, basso, archi, luce }) => {
+        tappeto([50, 57, 62, 66, 69], 0, 5.5, .04); archi([62, 66, 69, 74], 0, 5.5, .022); basso(38, 0, 2.6, .2); basso(45, 2.6, 2.8, .17);
+        [[69, .15], [74, .55], [76, .95], [78, 1.35], [81, 1.8, 3]].forEach(([m, t, d]) => carillon(m, t, .085, d));
+        [74, 78, 81, 86, 90, 93].forEach((m, i) => luce(m, 2.0 + i * .12, .03));
+      }
+    ]
+  };
+  function colonna(nome, i) {
+    if (!c) return; if (c.state !== 'running') { inAttesa = [nome, i, performance.now()]; return; }
+    inAttesa = null; spegniColonna(); const frase = COLONNE[nome]?.[i]; if (!frase) return;
+    const v = c.createGain(); v.gain.value = .78; v.connect(usc.musica); v.connect(usc.eco); colonnaOra = v; const t0 = c.currentTime + .06;
+    const N = (m, t, dura, o = {}) => nota(m, t0 + t, dura, { verso: v, eco: null, ...o });
+    frase({
+      N,
+      carillon: (m, t, f, d = .9, stona = 0) => { N(m, t, d + .8, { forza: f, stona }); N(m + 12, t, .5, { forza: f * .3, stona }); N(m + 19, t, .22, { forza: f * .1, stona }); },
+      tappeto: (acc, t, d, f = .035) => acc.forEach((m, k) => N(m, t + k * .02, d + .4, { forza: f * .6, onda: 'triangle', taglio: 900, attacco: Math.min(1.2, d * .35), tieni: true })),
+      basso: (m, t, d, f = .18) => N(m, t, d, { forza: f, onda: 'triangle', taglio: 380, attacco: .03 }),
+      archi: (acc, t, d, f = .016) => acc.forEach((m) => { for (const s of [-7, 7]) N(m, t, d + .4, { forza: f * .7, onda: 'sawtooth', taglio: 1300, attacco: d * .5, stona: s, tieni: true }); }),
+      legno: (m, t, d) => { N(m, t, d + .25, { forza: .085, onda: 'triangle', taglio: 1100, attacco: .09 }); N(m, t, d + .2, { forza: .022, onda: 'square', taglio: 800, attacco: .12 }); },
+      luce: (m, t, f = .022) => N(m, t, .9, { forza: f }),
+      errore: (m, t) => { N(m, t, .045, { forza: .028, onda: 'square', taglio: 4200 }); N(m - 13, t + .05, .04, { forza: .02, onda: 'square', taglio: 4200 }); },
+      ticchettio: (t, forte) => soffio(t0 + t, .035, { forza: forte ? .03 : .018, tipo: 'bandpass', freq: forte ? 3200 : 2500, q: 6, verso: v })
+    });
   }
   // ---------- Effetti ----------
   const S = (o) => ({ verso: usc.suoni, eco: usc.ecoSuoni, ...o });
@@ -84,9 +149,9 @@ const suono = (() => {
     botto: (t) => { soffio(t, .5, { forza: .1, tipo: 'lowpass', freq: 420, verso: usc.suoni }); soffio(t + .08, .7, { forza: .022, tipo: 'highpass', freq: 5200, verso: usc.suoni }); },
     record: (t) => [67, 72, 76, 79, 84].forEach((m, i) => nota(m, t + i * .1, .5, S({ forza: .1, onda: 'triangle' })))
   };
-  const suona = (nome, ...a) => { if (!c || c.state !== 'running' || pref.muto || !EFFETTI[nome]) return; EFFETTI[nome](c.currentTime + .005, ...a); };
+  const suona = (nome, ...a) => { if (nome === 'colonna') return colonna(...a); if (!c || c.state !== 'running' || pref.muto || !EFFETTI[nome]) return; EFFETTI[nome](c.currentTime + .005, ...a); };
   addEventListener('visibilitychange', () => { if (c) document.hidden ? c.suspend() : c.resume(); });
   return { accendi, suona, EFFETTI: Object.keys(EFFETTI), get contesto() { return c; }, get uscite() { return usc; }, get battuta() { return battuta; },
     get preferenze() { return pref; }, regola(p) { pref = { ...pref, ...p }; volumi(); },
-    stanza(s) { if (s !== stanza) { stanza = s; volumi(); } }, quartiere(q) { if (GIRI[q]) quartiere = q; }, mare(v) { if (c) usc.mare.gain.setTargetAtTime(v * .34, c.currentTime, .6); } };
+    stanza(s) { if (s !== stanza) { if (stanza === 'filmato') spegniColonna(1.1); /* a fine filmato l'ultima nota sfuma dentro la musica della città */ stanza = s; volumi(); } }, colonna, quartiere(q) { if (GIRI[q]) quartiere = q; }, mare(v) { if (c) usc.mare.gain.setTargetAtTime(v * .34, c.currentTime, .6); } };
 })();

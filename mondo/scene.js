@@ -42,12 +42,12 @@ function creaScene({ io, citta, calmo, suona, stanza, curato, partenza, dietroEr
     const cammina = (v) => (t, dt) => { if (io.x >= partenza.x) { io.vel = 0; return; } io.vel = v; io.x += v * dt; io.passo += v * dt * 1.5; if (Math.floor(io.passo / Math.PI) !== s.piede) { s.piede = Math.floor(io.passo / Math.PI); suona('passo', 'strada'); } };
     for (const [i] of citta.luoghiCase) { forzati.add(i); rovina(i, true); } // anche se si rivede a partita avanzata
     avvia([
-      { dura: 6.5, testo: T[0], vista: volo([-10, 62, 150], [10, 40, 112], [2, 4, 10], [4, 5, 0]), centro: () => [0, 0, 20], entra() { stanza('indagine'); suona('spento'); eroeQui(partenza.x - 8); io.y = -60; /* non è ancora in scena */ } },
-      { dura: 6, testo: T[1], vista: volo([-66, 8.2, -66], [-48, 7.8, -66.4], [-20, 8.4, -67], [0, 8.4, -67]), centro: () => [-30, 5, -66] },
-      { dura: 6.5, testo: T[2], vista: volo([52, 2.2, 1.5], [26, 2.6, -.5], [-10, 8, 0], [-40, 7, 0]), centro: () => [10, 0, 0], entra() { suona('crollo'); } },
-      { dura: 5.5, testo: T[3], vista: volo([-70, 2.2, 10], [-76, 2, 6.5], [-95, 5, 0], [-95, 4.2, 0]), centro: () => [-86, 0, 0] },
-      { dura: 5, testo: T[4], centro: () => [io.x, 0, 0], entra() { eroeQui(partenza.x - 7.5); }, ogni: cammina(1.5), vista: (k) => { const h = testa(), q = calmo ? .5 : k; return { occhio: [h[0] + 3.6 - q * .5, h[1] - .25 + q * .25, 1.5 - q * .5], mira: [h[0], h[1] - .12, h[2]] }; } },
-      { dura: 5.5, testo: T[5], piccolo: 'Ogni caso risolto riaccende un palazzo.', stacco: false, centro: () => [io.x, 0, 0], ogni: cammina(1.7), vista: (k) => { const h = testa(), f = dietroEroe(), q = calmo ? 1 : liscio(k), a = rad(67) - q * rad(247), r = 3.4 + (f.dist - 3.4) * q; /* gira attorno e finisce alle spalle, dove comincia il gioco */
+      { dura: 6.5, testo: T[0], vista: volo([-10, 62, 150], [10, 40, 112], [2, 4, 10], [4, 5, 0]), centro: () => [0, 0, 20], entra() { stanza('filmato'); suona('colonna', 'arrivo', 0); eroeQui(partenza.x - 8); io.y = -60; /* non è ancora in scena */ } },
+      { dura: 6, testo: T[1], vista: volo([-66, 8.2, -66], [-48, 7.8, -66.4], [-20, 8.4, -67], [0, 8.4, -67]), centro: () => [-30, 5, -66], entra() { suona('colonna', 'arrivo', 1); } },
+      { dura: 6.5, testo: T[2], vista: volo([52, 2.2, 1.5], [26, 2.6, -.5], [-10, 8, 0], [-40, 7, 0]), centro: () => [10, 0, 0], entra() { suona('crollo'); suona('colonna', 'arrivo', 2); } },
+      { dura: 5.5, testo: T[3], vista: volo([-70, 2.2, 10], [-76, 2, 6.5], [-95, 5, 0], [-95, 4.2, 0]), centro: () => [-86, 0, 0], entra() { suona('colonna', 'arrivo', 3); } },
+      { dura: 5, testo: T[4], centro: () => [io.x, 0, 0], entra() { eroeQui(partenza.x - 7.5); suona('colonna', 'arrivo', 4); }, ogni: cammina(1.5), vista: (k) => { const h = testa(), q = calmo ? .5 : k; return { occhio: [h[0] + 3.6 - q * .5, h[1] - .25 + q * .25, 1.5 - q * .5], mira: [h[0], h[1] - .12, h[2]] }; } },
+      { dura: 5.5, testo: T[5], piccolo: 'Ogni caso risolto riaccende un palazzo.', stacco: false, centro: () => [io.x, 0, 0], entra() { suona('colonna', 'arrivo', 5); }, ogni: cammina(1.7), vista: (k) => { const h = testa(), f = dietroEroe(), q = calmo ? 1 : liscio(k), a = rad(67) - q * rad(247), r = 3.4 + (f.dist - 3.4) * q; /* gira attorno e finisce alle spalle, dove comincia il gioco */
         return { occhio: [h[0] + Math.cos(a) * r * (1 - .04 * q), h[1] + (f.occhio[1] - h[1]) * q, Math.sin(a) * r * (1 - q ** 6)], mira: fra([h[0], h[1] - .12, 0], f.mira, q) }; } }
     ], () => { Object.assign(io, partenza, { y: quota(partenza.x, partenza.z), vel: 0 }); poi?.(); }, true, TRAMONTO);
   }
