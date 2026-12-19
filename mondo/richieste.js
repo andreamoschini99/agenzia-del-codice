@@ -91,5 +91,10 @@ const RICHIESTE = [
   { id: 'cartello', chi: 'Selma', cap: 33, sez: '33.8', tipo: 'riga',
     chiede: 'Il cartello del cantiere funziona, ma la console si lamenta. Quale riga correggo?',
     codice: ['function Cartello() {', '  return (', '    <h1 class="cartello">Riva Nuova</h1>', '  );', '}'], giusta: 3,
-    perche: 'Nel JSX si scrive <code>className</code> al posto di <code>class</code>, che in JavaScript è una parola riservata. La console avvisa: <em>Did you mean className?</em>' }
+    perche: 'Nel JSX si scrive <code>className</code> al posto di <code>class</code>, che in JavaScript è una parola riservata. La console avvisa: <em>Did you mean className?</em>' },
+  { id: 'mazzi', chi: 'Ines', cap: 34, sez: '34.10', tipo: 'scegli',
+    chiede: 'Sul mio cartellino scrivo «Ultimi mazzi!» solo quando ne restano pochi. Stamattina i mazzi erano finiti, e sul cartellino c\'era uno 0 tutto solo. Che cosa è successo?',
+    codice: ['{mazzi && <span>Ultimi mazzi!</span>}', '// mazzi vale 0'],
+    opzioni: ['&& restituisce lo 0, e React stampa i numeri', 'Manca la key sullo span', 'React stampa sempre la condizione di &&'],
+    perche: '<code>&&</code> restituisce il primo valore falso: con <code>false</code> React non disegna niente, ma lo <strong>0</strong> lo stampa. Si scrive la condizione intera: <code>{mazzi &gt; 0 && …}</code>.' }
 ];

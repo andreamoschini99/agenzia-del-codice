@@ -259,3 +259,12 @@ domande(33, [
   ['33.8', 'A che cosa serve <>…</>?', 'A tenere insieme più elementi, senza un tag in più', 'A scrivere un commento', 'A importare un componente', 'Si chiama Fragment. Un componente può restituire un solo elemento esterno.'],
   ['33.9', 'L\'immagine è public/logo.svg. Che cosa scrivi in src?', '/logo.svg', '/public/logo.svg', '../public/logo.svg', 'Quello che sta in <code>public/</code> si raggiunge dalla radice del sito, senza scrivere <code>public</code>.']
 ]);
+domande(34, [
+  ['34.1', 'Che cosa compare con <code>{[\'Pane\', \'Latte\']}</code> nel JSX?', 'PaneLatte', 'Pane, Latte', 'Un errore in console', 'Gli elementi di un array vengono stampati uno dopo l\'altro, attaccati, senza virgole né spazi.'],
+  ['34.2', 'Che cosa restituisce <code>map</code>?', 'Un array nuovo', 'L\'array di partenza, modificato', 'Il primo elemento trasformato', 'In React quell\'array nuovo è fatto di elementi JSX, e diventa la lista. L\'array di partenza non cambia.'],
+  ['34.3', 'Qual è la key migliore per una lista di prodotti?', 'L\'id dei dati', 'L\'indice del map', 'Lo stesso testo per tutti', 'L\'indice va bene solo per una lista che non cambia mai; una key uguale per tutti fa protestare la console.'],
+  ['34.6', 'Come arrivano le props nel componente figlio?', 'Tutte in un oggetto, il primo parametro', 'Una per parametro, nell\'ordine degli attributi', 'In un array', 'Con il destructuring nei parametri si prendono subito quelle che servono.'],
+  ['34.8', 'Che cosa vale <code>key</code> dentro il componente figlio?', 'undefined', 'L\'id del prodotto', 'L\'indice della lista', 'La key la usa solo React. Se nel figlio serve l\'id, si passa con un altro nome: <code>id={prodotto.id}</code>.'],
+  ['34.9', 'Quando scatta il valore di default di una prop?', 'Quando la prop arriva undefined', 'Quando la prop è una stringa vuota', 'Sempre, anche se la prop arriva', 'Con <code>descrizione=""</code> la prop arriva, e il default non scatta.'],
+  ['34.11', 'Che cosa arriva nella prop <code>children</code>?', 'Quello che sta tra il tag di apertura e quello di chiusura', 'Tutti i componenti del progetto', 'Gli attributi del tag', 'Serve per i contenitori: il componente decide la cornice, chi lo usa decide il contenuto.']
+]);

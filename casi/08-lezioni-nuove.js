@@ -105,7 +105,7 @@ nuovoCaso({
   id: 'insegna-minuscola', capitolo: 33, titolo: 'L\'insegna minuscola', cliente: { nome: 'Ombretta', abito: '#7a5fa0', testa: '#c9773f' },
   breve: 'Cornici Ombretta', chiacchiera: 'Una cornice storta si vede. Una cornice vuota, invece, sembra arte moderna.',
   diario: 'Una pagina si costruisce a pezzi, e ogni pezzo ha un nome con la maiuscola. Se lo chiami piano, non si volta nessuno. Tu il mio l\'hai sempre scritto bene.',
-  ritorno: ['Lidia', 'pittrice', 'L\'insegna di Ombretta è tornata. Il componente c\'era, ma lo chiamavano con la minuscola e React cercava un tag.'],
+  ritorno: ['Elsa', 'pittrice', 'L\'insegna di Ombretta è tornata. Il componente c\'era, ma lo chiamavano con la minuscola e React cercava un tag.'],
   sommario: 'Il componente è scritto bene, ma nella pagina l\'insegna non c\'è.', argomenti: 'componenti, PascalCase, import',
   racconto: `<p>Ombretta fa cornici, e da ieri ha il sito in React. L'ha diviso in componenti, come le hanno insegnato.</p>
     <blockquote>«La frase sotto si vede. L'insegna no. Il file c'è, l'ho importato, l'ho messo al suo posto. Nessuna pagina bianca,
@@ -173,3 +173,86 @@ versione(33, { titolo: 'Due quadri, nessuna parete', sez: '33.8', jsx: true, fil
   d: ['Quanti elementi esterni può restituire un componente?', 'Uno solo', 'Al massimo due', 'Quanti ne vuoi'],
   perche: 'Un componente restituisce <strong>un solo</strong> elemento esterno. Il Fragment, <code>&lt;&gt;…&lt;/&gt;</code>, tiene insieme gli altri senza aggiungere niente alla pagina.',
   ai: ['Serve un contenitore attorno ai due elementi.', 'Apri con <code>&lt;&gt;</code> prima del titolo e chiudi con <code>&lt;/&gt;</code> dopo il paragrafo.'] });
+
+// ---------- Capitolo 34 ----------
+// Liste, key, props, default e rendering condizionale, con il React in miniatura di jsx.js (che ora conosce anche key e children).
+const GUSTI = "// I gusti della vetrina: un array di oggetti, ognuno con un id diverso\nconst gusti = [\n  { id: 1, nome: 'Pistacchio', prezzo: 2.5 },\n  { id: 2, nome: 'Nocciola', prezzo: 2.5 },\n  { id: 3, nome: 'Fragola', prezzo: 2 },\n  { id: 4, nome: 'Limone', prezzo: 2 },\n];\n\nexport default gusti;\n";
+nuovoCaso({
+  id: 'vetrina-vuota', capitolo: 34, titolo: 'La vetrina vuota', cliente: { nome: 'Gemma', abito: '#3f9e8a', testa: '#6b3e26' },
+  breve: 'Gelati Gemma', chiacchiera: 'Il gelato si scioglie, il menu no. Il mio, a quanto pare, non arriva nemmeno a sciogliersi.',
+  diario: 'Una lista si scrive una volta sola, e poi si ripete da sé, una riga per ogni cosa. Ma se la mano che la scrive non consegna niente, resta il foglio bianco, e nessuno protesta. Le cose che mancano in silenzio sono le più difficili da trovare.',
+  ritorno: ['Rebecca', 'cameriera', 'Da Gemma la vetrina dei gusti è piena. La funzione di map lavorava, ma con le graffe e senza return non consegnava niente.'],
+  sommario: 'I dati ci sono, la console tace, ma la vetrina dei gusti è vuota.', argomenti: 'map, liste in JSX, tonde e graffe dopo la freccia',
+  racconto: `<p>Gemma ha una gelateria e un sito in React. Ieri ha messo i gusti in un file a parte, come si fa: un array di oggetti, e un <code>map</code> che li disegna.</p>
+    <blockquote>«Il titolo c'è. La vetrina no. Niente pagina bianca, niente riquadro rosso, niente di niente in console. Se ci fosse un errore, almeno saprei con chi prendermela.»</blockquote>`,
+  notizia: ['Il cameriere prende le ordinazioni e non le porta', 'Annota tutto con cura, tavolo per tavolo. In cucina però non arriva nessun foglietto: li tiene in tasca.'],
+  file: 'src/App.jsx', tipo: 'js', jsx: true, pagina: ROOT, css: 'body{font-family:system-ui,sans-serif}.vetrina{list-style:none;padding:0;display:grid;gap:8px}.vetrina li{background:#e8f6f2;border-left:6px solid #3f9e8a;border-radius:8px;padding:10px 14px}',
+  filePrima: 'src/dati/gusti.js', prima: GUSTI,
+  codice: `import gusti from './dati/gusti.js';
+
+export default function App() {
+  console.log(gusti.length);
+
+  return (
+    <main>
+      <h1>Gelati Gemma</h1>
+      <ul className="vetrina">
+        {gusti.map((gusto) => {
+          <li key={gusto.id}>{gusto.nome}: {gusto.prezzo.toFixed(2)} €</li>;
+        })}
+      </ul>
+    </main>
+  );
+}
+`,
+  ripara: [['{gusti.map((gusto) => {\n          <li', '{gusti.map((gusto) => (\n          <li'], ['€</li>;\n        })}', '€</li>\n        ))}']],
+  verifica({ q, messaggi }) {
+    if (q('#vite')) return 'Vite non riesce a tradurre il file: leggi il riquadro rosso.';
+    if (!q('#root').textContent) return 'La pagina è bianca: leggi la console.';
+    if (!q('#root h1')) return 'Il titolo deve restare.';
+    const voci = [...q('#root').querySelectorAll('.vetrina li')].map((li) => li.textContent.replace(/\s+/g, ' ').trim());
+    if (!voci.length) return 'La vetrina è ancora vuota.';
+    if (voci.length !== 4) return `Nella vetrina ci sono ${voci.length} gusti: devono essere i quattro del file.`;
+    if (voci[0] !== 'Pistacchio: 2.50 €' || voci[2] !== 'Fragola: 2.00 €') return `Ogni gusto deve mostrare nome e prezzo, come prima: <em>Pistacchio: 2.50 €</em>. Ora si legge «${voci[0].replace(/</g, '&lt;')}».`;
+    return messaggi.some((m) => m.tipo === 'errore') ? 'La vetrina è piena, ma la console avvisa ancora.' : null;
+  },
+  sospettati: [
+    ['graffe', 'Le graffe della freccia', 'La funzione dentro map non restituisce niente'],
+    ['dati', 'Il file dei gusti', 'I gusti non arrivano nel componente', 'console', 'La console scrive <code>4</code>: l\'array è arrivato, intero.'],
+    ['chiave', 'La key', 'Una key sbagliata nasconde le voci', 'testimone', 'Una key che manca o si ripete fa protestare la console, ma non toglie niente dalla pagina. E qui la console tace.'],
+    ['stile', 'Il CSS', 'Le voci ci sono, ma non si vedono', 'elements', 'La lista nella pagina è vuota davvero: dentro la <code>ul</code> non c\'è nessun <code>li</code> da nascondere.']
+  ],
+  luoghi: {
+    codice: '<p>Il componente: guarda bene che cosa c\'è subito dopo la freccia del <code>map</code>, e che cosa manca dentro.</p>',
+    console: '<p>Un solo numero, e nessun avviso. Anche il silenzio è un indizio.</p>',
+    elements: '<p>Cerca le voci dentro <code>#root</code>: che cosa c\'è nella <code>ul</code>?</p>',
+    testimone: ['Il garzone', 'Ha scritto il file dei gusti', `<blockquote>«I gusti li ho messi io, con un id ciascuno. Le key, sa, servono a React per riconoscerli: se mancano lui brontola, ma li disegna lo stesso.»</blockquote><pre>${GUSTI.trimEnd().replace(/</g, '&lt;')}</pre>`]
+  },
+  proveValide: ['codice', 'console', 'elements'], provaSbagliata: 'Questo scagiona qualcuno, ma non dice perché la lista resta vuota.',
+  domanda: ['Perché la lista resta vuota senza errori?', 'Con le graffe dopo la freccia serve return: map produce undefined', 'La key fa sparire gli elementi', 'map ha svuotato l\'array dei gusti', 'La console dice 4 e non protesta: i dati ci sono, e la key non c\'entra.'],
+  riparazione: 'Riempi la vetrina con i quattro gusti, nome e prezzo.',
+  aiuti: ['La funzione dentro <code>map</code> che cosa restituisce, alla fine di ogni giro?', 'Dopo la freccia: con le tonde il JSX viene restituito da solo, con le graffe serve <code>return</code>.', 'Cambia <code>{</code> e <code>}</code> della freccia in <code>(</code> e <code>)</code>, e togli il punto e virgola dopo <code>&lt;/li&gt;</code>. Oppure scrivi <code>return</code> davanti alla <code>&lt;li&gt;</code>.'],
+  spiegazione: '<p>Con le graffe dopo la freccia la funzione ha un corpo, e senza <code>return</code> non restituisce niente: <code>map</code> produce quattro <code>undefined</code>, e React non disegna <code>undefined</code>. Nessun errore, solo una lista vuota. Con le tonde il JSX viene restituito da solo.</p>',
+  righe: [['Righe 10-12', '<code>(gusto) =&gt; ( &lt;li …&gt;…&lt;/li&gt; )</code>: le tonde restituiscono la voce a ogni giro.']],
+  regola: 'Nel <code>map</code> del JSX: tonde dopo la freccia, oppure graffe <strong>con</strong> <code>return</code>.',
+  archivio: [{ cap: 34, ancora: '342-map-dai-dati-agli-elementi', nome: '34.2 map: dai dati agli elementi' }, { cap: 34, ancora: '343-la-key-unetichetta-per-ogni-elemento', nome: '34.3 La key' }, { cap: 34, ancora: '3413-errori-comuni', nome: '34.13 Errori comuni' }],
+  piste: [['Console', 'I dati arrivano, e nessuno protesta.'], ['Scheda Elements', 'Una lista senza voci.']],
+  finale: 'La vetrina si riempie, quattro gusti in fila. Gemma ne assaggia uno per controllare. Poi un altro, per sicurezza.'
+});
+versione(34, { titolo: 'Il prezzo tra virgolette', sez: '34.6', jsx: true, file: 'src/App.jsx', pagina: ROOT,
+  filePrima: 'src/components/CartellinoGusto.jsx', prima: 'export default function CartellinoGusto({ nome, prezzo }) {\n  return (\n    <li className="gusto">\n      {nome}: {prezzo.toFixed(2)} €\n    </li>\n  );\n}\n',
+  racconto: '«Due cartellini, scritti uguali. Quello della fragola funziona. Quello del pistacchio mi fa sparire tutta la vetrina, fragola compresa.»',
+  codice: "import CartellinoGusto from './components/CartellinoGusto.jsx';\n\nexport default function App() {\n  return (\n    <ul>\n      <CartellinoGusto nome=\"Pistacchio\" prezzo=\"2.5\" />\n      <CartellinoGusto nome=\"Fragola\" prezzo={2} />\n    </ul>\n  );\n}\n",
+  ripara: [['prezzo="2.5"', 'prezzo={2.5}']],
+  verifica({ q }) { const t = q('#root').textContent.replace(/\s+/g, ' '); return q('#vite') ? 'Vite non riesce a tradurre il file: leggi il riquadro rosso.' : !t.trim() ? 'La pagina è ancora bianca: leggi la console.' : !t.includes('Pistacchio: 2.50 €') ? 'Il cartellino del pistacchio deve mostrare <em>Pistacchio: 2.50 €</em>.' : !t.includes('Fragola: 2.00 €') ? 'Il cartellino della fragola deve restare com\'era.' : null; },
+  d: ['Che cosa arriva al componente con prezzo="2.5"?', 'Una stringa', 'Un numero', 'undefined'],
+  perche: 'Tra virgolette il valore è sempre una <strong>stringa</strong>, e le stringhe non hanno <code>toFixed</code>: il componente si rompe, e con lui tutta la pagina. Numeri, booleani e variabili si passano tra graffe.',
+  ai: ['La console dice <code>toFixed is not a function</code>: quale prezzo è arrivato come testo?', 'Scrivi <code>prezzo={2.5}</code>, come per la fragola.'] });
+versione(34, { titolo: 'Lo zero sul cartellino', sez: '34.10', jsx: true, file: 'src/App.jsx', pagina: ROOT,
+  racconto: '«Accanto a ogni gusto scrivo quante vaschette restano. Quando una è finita, invece di non scrivere niente, compare uno zero tutto solo. I clienti pensano che costi zero.»',
+  codice: "export default function App() {\n  const vaschette = [\n    { id: 1, gusto: 'Cioccolato', rimaste: 3 },\n    { id: 2, gusto: 'Menta', rimaste: 0 },\n  ];\n\n  return (\n    <ul>\n      {vaschette.map((vaschetta) => (\n        <li key={vaschetta.id}>\n          {vaschetta.gusto} {vaschetta.rimaste && <span>· ancora {vaschetta.rimaste}</span>}\n        </li>\n      ))}\n    </ul>\n  );\n}\n",
+  ripara: [['{vaschetta.rimaste && ', '{vaschetta.rimaste > 0 && ']],
+  verifica({ q }) { const li = [...q('#root').querySelectorAll('li')].map((x) => x.textContent.replace(/\s+/g, ' ').trim()); return q('#vite') ? 'Vite non riesce a tradurre il file: leggi il riquadro rosso.' : li.length !== 2 ? 'Le due vaschette devono restare nella lista.' : li[1] !== 'Menta' ? `Accanto alla menta si legge ancora «${li[1].replace(/</g, '&lt;')}»: lì non deve comparire niente.` : li[0] !== 'Cioccolato · ancora 3' ? 'Il cioccolato deve ancora dire quante vaschette restano.' : null; },
+  d: ['Perché accanto alla menta compare uno 0?', '&& restituisce lo 0, e React stampa i numeri', 'Manca una key', 'La menta non è nell\'array'],
+  perche: '<code>&&</code> restituisce il primo valore falso. Se è <code>false</code> React non disegna niente, ma se è il numero <strong>0</strong> lo stampa. Con i numeri si scrive la condizione intera: <code>rimaste &gt; 0 &&</code>.',
+  ai: ['Che cosa restituisce <code>0 && qualcosa</code>?', 'Scrivi una condizione che vale <code>true</code> o <code>false</code>: <code>vaschetta.rimaste &gt; 0 &&</code>.'] });

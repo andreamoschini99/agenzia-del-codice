@@ -791,5 +791,37 @@ const SEZIONI = {
  "33.9": [
   "339-immagini-e-stile",
   "33.9 Immagini e stile"
+ ],
+ "34.1": [
+  "341-un-array-tra-le-graffe",
+  "34.1 Un array tra le graffe"
+ ],
+ "34.2": [
+  "342-map-dai-dati-agli-elementi",
+  "34.2 map: dai dati agli elementi"
+ ],
+ "34.3": [
+  "343-la-key-unetichetta-per-ogni-elemento",
+  "34.3 La key: un'etichetta per ogni elemento"
+ ],
+ "34.6": [
+  "346-le-props-lo-stesso-stampo-dati-diversi",
+  "34.6 Le props: lo stesso stampo, dati diversi"
+ ],
+ "34.8": [
+  "348-props-e-map-insieme",
+  "34.8 Props e map insieme"
+ ],
+ "34.9": [
+  "349-valori-di-default",
+  "34.9 Valori di default"
+ ],
+ "34.10": [
+  "3410-rendering-condizionale",
+  "34.10 Rendering condizionale"
+ ],
+ "34.11": [
+  "3411-la-prop-children",
+  "34.11 La prop children"
  ]
 };

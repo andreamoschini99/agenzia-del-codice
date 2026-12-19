@@ -300,7 +300,7 @@
   for (const c of CASI) { const r = ritornoDi(c); if (!r) continue;
     const n = c.capitolo, ing = citta.ingressi.find((q) => q.n === n), gira = rad(PALAZZI[n][2]), d = [Math.sin(gira), Math.cos(gira)], l = [Math.cos(gira), -Math.sin(gira)], punto = (av, k) => [ing.x + d[0] * av + l[0] * k, ing.z + d[1] * av + l[1] * k];
     const libero = (av, a, b) => { for (let k = a; k <= b; k += .5) if (!sgombro(...punto(av, k))) return false; return true; };
-    let via = null; for (const lungo of [10, 7, 4]) for (const av of [4.4, 5.2, 3.6, 6, 3]) for (const a of [-lungo / 2, -lungo, 0, 2, -lungo - 2]) if (!via && libero(av, a, a + lungo)) via = [...punto(av, a), ...punto(av, a + lungo)];
+    let via = null; for (const lungo of [10, 7, 4, 2]) for (const av of [4.4, 5.2, 3.6, 6, 3, 2.4, 7]) for (const a of [-lungo / 2, -lungo, 0, 2, -lungo - 2]) if (!via && libero(av, a, a + lungo)) via = [...punto(av, a), ...punto(av, a + lungo)];
     if (!via) { console.warn('nessun posto per passeggiare', n); continue; }
     const [x0, z0, x1, z1] = via; GENTE.push({ x0, z0, x1, z1, l: Math.hypot(x1 - x0, z1 - z0), v: 1.1 + (n % 5) * .13, k: n * 7.3, salto: 0, nome: r[0], mestiere: r[1], frasi: [r[2]], cap: n, torna: n, tono: 48 + (n * 11) % 23,
       abito: ['#7d8799', '#a8633f', '#4f9158', '#8f4a6a', '#3f6a8f', '#c98f4a', '#5a5f8f'][n % 7], testa: ['#1f1c22', '#8a3f2a', '#e0c27a', '#6b4a35', '#8a8a92'][n % 5], capelli: ['corti', 'coda', 'ricci', 'caschetto', 'lunghi'][(n * 2) % 5], occhiali: n % 4 === 0, pelle: ['#eec1a0', '#8d5a3c', '#d9a27c', '#6f452f'][(n * 3) % 4], calzoni: ['#394561', '#4a3b34', '#3a4a3c'][n % 3] }); }
