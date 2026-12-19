@@ -140,7 +140,7 @@
 
   // ---------- Comandi ----------
   const tasti = new Set();
-  const ferma = () => { tasti.clear(); leva.x = leva.y = 0; leva.id = null; leva.corre = false; giro.id = null; el('leva').style.display = 'none'; };
+  const ferma = () => { tasti.clear(); mollaLeva(); giro.id = null; dita.clear(); pizzico = null; };
   addEventListener('keydown', (e) => {
     if (inPausa() || e.metaKey || e.ctrlKey || e.altKey) return;
     if (scene.attiva) { if (e.code === 'Escape') scene.salta(); else if ((e.code === 'Space' || e.code === 'Enter') && e.target.id !== 'cinema-salta') { if (scene.tocco && !e.repeat) scene.avanti(); } else return; e.preventDefault(); return; }
@@ -157,26 +157,38 @@
   });
   addEventListener('keyup', (e) => tasti.delete(e.code));
   addEventListener('blur', () => tasti.clear());
-  const leva = { x: 0, y: 0, id: null }, giro = { id: null };
+  // Sul telefono: la levetta è fissa in basso a destra e cammina; ogni altro dito guarda intorno; due dita insieme avvicinano o allontanano la camera.
+  // gesti: quanto si è camminato, girato e ingrandito con le dita, per il tutorial dei dispositivi touch.
+  const leva = { x: 0, y: 0, id: null }, giro = { id: null }, dita = new Map(), gesti = { cammino: 0, giro: 0, zoom: 0 }; let pizzico = null;
+  const centroLeva = () => { const r = el('leva').getBoundingClientRect(); return r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2, R: r.width * .42 } : null; };
+  const sullaLeva = (e) => { const c = centroLeva(); return !!c && Math.hypot(e.clientX - c.x, e.clientY - c.y) < c.R * 1.8; };
+  const apertura = () => { const [a, b] = [...dita.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+  function muoviLeva(e) {
+    const c = centroLeva(); if (!c) return; const dx = e.clientX - c.x, dy = e.clientY - c.y, d = Math.hypot(dx, dy), l = Math.max(c.R, d);
+    leva.x = dx / l; leva.y = dy / l; leva.corre = d > c.R * (leva.corre ? 1.15 : 1.45); // oltre il bordo si corre
+    el('leva').classList.toggle('corre', leva.corre); el('leva').firstElementChild.style.transform = `translate(${leva.x * c.R}px,${leva.y * c.R}px)`;
+  }
+  const mollaLeva = () => { leva.id = null; leva.x = leva.y = 0; leva.corre = false; const l = el('leva'); l.classList.remove('attiva', 'corre'); l.firstElementChild.style.transform = ''; };
   tela.addEventListener('pointerdown', (e) => {
     if (inPausa() || discorso || scene.attiva) return;
     tela.focus(); tela.setPointerCapture(e.pointerId);
-    if (e.pointerType !== 'mouse' && leva.id === null) { // il primo dito cammina, ovunque tocchi; il secondo guarda intorno
-      Object.assign(leva, { id: e.pointerId, x0: e.clientX, y0: e.clientY });
-      const l = el('leva'); Object.assign(l.style, { display: 'block', left: e.clientX + 'px', top: e.clientY + 'px' }); l.classList.remove('corre'); l.firstElementChild.style.transform = '';
-    } else Object.assign(giro, { id: e.pointerId, x: e.clientX, y: e.clientY });
+    if (e.pointerType !== 'mouse' && leva.id === null && sullaLeva(e)) { leva.id = e.pointerId; el('leva').classList.add('attiva'); muoviLeva(e); return; }
+    dita.set(e.pointerId, { x: e.clientX, y: e.clientY }); giro.id = e.pointerId;
+    if (dita.size === 2) pizzico = { d: apertura(), dist: cam.dist };
   });
   tela.addEventListener('pointermove', (e) => {
-    if (e.pointerId === leva.id) {
-      const R = 52; let dx = e.clientX - leva.x0, dy = e.clientY - leva.y0; const d = Math.hypot(dx, dy), oltre = d - R * 1.7, cerchio = el('leva');
-      if (oltre > 0) { leva.x0 += (dx / d) * oltre; leva.y0 += (dy / d) * oltre; dx = e.clientX - leva.x0; dy = e.clientY - leva.y0; Object.assign(cerchio.style, { left: leva.x0 + 'px', top: leva.y0 + 'px' }); } // la base segue il dito
-      const l = Math.max(R, Math.hypot(dx, dy)); leva.x = dx / l; leva.y = dy / l; leva.corre = d > R * (leva.corre ? 1.1 : 1.35);
-      cerchio.classList.toggle('corre', leva.corre); cerchio.firstElementChild.style.transform = `translate(${leva.x * R}px,${leva.y * R}px)`;
-    } else if (e.pointerId === giro.id) {
-      cam.yaw -= (e.clientX - giro.x) * .0052; cam.alto = limita(cam.alto + (e.clientY - giro.y) * .004, rad(-6), rad(66)); giro.x = e.clientX; giro.y = e.clientY; giro.ultimo = tempo;
-    }
+    if (e.pointerId === leva.id) { muoviLeva(e); return; }
+    const p = dita.get(e.pointerId); if (!p) return;
+    const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+    if (dita.size >= 2) { // due dita: avvicinarle allontana la camera come in una foto, allargarle la avvicina
+      const d = apertura(); if (pizzico && pizzico.d > 20 && d > 20) { const prima = cam.dist; cam.dist = limita(pizzico.dist * pizzico.d / d, 4, 22); gesti.zoom += Math.abs(Math.log(cam.dist / prima)); }
+    } else { cam.yaw -= dx * .0052; cam.alto = limita(cam.alto + dy * .004, rad(-6), rad(66)); gesti.giro += Math.abs(dx * .0052); giro.ultimo = tempo; }
   });
-  const lascia = (e) => { if (e.pointerId === leva.id) { leva.id = null; leva.x = leva.y = 0; leva.corre = false; el('leva').style.display = 'none'; } if (e.pointerId === giro.id) giro.id = null; };
+  const lascia = (e) => {
+    if (e.pointerId === leva.id) mollaLeva();
+    if (dita.delete(e.pointerId)) { if (dita.size < 2) pizzico = null; if (dita.size === 2) pizzico = { d: apertura(), dist: cam.dist }; giro.id = dita.size ? [...dita.keys()].at(-1) : null; }
+  };
+  addEventListener('gesturestart', (e) => { if (e.target.closest?.('#hud, #mondo')) e.preventDefault(); }); // Safari su iPhone: il pizzico sul gioco muove la camera, non ingrandisce la pagina
   tela.addEventListener('pointerup', lascia); tela.addEventListener('pointercancel', lascia); tela.addEventListener('lostpointercapture', lascia); tela.addEventListener('contextmenu', (e) => e.preventDefault());
   tela.addEventListener('wheel', (e) => { if (inPausa()) return; e.preventDefault(); cam.dist = limita(cam.dist * Math.exp(e.deltaY * .0012), 4, 22); }, { passive: false });
 
@@ -206,6 +218,7 @@
     const giu = (...k) => k.some((q) => tasti.has(q));
     let dx = leva.x + (giu('KeyD', 'ArrowRight') ? 1 : 0) - (giu('KeyA', 'ArrowLeft') ? 1 : 0), dy = -leva.y + (giu('KeyW', 'ArrowUp') ? 1 : 0) - (giu('KeyS', 'ArrowDown') ? 1 : 0);
     const l = Math.hypot(dx, dy), corre = corsaTocco || leva.corre || giu('ShiftLeft', 'ShiftRight');
+    if (leva.id !== null) gesti.cammino += (io.vel || 0) * dt;
     const voluta = l > .12 ? Math.min(l, 1) * (io.bici ? (corre ? 24 : 17) : corre ? 13 : 7.5) : 0;
     io.vel += (voluta - io.vel) * Math.min(1, dt * (io.bici ? (voluta > io.vel ? 1.5 : 2.6) : 10)); // la bici prende velocità piano, e piano si ferma
     if (voluta) {
@@ -747,7 +760,7 @@
   const salvaPosizione = () => { if (!giocando || scene.attiva) return; const p = partita ? partita.posto : io; salvati._posizione = { x: p.x, z: p.z, dir: io.dir }; salva(); };
   addEventListener('pagehide', salvaPosizione); document.addEventListener('visibilitychange', () => { if (document.hidden) salvaPosizione(); }); setInterval(() => { if (!inPausa()) salvaPosizione(); }, 15000);
   el('apri-menu').onclick = () => { if (scene.attiva) return; if (partita) esci(); finisci(); ferma(); salvaPosizione(); giocando = false; el('hud').hidden = true; el('inizio').hidden = false; menu.principale(); };
-  guida = creaTutorial({ io, avvisa, saltato: () => attiva(attuale()), posto: (c, id) => postiDi.get(c)[id], vicino: () => vicino?.id, giochi: () => mini3.giochi.map((g) => g.posto), giocando: () => giocando && !scheda.open && !scene.attiva, partita: () => partita, discorso: () => discorso, graffe: () => graffe().length,
+  guida = creaTutorial({ io, gesti, avvisa, saltato: () => attiva(attuale()), posto: (c, id) => postiDi.get(c)[id], vicino: () => vicino?.id, giochi: () => mini3.giochi.map((g) => g.posto), giocando: () => giocando && !scheda.open && !scene.attiva, partita: () => partita, discorso: () => discorso, graffe: () => graffe().length,
     graffaVicina: () => GRAFFE.filter((g, i) => g.h < 1.5 && !graffe().includes(i)).sort((a, b) => Math.hypot(a.x - io.x, a.z - io.z) - Math.hypot(b.x - io.x, b.z - io.z))[0],
     personaVicina: () => presenti().map(dove).sort((a, b) => Math.hypot(a.x - io.x, a.z - io.z) - Math.hypot(b.x - io.x, b.z - io.z))[0],
     vicinoA: (c, id) => { const p = postiDi.get(c)[id]; return Math.hypot(p.x - io.x, p.z - io.z) < 4.5; } });

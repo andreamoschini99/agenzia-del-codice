@@ -24,7 +24,7 @@ Non serve installare niente e, una volta scaricato, non serve internet.
 | E | interagire |
 | M, T, R, L | mappa, taccuino, ripasso, livelli |
 
-Sul telefono: il primo dito muove il personaggio, il secondo guarda intorno.
+Sul telefono e sul tablet: la levetta in basso a destra muove il personaggio, un dito in un altro punto gira la camera, due dita avvicinano o allontanano. Al primo avvio un breve tutorial spiega i gesti.
 
 Le partite restano salvate nel browser. Si possono esportare in un file e importare altrove.
 

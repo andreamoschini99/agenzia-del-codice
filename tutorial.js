@@ -12,8 +12,15 @@ function creaTutorial(mondo = null) {
   // Un indizio: ci si va, si legge, si torna in città
   const indizio = (id, titolo, dove, perche) => ({ id, luogo: id, titolo, testo: () => (tre && $g('pannello').open && visto(id) ? `${perche} Quando hai letto, premi <strong>Torna in città</strong>.` : tre ? `${dove} Segui i puntini e ${premiE}.` : `${id === 'testimone' ? 'Ogni nome ha un numero: tieni a mente quello della pizzeria. Poi scegli' : 'Scegli'} <strong>${nome(id)}</strong> dall'elenco.`), fatto: () => letto(id) || (fase() && fase() !== 'indagine'), indica: () => (tre && visto(id) ? '#chiudi-pannello' : tre ? azione(id) : `[data-luogo="${id}"]`) });
   // luogo: dove si accende la colonna di luce. testo, fatto (si va avanti da soli), avanti (un pulsante al posto del gesto), indica (che cosa far lampeggiare)
-  const PASSI = [
-    { id: 'raggiungi', tre: 1, caso: 1, luogo: 'racconto', titolo: `Vai da ${chi}`, testo: () => `${chi}, il pizzaiolo qui accanto, ha bisogno di un detective. ${tocco ? 'Segui i puntini: appoggia un dito e trascina. Con un secondo dito ti guardi intorno.' : `Segui i puntini: ${tasto('W')}${tasto('A')}${tasto('S')}${tasto('D')} o le frecce per camminare, trascina con il mouse per guardarti intorno.`}`, fatto: () => mondo.vicinoA(L0, 'racconto') },
+  // Su telefono e tablet si comincia dai gesti: quattro passi brevi, ognuno finisce da solo quando il gesto è riuscito (dita: 1).
+  const g = () => mondo.gesti, DITA = !tre || !tocco ? [] : [
+    { id: 'dita-cammina', dita: 1, titolo: 'Cammina con la levetta', testo: () => 'Il cerchio in basso a destra è la tua levetta. Appoggia il pollice e spingilo verso dove vuoi andare. Se esci dal bordo, corri.', fatto: () => g().cammino > 6, indica: '#leva', avanti: 'Lo so già' },
+    { id: 'dita-guarda', dita: 1, titolo: 'Guardati intorno', testo: () => 'Ora trascina un dito in un altro punto dello schermo: la camera gira intorno a te.', fatto: () => g().giro > 1, avanti: 'Lo so già' },
+    { id: 'dita-zoom', dita: 1, titolo: 'Avvicina e allontana', testo: () => 'Appoggia due dita sullo schermo: allargale per avvicinare la camera, stringile per allontanarla.', fatto: () => g().zoom > .6, avanti: 'Lo so già' },
+    { id: 'dita-pulsanti', dita: 1, titolo: 'I pulsanti', testo: () => 'Vicino alla levetta ci sono <strong>Salta</strong>, <strong>Corri</strong> e <strong>Bici</strong>. Quando puoi parlare con qualcuno o entrare, in basso compare un pulsante giallo: toccalo.', indica: '#tocchi', avanti: 'Ho capito' }
+  ];
+  const PASSI = [...DITA,
+    { id: 'raggiungi', tre: 1, caso: 1, luogo: 'racconto', titolo: `Vai da ${chi}`, testo: () => `${chi}, il pizzaiolo qui accanto, ha bisogno di un detective. ${tocco ? 'Segui i puntini, con la levetta in basso a destra.' : `Segui i puntini: ${tasto('W')}${tasto('A')}${tasto('S')}${tasto('D')} o le frecce per camminare, trascina con il mouse per guardarti intorno.`}`, fatto: () => mondo.vicinoA(L0, 'racconto') },
     { id: 'ascolta', caso: 1, luogo: 'racconto', titolo: `Ascolta ${chi}`, testo: () => (nelPannello('[data-s]') ? 'Chi è stato, secondo te? Va bene anche una prima impressione: puoi cambiare idea, e non costa niente.' : nelPannello('#inizia') ? 'Leggi che cosa è successo e guarda la pagina. Poi premi <strong>Comincia l\'indagine</strong>.' : !tre ? `Scegli il palazzo 0 e premi «${replica() ? 'Rigioca' : 'Comincia il livello'}».` : mondo.discorso() ? `Scegli <strong>${replica() ? 'Rigioca il livello' : 'Raccontami il problema'}</strong>.` : `Avvicinati e ${premiE}.`), fatto: () => aperto(), indica: () => (nelPannello('#inizia') ? '#inizia' : tre ? azione('racconto') : (replica() ? '#rigioca' : '#targa [data-vai]')) },
     { ...indizio('codice', 'Primo indizio', `Il file del caso è sul cartello accanto a ${chi}.`, 'Ogni nome ha un numero. Tieni a mente quello della pizzeria.'), caso: 1 },
     { ...indizio('testimone', 'Secondo indizio', `${nome('testimone')} aspetta lì vicino.`, 'Il suo numero è lo stesso che c\'era sul cartello?'), caso: 1 },
@@ -25,7 +32,7 @@ function creaTutorial(mondo = null) {
   // ---------- Le dritte: una volta sola, quando servono ----------
   const m = { strada: 0, corsa: 0 }, presso = (p, d) => !!p && Math.hypot(p.x - mondo.io.x, p.z - mondo.io.z) < d;
   const DRITTE = !tre ? [] : [
-    { id: 'corri', quando: () => m.strada > 45, testo: () => (tocco ? 'Vuoi andare più in fretta? Spingi il cerchio più lontano per correre, oppure tocca Bici.' : 'Vuoi andare più in fretta? Maiusc per correre, B per la bici.') },
+    { id: 'corri', quando: () => m.strada > 45, testo: () => (tocco ? 'Vuoi andare più in fretta? Spingi la levetta oltre il bordo per correre, oppure tocca Bici.' : 'Vuoi andare più in fretta? Maiusc per correre, B per la bici.') },
     { id: 'mappa', quando: () => { const a = casoAperto(); return a && a !== L0; }, testo: () => `I luoghi del caso sono lontani? ${tocco ? 'Tocca Mappa' : 'Premi M'}: scegli un posto e ci arrivi subito.` },
     { id: 'graffa', quando: () => presso(mondo.graffaVicina(), 9), testo: () => `Vedi le graffe { }? Ce ne sono 20 nascoste sull'isola. Alcune si prendono saltando${tocco ? '' : ', con Spazio'}.` },
     { id: 'abitante', quando: () => presso(mondo.personaVicina(), 5), testo: () => 'Gli abitanti sentono tutto: danno indizi e fanno domande. Ogni tre risposte giuste ti devono un favore.' },
@@ -47,6 +54,7 @@ function creaTutorial(mondo = null) {
   const attivo = () => salvati._guida && salvati._guida !== 'fine', indice = () => PASSI.findIndex((p) => p.id === salvati._guida), quale = (id) => PASSI.findIndex((p) => p.id === id);
   const spegni = () => { $$('.indicato').forEach((x) => x.classList.remove('indicato')); box.hidden = true; document.body.classList.remove('in-tutorial'); adesso = null; ultimo = ''; };
   function vaiA(i) { // il primo passo che serve, da i in poi
+    if (!PASSI[i]?.dita && DITA.length) { salvati._dita = 1; if (salvati._soloDita) { delete salvati._soloDita; i = PASSI.length; } }
     while (PASSI[i]?.caso && (chiuso() || altro() || (aperto() && PASSI[i].fatto()))) i++;
     if (!PASSI[i]?.caso) delete salvati._rifai;
     salvati._guida = PASSI[i]?.id || 'fine'; salva(); riuscito = 0; adesso = PASSI[i] || null; if (!adesso) { ultimaDritta = performance.now(); spegni(); }
@@ -57,22 +65,23 @@ function creaTutorial(mondo = null) {
   }
   function aggiorna() {
     misura(); dritte();
+    if (DITA.length && !salvati._dita && salvati._guida === 'fine' && mondo.giocando() && !casoAperto()) { salvati._soloDita = 1; salvati._guida = DITA[0].id; salva(); }
     if (!attivo() || (tre && !mondo.giocando())) { if (!box.hidden) spegni(); return; }
     if (!adesso || adesso.id !== salvati._guida) vaiA(Math.max(0, indice())); if (!adesso) return;
     // ha chiuso o abbandonato il caso: si torna dal cliente
-    if (adesso.caso && PASSI.indexOf(adesso) > quale('ascolta') && !aperto() && fase() !== 'chiuso' && !riuscito) vaiA(0);
+    if (adesso.caso && PASSI.indexOf(adesso) > quale('ascolta') && !aperto() && fase() !== 'chiuso' && !riuscito) vaiA(quale('raggiungi'));
     if (!riuscito && adesso.fatto?.()) { riuscito = performance.now(); suona('giusto'); }
     if (riuscito && performance.now() - riuscito > 700) vaiA(PASSI.indexOf(adesso) + 1);
     if (adesso) disegna();
   }
   function disegna() {
-    const dove = tre ? ['pannello', 'casi', 'mappa'].map($g).find((d) => d.open) || $('#hud .alto') : document.body, n = PASSI.indexOf(adesso);
+    const dove = tre ? ['pannello', 'casi', 'mappa'].map($g).find((d) => d.open) || $('#hud .alto') : document.body, k = PASSI.filter((p) => p.caso).indexOf(adesso), n = k >= 0 ? k : adesso.dita ? -1 : CONTA;
     if (box.parentElement !== dove) { if (tre && dove === $('#hud .alto')) dove.prepend(box); else dove.append(box); }
     box.hidden = tre && !!mondo.partita(); document.body.classList.toggle('in-tutorial', !box.hidden);
     const testo = riuscito ? 'Fatto!' : adesso.testo(), chiave = adesso.id + testo, qui = tre && !$('dialog[open]') && !mondo.discorso() && meta(), d = qui ? Math.hypot(qui.x - mondo.io.x, qui.z - mondo.io.z) : 0;
     $('.conto b', box).textContent = d > 5 ? `${Math.round(d)} m` : '';
-    if (chiave !== ultimo) { ultimo = chiave; box.classList.toggle('riuscito', !!riuscito); $('.conto span', box).textContent = adesso.caso ? `Livello 0: ${L0.titolo}` : 'Tutorial'; $$('.tappe i', box).forEach((x, i) => { x.className = i < n || (i === n && riuscito) ? 'fatta' : i === n ? 'ora' : ''; });
-      $('h2', box).textContent = adesso.titolo; $('.testo', box).innerHTML = testo; $('#guida-avanti', box).textContent = adesso.avanti || ''; $('#guida-avanti', box).hidden = !adesso.avanti; $('#guida-salta', box).hidden = !adesso.caso; }
+    if (chiave !== ultimo) { ultimo = chiave; box.classList.toggle('riuscito', !!riuscito); $('.conto span', box).textContent = adesso.caso ? `Livello 0: ${L0.titolo}` : adesso.dita ? 'Tutorial: i comandi a dito' : 'Tutorial'; $$('.tappe i', box).forEach((x, i) => { x.className = i < n || (i === n && riuscito) ? 'fatta' : i === n ? 'ora' : ''; });
+      $('.tappe', box).hidden = !!adesso.dita; $('h2', box).textContent = adesso.titolo; $('.testo', box).innerHTML = testo; $('#guida-avanti', box).textContent = adesso.avanti || ''; $('#guida-avanti', box).hidden = !adesso.avanti; $('#guida-salta', box).hidden = !adesso.caso; }
     const sel = !riuscito && (typeof adesso.indica === 'function' ? adesso.indica() : adesso.indica), b = sel && $(sel);
     $$('.indicato').forEach((x) => { if (x !== b) x.classList.remove('indicato'); }); if (b) b.classList.add('indicato');
   }

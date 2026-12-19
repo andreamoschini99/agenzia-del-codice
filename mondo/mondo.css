@@ -50,7 +50,7 @@ kbd{font:600 .8em var(--testo);border:1px solid currentColor;border-radius:4px;p
 #orologio{font-weight:600;font-variant-numeric:tabular-nums}#abbandona{padding:4px 12px;min-height:38px;font-size:.93rem;border-color:var(--palazzo-bordo)}
 #tasti{position:absolute;left:18px;bottom:18px;margin:0;padding:7px 13px;background:rgb(20 35 58/.72);border-radius:6px;font-size:.93rem}#tasti kbd:not(:first-child){margin-left:12px}
 #tocchi{display:none;position:absolute;right:16px;bottom:max(96px,env(safe-area-inset-bottom));flex-direction:column;gap:12px;align-items:flex-end}
-#tocchi button{border-radius:50%;width:74px;height:74px;padding:0;text-align:center;background:rgb(20 35 58/.78);border:2px solid rgb(255 255 255/.45);font-weight:600;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#tocchi button{border-radius:50%;width:74px;height:74px;padding:0;text-align:center;background:rgb(20 35 58/.78);border:2px solid rgb(255 255 255/.45);font-weight:600;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 #tocchi #corri,#tocchi #bici{width:62px;height:62px;font-size:.9rem}#tocchi [aria-pressed=true],#tocchi button:active{background:var(--luce);color:#1a2635;border-color:var(--luce)}
 #scheda{width:min(540px,92vw);border:0;border-radius:8px;padding:28px 30px;background:var(--foglio);color:var(--inchiostro)}#scheda::backdrop{background:rgb(12 18 38/.5)}
 #scheda h2{font-size:1.9rem;margin-bottom:12px}#scheda .comandi{margin:20px 0 0}#scheda .tempo{font:700 2.6rem/1.1 var(--titoli);margin:0 0 6px}
@@ -124,10 +124,15 @@ kbd{font:600 .8em var(--testo);border:1px solid currentColor;border-radius:4px;p
 }
 @media (max-width:699px){.posti li{flex-wrap:wrap;gap:12px;padding:12px 14px}.posti .chi{flex-basis:calc(100% - 90px)}.posti .azioni{width:100%}.posti .azioni button{flex:1;text-align:center;padding:9px 6px}.ritratto{width:62px;height:62px}#inizio[data-vista=principale] .voci{flex-direction:column}#inizio[data-vista=principale] .voci button{width:100%}}
 .niente3d{background:var(--notte)!important}
-/* Analogico: nasce sotto il dito */
-#leva{width:128px;height:128px;box-shadow:0 2px 16px rgb(10 16 34/.3);transition:border-color .12s}#leva i{width:60px;height:60px;margin:-30px;background:rgb(255 255 255/.85)}#leva.corre{border-color:var(--luce)}#leva.corre i{background:var(--luce)}
+/* Levetta: fissa in basso a destra sui dispositivi touch. Quasi trasparente finché non la tocchi, così la città resta visibile dietro */
+#leva{width:128px;height:128px;box-shadow:0 2px 16px rgb(10 16 34/.3);transition:border-color .12s,opacity .18s,filter .18s}
+@media (pointer:coarse){#leva{display:block;left:auto;top:auto;right:max(22px,calc(env(safe-area-inset-right) + 8px));bottom:max(26px,calc(env(safe-area-inset-bottom) + 10px));transform:none;opacity:.38;filter:saturate(.25)}
+  #leva.attiva,#leva.indicato{opacity:1;filter:none}#leva i{transition:transform .06s}#leva:not(.attiva) i{transition:transform .15s}
+  #tocchi{right:max(22px,calc(env(safe-area-inset-right) + 8px));bottom:max(170px,calc(env(safe-area-inset-bottom) + 154px));width:128px;align-items:center}
+  #hud.parla #leva{display:none}}#leva i{width:60px;height:60px;margin:-30px;background:rgb(255 255 255/.85)}#leva.corre{border-color:var(--luce)}#leva.corre i{background:var(--luce)}
+#hud,#hud *{touch-action:pan-y} /* due dita sull'HUD non ingrandiscono la pagina */
 #mondo,#hud,#leva{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-@media (max-height:500px){.destra{width:168px}.pulsanti{grid-template-columns:1fr 1fr}#mini{width:84px;height:84px;margin-left:auto}.pulsanti button{min-height:38px;padding:4px}#tocchi{bottom:20px;flex-direction:row;align-items:center}#avviso{bottom:92px}#inizio[data-vista=principale]{justify-content:flex-start;padding-top:14px}#inizio h1{font-size:2.4rem}}
+@media (max-height:500px){.destra{width:168px}.pulsanti{grid-template-columns:1fr 1fr}#mini{width:84px;height:84px;margin-left:auto}.pulsanti button{min-height:38px;padding:4px}#tocchi{bottom:max(14px,env(safe-area-inset-bottom));right:max(146px,calc(env(safe-area-inset-right) + 132px));width:auto;flex-direction:column;align-items:center;gap:8px}#tocchi button{width:56px;height:56px;font-size:.85rem}#tocchi #corri,#tocchi #bici{width:48px;height:48px;font-size:.78rem}#leva{width:112px;height:112px;bottom:max(14px,env(safe-area-inset-bottom))}#leva i{width:52px;height:52px;margin:-26px}#avviso{bottom:92px}#inizio[data-vista=principale]{justify-content:flex-start;padding-top:14px}#inizio h1{font-size:2.4rem}}
 #crea .voci{gap:8px}#crea .voci button{padding:10px 12px}
 
 /* Tutorial: in città prende il posto dell'obiettivo */
