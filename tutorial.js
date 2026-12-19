@@ -17,7 +17,7 @@ function creaTutorial(mondo = null) {
     { id: 'dita-cammina', dita: 1, titolo: 'Cammina con la levetta', testo: () => 'Il cerchio in basso a destra è la tua levetta. Appoggia il pollice e spingilo verso dove vuoi andare. Se esci dal bordo, corri.', fatto: () => g().cammino > 6, indica: '#leva', avanti: 'Lo so già' },
     { id: 'dita-guarda', dita: 1, titolo: 'Guardati intorno', testo: () => 'Ora trascina un dito in un altro punto dello schermo: la camera gira intorno a te.', fatto: () => g().giro > 1, avanti: 'Lo so già' },
     { id: 'dita-zoom', dita: 1, titolo: 'Avvicina e allontana', testo: () => 'Appoggia due dita sullo schermo: allargale per avvicinare la camera, stringile per allontanarla.', fatto: () => g().zoom > .6, avanti: 'Lo so già' },
-    { id: 'dita-pulsanti', dita: 1, titolo: 'I pulsanti', testo: () => 'Vicino alla levetta ci sono <strong>Salta</strong>, <strong>Corri</strong> e <strong>Bici</strong>. Quando puoi parlare con qualcuno o entrare, in basso compare un pulsante giallo: toccalo.', indica: '#tocchi', avanti: 'Ho capito' }
+    { id: 'dita-pulsanti', dita: 1, titolo: 'I pulsanti', testo: () => '<strong>Salta</strong> è in basso a sinistra, <strong>Bici</strong> sopra la levetta; per correre basta spingere la levetta fino in fondo. Tocca la mappa per aprirla in grande: Livelli, Ripasso e Opzioni sono nel <strong>Menu</strong>. Quando puoi parlare con qualcuno o entrare, in basso compare un pulsante giallo: toccalo.', indica: '#salta', avanti: 'Ho capito' }
   ];
   const PASSI = [...DITA,
     { id: 'raggiungi', tre: 1, caso: 1, luogo: 'racconto', titolo: `Vai da ${chi}`, testo: () => `${chi}, il pizzaiolo qui accanto, ha bisogno di un detective. ${tocco ? 'Segui i puntini, con la levetta in basso a destra.' : `Segui i puntini: ${tasto('W')}${tasto('A')}${tasto('S')}${tasto('D')} o le frecce per camminare, trascina con il mouse per guardarti intorno.`}`, fatto: () => mondo.vicinoA(L0, 'racconto') },
@@ -33,12 +33,12 @@ function creaTutorial(mondo = null) {
   const m = { strada: 0, corsa: 0 }, presso = (p, d) => !!p && Math.hypot(p.x - mondo.io.x, p.z - mondo.io.z) < d;
   const DRITTE = !tre ? [] : [
     { id: 'corri', quando: () => m.strada > 45, testo: () => (tocco ? 'Vuoi andare più in fretta? Spingi la levetta oltre il bordo per correre, oppure tocca Bici.' : 'Vuoi andare più in fretta? Maiusc per correre, B per la bici.') },
-    { id: 'mappa', quando: () => { const a = casoAperto(); return a && a !== L0; }, testo: () => `I luoghi del caso sono lontani? ${tocco ? 'Tocca Mappa' : 'Premi M'}: scegli un posto e ci arrivi subito.` },
+    { id: 'mappa', quando: () => { const a = casoAperto(); return a && a !== L0; }, testo: () => `I luoghi del caso sono lontani? ${tocco ? 'Tocca la mappa in alto a destra' : 'Premi M'}: scegli un posto e ci arrivi subito.` },
     { id: 'graffa', quando: () => presso(mondo.graffaVicina(), 9), testo: () => `Vedi le graffe { }? Ce ne sono 20 nascoste sull'isola. Alcune si prendono saltando${tocco ? '' : ', con Spazio'}.` },
     { id: 'abitante', quando: () => presso(mondo.personaVicina(), 5), testo: () => 'Gli abitanti sentono tutto: danno indizi e fanno domande. Ogni tre risposte giuste ti devono un favore.' },
     { id: 'gioco', quando: () => mondo.giochi().some((g) => presso(g, 13)), testo: () => 'La luce azzurra è un minigioco. Sulla mappa sono i quadrati azzurri.' },
     { id: 'allenamenti', quando: () => risolti() >= 1, testo: () => 'Da un cliente già aiutato trovi due allenamenti e una sfida sullo stesso argomento.' },
-    { id: 'ripasso', quando: () => risolti() >= 2, testo: () => `${tocco ? 'Tocca Ripasso' : 'Premi R'} una volta al giorno: otto domande, tre minuti, e gli argomenti restano in testa.` }
+    { id: 'ripasso', quando: () => risolti() >= 2, testo: () => `${tocco ? 'Apri il Menu e tocca Ripasso' : 'Premi R'} una volta al giorno: otto domande, tre minuti, e gli argomenti restano in testa.` }
   ];
   let ultimaDritta = performance.now();
   function dritte() {

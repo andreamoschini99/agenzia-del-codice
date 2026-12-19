@@ -153,7 +153,7 @@ kbd{font:600 .8em var(--testo);border:1px solid currentColor;border-radius:4px;p
 @media (max-height:500px){#partita{bottom:max(12px,env(safe-area-inset-bottom));max-width:min(330px,42vw);padding:8px 12px}#partita #domanda{font-size:.95rem}#partita #nota{font-size:.88rem;min-height:0}#hud:has(#partita:not([hidden])) #tasti{display:none}}
 
 /* Ripasso: il puntino dice che oggi non è ancora fatto */
-#apri-ripasso.da-fare::after{content:"";display:inline-block;width:8px;height:8px;margin-left:6px;border-radius:50%;background:var(--luce)}
+.da-fare::after{content:"";display:inline-block;width:8px;height:8px;margin-left:6px;border-radius:50%;background:var(--luce)}
 #inizio .nota{color:var(--luce);min-height:1.5em;margin:0 0 8px}.posti .azioni{flex-wrap:wrap}
 #audio{max-height:94dvh;overflow:auto}#audio fieldset{border:0;padding:0;margin:18px 0 20px;display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}#audio fieldset legend{font-weight:600;padding:0;margin-bottom:8px}#audio fieldset label{margin:0;font-weight:400;display:flex;align-items:center;gap:8px;min-height:36px}#audio fieldset p{grid-column:1/-1;margin:4px 0 0;font-size:.92rem;line-height:1.4;min-height:2.8em;opacity:.85}
 
@@ -186,3 +186,29 @@ kbd{font:600 .8em var(--testo);border:1px solid currentColor;border-radius:4px;p
 #inizio .collegamento{background:none;min-height:40px}
 /* In fondo allo schermo se c'è posto, altrimenti si scorre: con flex-end il titolo uscirebbe in alto, irraggiungibile */
 #inizio[data-vista=principale]{justify-content:flex-start}#inizio[data-vista=principale] h1{margin-top:auto}
+/* Telefono e tablet: niente pulsante Corri, perché la levetta spinta oltre il bordo fa già correre */
+@media (pointer:coarse){#tocchi #corri{display:none}}
+/* Telefono in verticale: mappa piccola, i sei pulsanti in due colonne compatte, Bici e Salta sopra la levetta, l'azione in basso a sinistra (sotto il pollice libero) */
+@media (pointer:coarse) and (max-width:699px) and (min-height:501px){
+  .destra{width:150px}#mini{width:92px;height:92px;margin-left:auto}#ora{width:92px;margin-left:auto;font-size:.92rem}
+  .pulsanti{margin-top:6px}.pulsanti button{min-height:36px;padding:4px 2px;font-size:.85rem}
+  #tocchi{bottom:max(166px,calc(env(safe-area-inset-bottom) + 150px))}
+  #azione{font-size:1rem;padding:12px 16px}
+}
+/* telefono basso (per esempio con le barre del browser aperte): Bici accanto a Salta, non sopra */
+@media (pointer:coarse) and (max-width:699px) and (min-height:501px) and (max-height:640px){#zona{top:50%}}
+/* Con le dita, meno pulsanti: la mappa si apre toccandola, Livelli, Ripasso e Opzioni stanno nel Menu. Restano Taccuino e Menu */
+@media (pointer:coarse){
+  #apri-casi,#apri-mappa,#apri-ripasso,#apri-audio{display:none}.pulsanti{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  #mini{pointer-events:auto;cursor:pointer}
+  /* Salta in basso a sinistra, sotto il pollice libero; Bici al suo vecchio posto sopra la levetta; l'azione sopra Salta */
+  #tocchi #salta{position:fixed;left:max(22px,calc(env(safe-area-inset-left) + 8px));bottom:max(26px,calc(env(safe-area-inset-bottom) + 10px));width:76px;height:76px}
+  #tocchi #bici{width:64px;height:64px;font-size:.95rem}
+  #azione{left:max(16px,env(safe-area-inset-left));right:auto;transform:none;bottom:max(118px,calc(env(safe-area-inset-bottom) + 102px));max-width:calc(100% - 196px);white-space:normal;text-align:left}
+  #partita:not([hidden]){bottom:max(118px,calc(env(safe-area-inset-bottom) + 102px))}
+  #menu-gioco{width:min(340px,90vw);border:0;border-radius:8px;padding:22px 22px 18px;background:var(--notte);color:var(--chiaro)}#menu-gioco::backdrop{background:rgb(12 18 38/.55)}
+  #menu-gioco h2{margin:0 0 14px}#menu-gioco .voci{display:grid;gap:8px;margin-bottom:14px}#menu-gioco .voci button,#menu-gioco .primario{width:100%;min-height:46px;text-align:left;padding:10px 16px}#menu-gioco .primario{text-align:center}
+}
+@media (pointer:coarse) and (max-height:500px){#tocchi #salta{width:64px;height:64px;bottom:max(14px,env(safe-area-inset-bottom))}#tocchi #bici{width:56px;height:56px}#azione{bottom:max(92px,calc(env(safe-area-inset-bottom) + 80px))}#partita:not([hidden]){bottom:max(92px,calc(env(safe-area-inset-bottom) + 80px))}}
+@media (pointer:coarse) and (max-width:899px) and (min-height:501px){.destra{width:150px}#mini{margin-left:auto}#ora{width:104px;margin-left:auto}}
+@media (pointer:coarse) and (max-width:699px) and (min-height:501px){#ora{width:92px}}

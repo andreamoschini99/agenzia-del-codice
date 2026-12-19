@@ -54,7 +54,7 @@
     const s = stato(), chi = caso.cliente.nome, n = livelloDi(caso), a = casoAperto(), conta = `Livello ${n} ${disegnaStelle(voto(s))}`;
     const testo = ESERCIZI.includes(a) ? [`Da finire. ${nomeDi(a)}: ${a.titolo}.`, `Torna da ${chi} per finirlo.`]
       : s.fase === 'chiuso' ? ['Tutti i livelli sono completati. Il prossimo arriva con il prossimo capitolo.', `${stelleTotali()} stelle su ${stelleMassime}`]
-      : !s.sospetti.length ? [`Livello ${n}: ${caso.titolo}.`, `${chi} ti aspetta sotto la colonna di luce. Da «Livelli» ci arrivi subito.`]
+      : !s.sospetti.length ? [`Livello ${n}: ${caso.titolo}.`, `${chi} ti aspetta sotto la colonna di luce. Da ${matchMedia('(pointer:coarse)').matches ? '«Menu», poi «Livelli»,' : '«Livelli»'} ci arrivi subito.`]
       : s.fase === 'riparazione' ? [`Torna da ${chi} e ripara il codice.`, conta]
       : s.visitati.length < 2 ? ['Cerca una prova: ogni luogo illuminato è un indizio.', conta]
       : ["Quando hai capito, fai l'accusa nella tua agenzia.", conta];
@@ -102,7 +102,7 @@
     const opzioni = { chiudi, cambia: mostraScadenze, vai(x) { if (ESERCIZI.includes(x)) return apriVersione(x); chiudi(); attiva(x); raggiungi(x); apri(null); } };
     mostraRipasso(opzioni); document.title = 'Agenzia del Codice';
   }
-  function mostraScadenze() { const b = el('apri-ripasso'); b.classList.toggle('da-fare', capitoliFatti().length > 0 && !ripassoFatto()); b.title = fraseRipasso(); }
+  function mostraScadenze() { const da = capitoliFatti().length > 0 && !ripassoFatto(); for (const id of ['apri-ripasso', 'menu-ripasso', 'apri-menu']) el(id).classList.toggle('da-fare', da); el('apri-ripasso').title = fraseRipasso(); }
   el('apri-ripasso').onclick = apriRipasso;
   archivio.addEventListener('close', () => { if (!pannello.open) tela.focus(); });
 
@@ -121,7 +121,7 @@
     apri(vicino.id);
   }
   el('azione').onclick = interagisci;
-  const inPausa = () => !giocando || pannello.open || archivio.open || el('mappa').open || el('scheda').open || el('casi').open || el('audio').open;
+  const inPausa = () => !giocando || pannello.open || archivio.open || el('mappa').open || el('scheda').open || el('casi').open || el('audio').open || el('menu-gioco').open;
 
   const segreti = creaSegreti({ io, pezzi: citta.pezzi, persona, avvisa, calmo, suona: (n) => suono.suona(n) });
   // I palazzi dei livelli non completati sono in rovina. -1 è l'agenzia: si riaccende con il primo livello, qualunque sia
@@ -482,7 +482,7 @@
     el('mappa-casi').onclick = () => { mappa.close(); apriCasi(); };
     el('meta-capitolo').onchange = (e) => { const q = citta.ingressi.find((i) => i.n === Number(e.target.value)); if (q) vaiA(q.x, q.z, PALAZZI[q.n][0], PALAZZI[q.n][1]); };
   }
-  el('apri-mappa').onclick = () => (partita ? avvisa('Prima finisci il minigioco, o esci.') : apriMappa()); el('chiudi-mappa').onclick = () => mappa.close();
+  el('apri-mappa').onclick = () => (partita ? avvisa('Prima finisci il minigioco, o esci.') : apriMappa()); el('mini').onclick = () => { if (!inPausa() && !scene.attiva) el('apri-mappa').click(); }; el('chiudi-mappa').onclick = () => mappa.close();
   mappa.addEventListener('click', (e) => { if (e.target === mappa) mappa.close(); });
   mappa.addEventListener('close', () => tela.focus());
 
@@ -759,7 +759,12 @@
   function arriva(poi) { aPiedi(); const p = { ...io }; scene.arrivo(sicuro(eroe().nome), () => { Object.assign(cam, { yaw: io.dir, alto: rad(17), dist: 8.5, d: 8.5, y: undefined }); if (salvati._arrivo) vaiA(p.x, p.z); salvati._arrivo = 1; salva(); tela.focus(); poi?.(); }); }
   const salvaPosizione = () => { if (!giocando || scene.attiva) return; const p = partita ? partita.posto : io; salvati._posizione = { x: p.x, z: p.z, dir: io.dir }; salva(); };
   addEventListener('pagehide', salvaPosizione); document.addEventListener('visibilitychange', () => { if (document.hidden) salvaPosizione(); }); setInterval(() => { if (!inPausa()) salvaPosizione(); }, 15000);
-  el('apri-menu').onclick = () => { if (scene.attiva) return; if (partita) esci(); finisci(); ferma(); salvaPosizione(); giocando = false; el('hud').hidden = true; el('inizio').hidden = false; menu.principale(); };
+  const menuGioco = el('menu-gioco'), conDita = () => matchMedia('(pointer:coarse)').matches;
+  $$('#menu-gioco [data-apri]').forEach((b) => { b.onclick = () => { menuGioco.close(); el(b.dataset.apri).click(); }; });
+  el('chiudi-menu-gioco').onclick = () => menuGioco.close(); menuGioco.addEventListener('click', (e) => { if (e.target === menuGioco) menuGioco.close(); });
+  el('menu-principale').onclick = () => { menuGioco.close(); tornaAlMenu(); };
+  el('apri-menu').onclick = () => { if (conDita()) { if (scene.attiva) return; ferma(); menuGioco.showModal(); } else tornaAlMenu(); };
+  const tornaAlMenu = () => { if (scene.attiva) return; if (partita) esci(); finisci(); ferma(); salvaPosizione(); giocando = false; el('hud').hidden = true; el('inizio').hidden = false; menu.principale(); };
   guida = creaTutorial({ io, gesti, avvisa, saltato: () => attiva(attuale()), posto: (c, id) => postiDi.get(c)[id], vicino: () => vicino?.id, giochi: () => mini3.giochi.map((g) => g.posto), giocando: () => giocando && !scheda.open && !scene.attiva, partita: () => partita, discorso: () => discorso, graffe: () => graffe().length,
     graffaVicina: () => GRAFFE.filter((g, i) => g.h < 1.5 && !graffe().includes(i)).sort((a, b) => Math.hypot(a.x - io.x, a.z - io.z) - Math.hypot(b.x - io.x, b.z - io.z))[0],
     personaVicina: () => presenti().map(dove).sort((a, b) => Math.hypot(a.x - io.x, a.z - io.z) - Math.hypot(b.x - io.x, b.z - io.z))[0],

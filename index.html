@@ -35,7 +35,7 @@
     <p id="obiettivo" role="status"></p>
     <div id="partita" hidden><p id="domanda" role="status"></p><p id="nota" role="status"></p><p class="riga"><span id="orologio"></span><button type="button" id="abbandona">Esci<span> dal gioco</span></button></p></div>
     <div class="destra">
-      <canvas id="mini" width="320" height="320" aria-hidden="true"></canvas>
+      <canvas id="mini" width="320" height="320" aria-hidden="true" title="Apri la mappa"></canvas>
       <p id="ora" aria-label="Ora della città"></p>
       <div class="pulsanti"><button type="button" id="apri-casi">Livelli</button><button type="button" id="apri-mappa">Mappa</button><button type="button" id="apri-taccuino">Taccuino</button><button type="button" id="apri-ripasso">Ripasso</button><button type="button" id="apri-audio">Opzioni</button><button type="button" id="apri-menu">Menu</button></div>
     </div>
@@ -79,6 +79,9 @@
   <div id="casi-elenco"></div>
 </dialog>
 
+<dialog id="menu-gioco" aria-labelledby="menu-gioco-titolo"><h2 id="menu-gioco-titolo">Menu</h2>
+  <div class="voci"><button type="button" data-apri="apri-casi">Livelli</button><button type="button" data-apri="apri-ripasso" id="menu-ripasso">Ripasso</button><button type="button" data-apri="apri-audio">Opzioni</button><button type="button" id="menu-principale">Schermata principale</button></div>
+  <button type="button" class="primario" id="chiudi-menu-gioco">Torna a giocare</button></dialog>
 <dialog id="audio" aria-labelledby="audio-titolo"><h2 id="audio-titolo">Opzioni</h2>
   <label for="vol-musica">Musica</label><input type="range" id="vol-musica" min="0" max="1" step="0.05">
   <label for="vol-suoni">Suoni e mare</label><input type="range" id="vol-suoni" min="0" max="1" step="0.05">
