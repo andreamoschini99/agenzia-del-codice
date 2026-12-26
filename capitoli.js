@@ -33,5 +33,6 @@ const CAPITOLI = [
   {"n": 31, "titolo": "Boolzapp AI e la gestione degli errori", "file": "31-ai-boolzapp-e-gestione-errori.html", "parole": 7844},
   {"n": 32, "titolo": "Node, pnpm e il package.json", "file": "32-node-pnpm-e-package-json.html", "parole": 6581},
   {"n": 33, "titolo": "React: Vite, i componenti e il JSX", "file": "33-react-vite-componenti-e-jsx.html", "parole": 5776},
-  {"n": 34, "titolo": "React: le liste e le props", "file": "34-react-liste-e-props.html", "parole": 11091}
+  {"n": 34, "titolo": "React: le liste e le props", "file": "34-react-liste-e-props.html", "parole": 11091},
+  {"n": 35, "titolo": "React: eventi, hook e useState", "file": "35-react-eventi-e-usestate.html", "parole": 11197}
 ];

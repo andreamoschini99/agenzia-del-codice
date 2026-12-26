@@ -96,5 +96,10 @@ const RICHIESTE = [
     chiede: 'Sul mio cartellino scrivo «Ultimi mazzi!» solo quando ne restano pochi. Stamattina i mazzi erano finiti, e sul cartellino c\'era uno 0 tutto solo. Che cosa è successo?',
     codice: ['{mazzi && <span>Ultimi mazzi!</span>}', '// mazzi vale 0'],
     opzioni: ['&& restituisce lo 0, e React stampa i numeri', 'Manca la key sullo span', 'React stampa sempre la condizione di &&'],
-    perche: '<code>&&</code> restituisce il primo valore falso: con <code>false</code> React non disegna niente, ma lo <strong>0</strong> lo stampa. Si scrive la condizione intera: <code>{mazzi &gt; 0 && …}</code>.' }
+    perche: '<code>&&</code> restituisce il primo valore falso: con <code>false</code> React non disegna niente, ma lo <strong>0</strong> lo stampa. Si scrive la condizione intera: <code>{mazzi &gt; 0 && …}</code>.' },
+  { id: 'lettere', chi: 'Tina', cap: 35, sez: '35.5', tipo: 'scegli',
+    chiede: 'Ogni busta vale doppio, così il mio contatore dovrebbe salire di due a ogni click. Invece sale di uno. Ho pure scritto la riga due volte! Che cosa succede?',
+    codice: ['setLettere(lettere + 1);', 'setLettere(lettere + 1);'],
+    opzioni: ['Le due righe leggono lo stesso valore, e chiedono lo stesso numero', 'React ignora sempre la seconda riga', 'lettere è una const, quindi non cambia mai'],
+    perche: 'Durante un disegno <code>lettere</code> ha un valore solo: se è 0, tutte e due le righe dicono «metti 1». Con la forma a funzione, <code>setLettere((attuali) =&gt; attuali + 1)</code>, la seconda parte dal risultato della prima.' }
 ];

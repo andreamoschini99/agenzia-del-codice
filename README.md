@@ -30,7 +30,7 @@ Le partite restano salvate nel browser. Si possono esportare in un file e import
 
 ## Che cosa c'è dentro
 
-- 33 livelli più un tutorial, uno per ogni capitolo del manuale, con allenamenti, sfide, progetti e ripasso
+- 35 livelli più un tutorial, uno per ogni capitolo del manuale, con allenamenti, sfide, progetti e ripasso
 - `manual/`: il manuale che si consulta durante il gioco
 - `casi/`: livelli, allenamenti, sfide e domande
 - `mondo/`: la città, la grafica, i personaggi, i suoni e i minigiochi

@@ -268,3 +268,12 @@ domande(34, [
   ['34.9', 'Quando scatta il valore di default di una prop?', 'Quando la prop arriva undefined', 'Quando la prop è una stringa vuota', 'Sempre, anche se la prop arriva', 'Con <code>descrizione=""</code> la prop arriva, e il default non scatta.'],
   ['34.11', 'Che cosa arriva nella prop <code>children</code>?', 'Quello che sta tra il tag di apertura e quello di chiusura', 'Tutti i componenti del progetto', 'Gli attributi del tag', 'Serve per i contenitori: il componente decide la cornice, chi lo usa decide il contenuto.']
 ]);
+domande(35, [
+  ['35.1', 'Come si scrive il click su un pulsante in JSX?', 'onClick={saluta}', 'onclick="saluta()"', 'addEventListener={saluta}', 'In camelCase, e con il nome della funzione tra graffe, senza tonde.'],
+  ['35.4', 'Che cosa restituisce <code>useState(0)</code>?', 'Un array: il valore attuale e la funzione che lo cambia', 'Il numero 0', 'Un oggetto con il valore iniziale', 'Con il destructuring si dà un nome a tutti e due: <code>const [quantita, setQuantita] = useState(0)</code>.'],
+  ['35.5', 'Perché <code>setQuantita(quantita++)</code> dà un errore?', 'quantita è una const, e ++ prova a riassegnarla', 'setQuantita vuole una stringa', 'Il ++ non esiste in React', 'Si passa un valore nuovo, senza toccare quello vecchio: <code>setQuantita(quantita + 1)</code>.'],
+  ['35.6', 'Dove si chiamano gli hook?', 'In cima al componente, sempre', 'Dentro un if, quando servono', 'Nella funzione del click', 'React riconosce gli stati dall\'ordine in cui li chiami: quell\'ordine non deve cambiare mai.'],
+  ['35.7', 'Otto card nel map, ognuna con <code>useState(0)</code>. Quanti contatori ci sono?', 'Otto, indipendenti', 'Uno, condiviso', 'Nessuno, finché non si clicca', 'Lo stato appartiene alla singola copia del componente.'],
+  ['35.8', 'Un dato serve a due componenti fratelli. Dove va lo stato?', 'Nel loro genitore comune', 'In tutti e due', 'In quello che lo cambia', 'Il genitore passa ai figli, come props, il dato e la funzione per cambiarlo.'],
+  ['35.10', 'Il totale dell\'ordine va in un secondo <code>useState</code>?', 'No: si calcola dall\'ordine a ogni disegno', 'Sì, come ogni numero che cambia', 'Sì, ma solo se ha i decimali', 'Quello che si può calcolare dallo stato non va nello stato: così non può mai essere sbagliato.']
+]);

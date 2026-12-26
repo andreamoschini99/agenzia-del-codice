@@ -256,3 +256,97 @@ versione(34, { titolo: 'Lo zero sul cartellino', sez: '34.10', jsx: true, file: 
   d: ['Perché accanto alla menta compare uno 0?', '&& restituisce lo 0, e React stampa i numeri', 'Manca una key', 'La menta non è nell\'array'],
   perche: '<code>&&</code> restituisce il primo valore falso. Se è <code>false</code> React non disegna niente, ma se è il numero <strong>0</strong> lo stampa. Con i numeri si scrive la condizione intera: <code>rimaste &gt; 0 &&</code>.',
   ai: ['Che cosa restituisce <code>0 && qualcosa</code>?', 'Scrivi una condizione che vale <code>true</code> o <code>false</code>: <code>vaschetta.rimaste &gt; 0 &&</code>.'] });
+
+// ---------- Capitolo 35 ----------
+// Eventi e useState: il React in miniatura di jsx.js ora ha i click, lo stato e gli stessi errori di React 19.
+nuovoCaso({
+  id: 'fila-invisibile', capitolo: 35, titolo: 'La fila invisibile', cliente: { nome: 'Isotta', abito: '#c8506e', testa: '#2f2a3a' },
+  breve: 'La giostra di Isotta', chiacchiera: 'La mia giostra gira benissimo. È la fila davanti che, a sentire il tabellone, non esiste.',
+  diario: 'Cambiare una cosa non basta: bisogna che qualcuno se ne accorga. Si può scrivere sul foglio vecchio quanto si vuole, ma chi guarda vede lo stesso foglio e tira dritto. Per farsi notare ne serve uno nuovo.',
+  ritorno: ['Fosca', 'bigliettaia', 'Da Isotta il tabellone segna la fila vera. L\'array cresceva, ma con push era sempre lo stesso, e React non ridisegnava.'],
+  sommario: 'La console conta le persone in fila, il tabellone dice sempre zero.', argomenti: 'useState, array nello stato, push e spread',
+  racconto: `<p>Isotta ha una giostra con i cavalli di legno e un tabellone in React. A ogni persona che arriva si preme un pulsante, e la fila si allunga. Dovrebbe.</p>
+    <blockquote>«Premo, premo, e il tabellone dice zero. Ma la console le persone le conta: una, due… Allora la fila esiste! Perché la vedo solo io?»</blockquote><p>La pagina è vera: premi i pulsanti anche tu.</p>`,
+  notizia: ['Il registro è pieno, la bacheca è vuota', 'L\'usciere annota ogni ospite sul registro di sempre. In bacheca nessuno appende niente: «È lo stesso registro di ieri», dicono.'],
+  file: 'src/App.jsx', tipo: 'js', jsx: true, pagina: ROOT, css: 'body{font-family:system-ui,sans-serif}button{font:inherit;padding:8px 14px;margin:0 6px 10px 0}.fila{padding-left:24px}.conto{font-size:20px;font-weight:700;color:#c8506e}',
+  codice: `import { useState } from 'react';
+
+export default function App() {
+  const [fila, setFila] = useState([]);
+
+  function aggiungi(chi) {
+    const persona = { numero: fila.length + 1, chi };
+    fila.push(persona);
+    console.log('In fila: ' + fila.length);
+    setFila(fila);
+  }
+
+  return (
+    <main>
+      <h1>La giostra di Isotta</h1>
+      <button onClick={() => aggiungi('Bambino')}>Arriva un bambino</button>
+      <button onClick={() => aggiungi('Adulto')}>Arriva un adulto</button>
+      <p className="conto">Persone in fila: {fila.length}</p>
+      <ol className="fila">
+        {fila.map((persona) => (
+          <li key={persona.numero}>{persona.chi}</li>
+        ))}
+      </ol>
+    </main>
+  );
+}
+`,
+  ripara: [["    fila.push(persona);\n    console.log('In fila: ' + fila.length);\n    setFila(fila);", '    setFila([...fila, persona]);']],
+  async esamina({ q, qq, aspetta }) { const b = qq('#root button'); if (b.length < 2) return 'I pulsanti non ci sono.'; b[0].click(); await aspetta(20); qq('#root button')[1]?.click(); await aspetta(20); return `Dopo due click, uno per pulsante:\n${q('#root .conto')?.outerHTML || ''}\n${q('#root .fila')?.outerHTML || ''}`; },
+  async verifica({ q, qq, messaggi, aspetta }) {
+    if (q('#vite')) return 'Vite non riesce a tradurre il file: leggi il riquadro rosso.';
+    if (!q('#root').textContent) return 'La pagina è bianca: leggi la console.';
+    const premi = async (t) => { const b = qq('#root button').find((x) => x.textContent.includes(t)); if (!b) return false; b.click(); await aspetta(20); return true; };
+    const voci = () => qq('#root .fila li').map((x) => x.textContent.trim()), prima = voci().length;
+    if (!await premi('bambino') || !await premi('adulto')) return q('#root').textContent ? 'I due pulsanti devono restare.' : 'Dopo un click la pagina diventa bianca: leggi la console.';
+    const dopo = voci();
+    if (dopo.length === prima) return 'Ho premuto i due pulsanti, e la fila sul tabellone non si è mossa.';
+    if (dopo.length !== prima + 2) return `Dopo altri due arrivi in fila devono esserci ${prima + 2} persone, non ${dopo.length}: le persone di prima non devono sparire.`;
+    if (dopo[prima] !== 'Bambino' || dopo[prima + 1] !== 'Adulto') return 'Chi arriva va in fondo alla fila, con la sua scritta.';
+    if (!q('#root .conto')?.textContent.includes(String(dopo.length))) return 'Il conto sul tabellone deve essere uguale alle persone in fila.';
+    return messaggi.some((m) => m.tipo === 'errore') ? 'La fila si muove, ma la console avvisa ancora.' : null;
+  },
+  sospettati: [
+    ['push', 'Il push', 'Lo stato riceve lo stesso array di prima'],
+    ['click', 'I pulsanti', 'Il click non arriva alla funzione', 'console', 'A ogni click la console scrive una riga: la funzione parte, eccome.'],
+    ['map', 'La lista', 'Il map non disegna le persone', 'testimone', 'Con una fila già piena il <code>map</code> disegna tutti. È la fila nuova che non gli arriva.'],
+    ['stile', 'Il CSS', 'Le persone ci sono, ma non si vedono', 'elements', 'Nella pagina la <code>ol</code> è vuota davvero, e il conto dice 0: non c\'è niente da nascondere.']
+  ],
+  luoghi: {
+    codice: '<p>Guarda dentro <code>aggiungi</code>: che cosa succede all\'array, e che cosa riceve <code>setFila</code>?</p>',
+    console: '<p>Due click, due righe. La fila cresce, almeno qui.</p>',
+    elements: '<p>La pagina dopo gli stessi due click. Confrontala con la console.</p>',
+    testimone: ['Il macchinista', 'Ha provato il tabellone', '<blockquote>«Ieri, per prova, ho messo due nomi già dentro <code>useState</code>: si vedevano tutti e due. Poi ho premuto il pulsante e niente, sempre due. Il tabellone, se gli porti lo stesso foglio di prima, non alza nemmeno gli occhi.»</blockquote>']
+  },
+  proveValide: ['codice', 'console', 'elements'], provaSbagliata: 'Questo scagiona qualcuno, ma non dice perché il tabellone resta fermo.',
+  domanda: ['Perché la pagina non cambia, se l\'array cresce?', 'push modifica lo stesso array: React non vede differenze e non ridisegna', 'setFila funziona solo con i numeri', 'Manca una key nella lista', 'La console conta, quindi la funzione parte e l\'array cresce. Il problema è che cosa vede React.'],
+  riparazione: 'Fai in modo che ogni persona che arriva compaia nella fila.',
+  aiuti: ['React confronta quello che dai a <code>setFila</code> con quello che aveva. Dopo un <code>push</code>, è un array diverso?', 'Serve un array nuovo, con le persone di prima più quella appena arrivata: lo spread.', 'Al posto delle tre righe con <code>push</code>, <code>console.log</code> e <code>setFila(fila)</code>: <code>setFila([...fila, persona]);</code>'],
+  spiegazione: '<p><code>push</code> aggiunge la persona all\'array che c\'è già, e a <code>setFila</code> arriva <strong>lo stesso array</strong>. React lo confronta con quello di prima, vede che è lo stesso e non ridisegna. Nessun errore: solo una pagina ferma. Lo spread <code>[...fila, persona]</code> crea un array nuovo, e React se ne accorge.</p>',
+  righe: [['Riga 8', '<code>setFila([...fila, persona])</code>: le persone di prima, più quella nuova, in un array nuovo.']],
+  regola: 'Array nello stato: si crea un array <strong>nuovo</strong> con lo spread. Mai <code>push</code>.',
+  archivio: [{ cap: 35, ancora: '359-array-nello-stato-spread-mai-push', nome: '35.9 Array nello stato' }, { cap: 35, ancora: '354-usestate', nome: '35.4 useState' }, { cap: 35, ancora: '3514-errori-comuni', nome: '35.14 Errori comuni' }],
+  piste: [['Console', 'La fila cresce a ogni click.'], ['Scheda Elements', 'La stessa fila, nella pagina, è vuota.']],
+  finale: 'Il tabellone si aggiorna a ogni arrivo. Isotta lo guarda salire e si mette in fila anche lei: «Solo per vedere se conta giusto».'
+});
+versione(35, { titolo: 'La campana che suona da sola', sez: '35.2', jsx: true, file: 'src/App.jsx', pagina: ROOT,
+  racconto: '«La campana annuncia il giro numero tre, quando premo io. Invece ha suonato appena ho aperto la pagina, e adesso che premo sta zitta. Si sarà offesa.»',
+  codice: "export default function App() {\n  function annuncia(giro) {\n    console.log(`Giro numero ${giro}: si parte!`);\n  }\n\n  return (\n    <main>\n      <h1>La giostra di Isotta</h1>\n      <button onClick={annuncia(3)}>Suona la campana</button>\n    </main>\n  );\n}\n",
+  ripara: [['onClick={annuncia(3)}', 'onClick={() => annuncia(3)}']],
+  async verifica({ q, messaggi, aspetta }) { const suoni = () => messaggi.filter((m) => m.tipo === 'log').map((m) => m.testo); if (q('#vite')) return 'Vite non riesce a tradurre il file: leggi il riquadro rosso.'; if (!q('#root button')) return 'Il pulsante deve restare.'; if (suoni().length) return 'La campana suona ancora da sola, prima di ogni click.'; q('#root button').click(); await aspetta(20); const s = suoni(); return !s.length ? 'Adesso la campana non suona da sola, ma nemmeno quando premo.' : s.length > 1 ? 'Un click, un suono solo.' : s[0] !== 'Giro numero 3: si parte!' ? `Premendo si legge «${s[0].replace(/</g, '&lt;')}», e non il giro numero 3.` : null; },
+  d: ['Che cosa riceve onClick con {annuncia(3)}?', 'Il risultato della funzione, già eseguita', 'La funzione, da eseguire al click', 'Il numero 3'],
+  perche: 'Con le tonde la funzione parte <strong>subito</strong>, mentre React disegna, e a <code>onClick</code> arriva <code>undefined</code>. Se serve un valore si avvolge la chiamata in una freccia: <code>() =&gt; annuncia(3)</code>.',
+  ai: ['A <code>onClick</code> serve una funzione, non il suo risultato.', 'Avvolgi la chiamata in una arrow function: <code>onClick={() =&gt; annuncia(3)}</code>.'] });
+versione(35, { titolo: 'Il contagiri fermo', sez: '35.3', jsx: true, file: 'src/App.jsx', pagina: ROOT,
+  racconto: '«Ogni giro premo il pulsante, e il contagiri dovrebbe salire. In console sale. Sul cartello, zero. I cavalli cominciano a sentirsi presi in giro.»',
+  codice: "export default function App() {\n  let giri = 0;\n\n  function nuovoGiro() {\n    giri = giri + 1;\n    console.log(giri);\n  }\n\n  return (\n    <main>\n      <p>Giri: {giri}</p>\n      <button onClick={nuovoGiro}>Un altro giro</button>\n    </main>\n  );\n}\n",
+  ripara: [['export default', "import { useState } from 'react';\n\nexport default"], ['let giri = 0;', 'const [giri, setGiri] = useState(0);'], ['    giri = giri + 1;\n    console.log(giri);\n', '    setGiri(giri + 1);\n']],
+  async verifica({ q, aspetta }) { const c = () => (q('#root p')?.textContent || '').replace(/\s+/g, ' ').trim(); if (q('#vite')) return 'Vite non riesce a tradurre il file: leggi il riquadro rosso.'; if (!q('#root').textContent) return 'La pagina è bianca: leggi la console.'; if (c() !== 'Giri: 0') return `Prima di ogni click il cartello deve dire «Giri: 0», non «${c().replace(/</g, '&lt;')}».`; for (let i = 1; i <= 3; i++) { if (!q('#root button')) return 'Il pulsante è sparito: leggi la console.'; q('#root button').click(); await aspetta(20); if (c() !== `Giri: ${i}`) return `Dopo ${i} click il cartello dice «${c().replace(/</g, '&lt;')}».`; } return null; },
+  d: ['Perché il cartello resta a 0?', 'React non sa che una variabile normale è cambiata', 'let non si può modificare', 'Manca innerText nella funzione'],
+  perche: 'Una variabile normale cambia senza che React lo sappia, e la pagina non viene ridisegnata. Lo <strong>stato</strong> sì: <code>setGiri</code> cambia il valore e fa ridisegnare il componente.',
+  ai: ['Il numero deve stare nello stato: <code>import { useState } from \'react\';</code> in cima al file.', '<code>const [giri, setGiri] = useState(0);</code> al posto di <code>let</code>, e nella funzione <code>setGiri(giri + 1);</code>.'] });

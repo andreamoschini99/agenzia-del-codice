@@ -823,5 +823,41 @@ const SEZIONI = {
  "34.11": [
   "3411-la-prop-children",
   "34.11 La prop children"
+ ],
+ "35.1": [
+  "351-gli-eventi-in-jsx",
+  "35.1 Gli eventi in JSX"
+ ],
+ "35.2": [
+  "352-passare-la-funzione-non-chiamarla",
+  "35.2 Passare la funzione, non chiamarla"
+ ],
+ "35.3": [
+  "353-reattività-perché-una-variabile-normale-non-basta",
+  "35.3 Reattività: perché una variabile normale non basta"
+ ],
+ "35.4": [
+  "354-usestate",
+  "35.4 useState"
+ ],
+ "35.5": [
+  "355-cambiare-lo-stato-solo-con-la-sua-funzione",
+  "35.5 Cambiare lo stato: solo con la sua funzione"
+ ],
+ "35.6": [
+  "356-gli-hook-e-le-loro-regole",
+  "35.6 Gli hook e le loro regole"
+ ],
+ "35.7": [
+  "357-ogni-componente-ha-il-suo-stato",
+  "35.7 Ogni componente ha il suo stato"
+ ],
+ "35.8": [
+  "358-lo-stato-sale-nel-genitore",
+  "35.8 Lo stato sale nel genitore"
+ ],
+ "35.10": [
+  "3510-valori-calcolati-dallo-stato",
+  "35.10 Valori calcolati dallo stato"
  ]
 };
